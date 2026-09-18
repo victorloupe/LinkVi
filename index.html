@@ -275,29 +275,35 @@
     top: 0;
     z-index: 100;
     box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
+    gap: 12px;
+    box-sizing: border-box;
   }
 
   .logo-area {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
   }
 
   .logo-area img {
-    height: 56px;
+    height: 48px;
     width: auto;
     display: block;
+    transition: height 0.2s ease;
   }
 
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
+    flex-shrink: 0;
   }
 
   .store-selector-container {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   select.store-dropdown {
@@ -311,7 +317,8 @@
     font-weight: 600;
     outline: none;
     cursor: pointer;
-    min-width: 150px;
+    min-width: 120px;
+    max-width: 170px;
     transition: border-color 0.15s ease;
   }
 
@@ -332,6 +339,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   .btn-admin-manage:hover {
@@ -346,6 +354,7 @@
     border-radius: 20px;
     padding: 3px 4px 3px 12px;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   .user-avatar {
@@ -357,6 +366,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
   }
 
   .user-avatar svg {
@@ -371,6 +381,10 @@
     color: var(--text-main);
     text-transform: uppercase;
     letter-spacing: 0.3px;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .btn-logout-icon {
@@ -422,7 +436,7 @@
     align-items: center;
     gap: 2px;
     width: fit-content;
-    max-width: 100%;
+    min-width: max-content;
     flex-shrink: 0;
     padding: 5px;
     background-color: var(--bg-light);
@@ -437,10 +451,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    flex: 1;
-    min-width: 0;
-    padding: 0 16px;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: max-content;
+    padding: 0 12px;
   }
 
   .btn-copy-quick {
@@ -451,13 +465,13 @@
     color: #ffffff;
     border: none;
     border-radius: 999px;
-    padding: 10px 16px;
+    padding: 9px 15px;
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.15s ease, transform 0.15s ease;
     flex-shrink: 0;
   }
 
@@ -1907,6 +1921,113 @@
     height: 22px;
   }
 
+  /* RESPONSIVE HEADER ADAPTATIONS FOR LAPTOPS, TABLETS & COMPACT DESKTOPS */
+  @media (max-width: 1280px) {
+    header {
+      padding: 0 16px;
+      height: 66px;
+      gap: 10px;
+    }
+    .logo-area img {
+      height: 42px;
+    }
+    .header-tabs-group {
+      gap: 8px;
+      padding: 0 6px;
+    }
+    .header-tabs-group .main-tab-btn,
+    .main-tabs-clip .main-tab-btn {
+      padding: 7px 13px;
+      font-size: 12.5px;
+      gap: 5px;
+    }
+    .main-tab-btn svg,
+    .main-tabs-clip .main-tab-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    .btn-copy-quick {
+      padding: 8px 12px;
+      font-size: 12px;
+      gap: 5px;
+    }
+    .header-actions {
+      gap: 10px;
+    }
+    select.store-dropdown {
+      min-width: 110px;
+      max-width: 140px;
+      font-size: 12px;
+      padding: 5px 8px;
+    }
+    .btn-admin-manage {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 1140px) {
+    header {
+      padding: 0 12px;
+      height: 64px;
+      gap: 8px;
+    }
+    .header-tabs-group .main-tab-btn,
+    .main-tabs-clip .main-tab-btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      gap: 5px;
+    }
+    /* Quick buttons become icon-only pills with tactile feedback */
+    .btn-copy-quick {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-copy-quick span {
+      display: none;
+    }
+    .btn-copy-quick svg {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+    /* Admin manage button becomes icon-only */
+    .btn-admin-manage {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+    }
+    .btn-admin-manage span {
+      display: none;
+    }
+    .btn-admin-manage svg {
+      margin: 0 !important;
+      width: 14px;
+      height: 14px;
+    }
+    /* Compact autosave indicator */
+    #save-status-text {
+      display: none;
+    }
+    #save-status {
+      margin-right: 2px !important;
+    }
+    .user-name {
+      max-width: 80px;
+    }
+  }
+
   @media (max-width: 1024px) {
     #mobile-preview-btn {
       display: flex !important;
@@ -1920,6 +2041,68 @@
     }
     .profile-panel { order: 2; }
     .links-panel { order: 1; }
+
+    header {
+      padding: 0 12px;
+      height: 60px;
+      gap: 8px;
+    }
+    .logo-area img {
+      height: 36px;
+    }
+    .main-tabs-bar {
+      padding: 4px;
+    }
+    .main-tabs-clip {
+      inset: 4px;
+    }
+    .header-tabs-group .main-tab-btn,
+    .main-tabs-clip .main-tab-btn {
+      padding: 6px 9px;
+      font-size: 11.5px;
+      gap: 4px;
+    }
+    .main-tab-btn svg,
+    .main-tabs-clip .main-tab-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+    .btn-copy-quick {
+      width: 33px;
+      height: 33px;
+      min-width: 33px;
+    }
+    .btn-copy-quick svg {
+      width: 13px;
+      height: 13px;
+    }
+    select.store-dropdown {
+      min-width: 85px;
+      max-width: 115px;
+      font-size: 11.5px;
+      padding: 4px 6px;
+    }
+    .btn-admin-manage {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+    }
+    .user-tag {
+      padding: 2px 4px 2px 8px;
+      gap: 5px;
+    }
+    .user-name {
+      font-size: 11px;
+      max-width: 65px;
+    }
+    .btn-logout-icon {
+      width: 24px;
+      height: 24px;
+    }
+    .btn-logout-icon svg {
+      width: 12px;
+      height: 12px;
+    }
   }
 
   @media (max-width: 768px) {
@@ -2515,7 +2698,7 @@
 
     <div class="header-actions">
       <!-- Autosave Status Indicator -->
-      <div id="save-status" style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-right: 8px;">
+      <div id="save-status" title="Status do salvamento automático" style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-right: 8px;">
         <span id="save-status-dot" style="width: 7px; height: 7px; border-radius: 50%; background-color: var(--success); display: inline-block; transition: background-color 0.2s;"></span>
         <span id="save-status-text">Salvo</span>
       </div>
@@ -2525,8 +2708,8 @@
         <select class="store-dropdown" id="store-select" onchange="onStoreSelectChange()">
           <!-- Populated dynamically -->
         </select>
-        <button class="btn-admin-manage" onclick="openAdminManageModal()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <button class="btn-admin-manage" onclick="openAdminManageModal()" title="Gerenciar Lojas">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           <span>Gerenciar Lojas</span>
         </button>
       </div>
