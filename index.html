@@ -1066,6 +1066,7 @@
   .link-item-icon[data-platform="youtube"] { color: #ff0000; }
   .link-item-icon[data-platform="linkedin"] { color: #0a66c2; }
   .link-item-icon[data-platform="construcao"] { color: #f97316; }
+  .link-item-icon[data-platform="vagas"] { color: #7c3aed; }
   .link-item-icon[data-platform="fallback"] { color: var(--text-muted); }
 
   .link-item-icon svg, .link-item-icon img {
@@ -2437,6 +2438,7 @@
     }
 
     #vcard-builder-fields,
+    #vagas-builder-fields,
     #horario-builder-fields,
     #mapa-builder-fields,
     #pix-builder-fields,
@@ -2599,6 +2601,91 @@
   #theme-presets-details[open] .details-arrow,
   #link-schedule-details[open] .details-arrow {
     transform: rotate(90deg);
+  }
+  @media (max-width: 768px) {
+    header .store-selector-container {
+      grid-area: admin;
+      width: 100% !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px !important;
+    }
+
+    header select.store-dropdown {
+      flex: 1 1 0% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      width: 100% !important;
+      height: 38px !important;
+      padding: 6px 12px !important;
+    }
+
+    header .btn-admin-manage {
+      flex: 0 0 38px !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin-left: auto !important;
+      border-radius: 8px !important;
+    }
+
+    .links-header {
+      display: grid !important;
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      align-items: center !important;
+      gap: 10px 6px !important;
+      margin-bottom: 14px !important;
+    }
+
+    .links-header > div {
+      display: contents !important;
+    }
+
+    .links-header h3 {
+      grid-column: 1 / 5 !important;
+      grid-row: 1 !important;
+      margin: 0 !important;
+      font-size: 15px !important;
+      white-space: nowrap !important;
+    }
+
+    .links-header .btn-add-link {
+      grid-column: 5 / 7 !important;
+      grid-row: 1 !important;
+      justify-self: end !important;
+      padding: 7px 12px !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+    }
+
+    .links-header .btn-secondary:nth-of-type(1) {
+      grid-column: 1 / 3 !important;
+      grid-row: 2 !important;
+    }
+
+    .links-header .btn-secondary:nth-of-type(2) {
+      grid-column: 3 / 5 !important;
+      grid-row: 2 !important;
+    }
+
+    .links-header .btn-secondary:nth-of-type(3) {
+      grid-column: 5 / 7 !important;
+      grid-row: 2 !important;
+    }
+
+    .links-header .btn-secondary {
+      width: 100% !important;
+      justify-content: center !important;
+      padding: 7px 4px !important;
+      font-size: 11px !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+    }
   }
 </style>
 </head>
@@ -3667,6 +3754,9 @@
           <div class="icon-option" data-icon="email" data-category="contato" data-keywords="email correio mensagem suporte contato mail" data-title="E-mail" onclick="selectIcon('email')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
           </div>
+          <div class="icon-option" data-icon="vagas" data-category="contato,midia" data-keywords="vagas emprego trabalhe conosco curriculo currículo rh contratando trabalho oportunidade cargo" data-title="Vagas de Emprego" onclick="selectIcon('vagas')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><path d="M2 12h20"></path></svg>
+          </div>
 
           <!-- Localização & Logística -->
           <div class="icon-option" data-icon="mapa" data-category="local" data-keywords="mapa localizacao endereco como chegar rota gps waze google maps ponto" data-title="Nossa Localização" onclick="selectIcon('mapa')">
@@ -3766,6 +3856,52 @@
         <div class="form-group" style="margin-bottom: 0;">
           <label for="vcard-address-input" style="font-size: 11px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Endereço Completo (Opcional)</label>
           <input type="text" id="vcard-address-input" placeholder="Ex: Rua das Flores, 123 - Centro, São Paulo - SP" style="font-size: 12px; padding: 7px 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+      </div>
+
+      <!-- Vagas de Emprego / Trabalhe Conosco builder helper -->
+      <div id="vagas-builder-fields" style="display: none; flex-direction: column; gap: 12px; border: 1px solid #e2e8f0; padding: 14px 16px; border-radius: 10px; background-color: #f8fafc; margin-top: 6px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;">
+            <span style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: rgba(124, 58, 237, 0.12); color: var(--brand-purple); flex-shrink: 0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><path d="M2 12h20"></path></svg>
+            </span>
+            <div style="min-width: 0;">
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--text-main);">Central de Vagas de Emprego</div>
+              <div style="font-size: 10.5px; color: var(--text-muted); line-height: 1.3;">Cadastre 1, 2 ou mais vagas e receba candidatos por E-mail ou WhatsApp.</div>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="addVagaItemRow()" style="font-size: 11px; padding: 6px 11px; font-weight: 700; border-radius: 6px; background: var(--brand-purple); color: #ffffff; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(94, 23, 235, 0.2); white-space: nowrap; flex-shrink: 0;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Adicionar Vaga</span>
+          </button>
+        </div>
+
+        <div class="builder-form-grid">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="vagas-channel-select" style="font-size: 11px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Canal de Recebimento</label>
+            <select id="vagas-channel-select" onchange="toggleVagasChannelFields()" style="padding: 7px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; width: 100%;">
+              <option value="email">Por E-mail (Abre app de e-mail com o assunto da vaga)</option>
+              <option value="whatsapp">Pelo WhatsApp (Abre conversa com o nome da vaga)</option>
+            </select>
+          </div>
+          <div class="form-group" id="vagas-email-group" style="margin-bottom: 0;">
+            <label for="vagas-email-input" style="font-size: 11px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">E-mail para Receber Currículos <span style="color: #ef4444;">*</span></label>
+            <input type="email" id="vagas-email-input" placeholder="Ex: curriculos@sualoja.com.br" oninput="syncVagasMeta()" style="font-size: 12px; padding: 7px 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+          <div class="form-group" id="vagas-phone-group" style="margin-bottom: 0; display: none;">
+            <label for="vagas-phone-input" style="font-size: 11px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">WhatsApp para Currículos <span style="color: #ef4444;">*</span></label>
+            <input type="tel" id="vagas-phone-input" placeholder="(11) 99999-9999" oninput="this.value = maskPhone(this.value); syncVagasMeta();" style="font-size: 12px; padding: 7px 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="vagas-intro-input" style="font-size: 11px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Instruções para o Candidato (Opcional)</label>
+          <input type="text" id="vagas-intro-input" placeholder="Ex: Envie seu currículo em PDF anexado ao e-mail informando sua disponibilidade." style="font-size: 12px; padding: 7px 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;" id="vagas-items-container">
+          <!-- Dynamically populated job opening cards -->
         </div>
       </div>
 
@@ -4224,6 +4360,7 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
     pix: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.001 2.25c-.32 0-.64.12-.89.37L5.59 8.14a1.25 1.25 0 0 0 0 1.77l5.52 5.52c.25.25.57.37.89.37s.64-.12.89-.37l5.52-5.52a1.25 1.25 0 0 0 0-1.77l-5.52-5.52a1.25 1.25 0 0 0-.89-.37z"/><path d="M17.52 13.66l-5.52 5.52c-.25.25-.57.37-.89.37s-.64-.12-.89-.37l-5.52-5.52a1.25 1.25 0 0 0-1.77 1.77l5.52 5.52c.74.74 1.7.11 2.66.11s1.92.63 2.66-.11l5.52-5.52a1.25 1.25 0 0 0-1.77-1.77z"/></svg>`,
     horario: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     vcard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><line x1="15" y1="8" x2="19" y2="8"/><line x1="15" y1="12" x2="19" y2="12"/><path d="M5 18c0-2 2-3 4-3s4 1 4 3"/></svg>`,
+    vagas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><path d="M2 12h20"></path></svg>`,
     threads: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 11.5c0 3-1.5 5.5-4 5.5s-4-2.5-4-5.5 1.5-5.5 4-5.5c2.2 0 3.7 1.8 3.9 4.3.2 2.6-1.4 5.2-4.4 5.2-3.6 0-6.5-2.9-6.5-6.5S7.9 2.5 11.5 2.5s6.5 2.9 6.5 6.5c0 4.5-3.5 8-8 8-4.5 0-8-3.5-8-8S5.5 1 10 1"/></svg>`,
     telegram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
     pinterest: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 21a10 10 0 0 1-2-6c0-3.3 2.7-6 6-6 3 0 5 2 5 4.5 0 3-1.7 5.5-4 5.5-1 0-1.8-.6-2-1.3l-.8 3.3"/></svg>`,
@@ -6137,6 +6274,13 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
       } else if (link.image === 'vcard' || link.type === 'vcard') {
         extraInfoBadge = `<span class="link-item-badge" style="background-color: rgba(59, 130, 246, 0.1); color: #2563eb; display: inline-flex; align-items: center; gap: 4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/></svg> Salvar na Agenda</span>`;
         urlSubtitle = link.vcardData ? `Cartão vCard: ${escapeHtml(link.vcardData.name || link.label)} (${escapeHtml(link.vcardData.phone || 'Sem fone')})` : 'Cartão de contato (.vcf)';
+      } else if (link.image === 'vagas' || link.type === 'vagas') {
+        const vdata = link.vagasData || {};
+        const jobsList = Array.isArray(vdata.jobs) ? vdata.jobs.filter(j => j && ((j.title && j.title.trim()) || (j.image && j.image.trim()) || (j.description && j.description.trim()))) : [];
+        const jobsCount = jobsList.length;
+        const channelLabel = vdata.channel === 'whatsapp' ? `WhatsApp: ${escapeHtml(vdata.phone || 'Não definido')}` : `E-mail: ${escapeHtml(vdata.email || 'Não definido')}`;
+        extraInfoBadge = `<span class="link-item-badge" style="background-color: rgba(124, 58, 237, 0.1); color: var(--brand-purple); display: inline-flex; align-items: center; gap: 4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg> ${jobsCount} ${jobsCount === 1 ? 'Vaga Aberta' : 'Vagas Abertas'}</span>`;
+        urlSubtitle = jobsCount > 0 ? `Vagas: ${jobsList.map((j, i) => escapeHtml(j.title || `Vaga #${i + 1}`)).join(', ')} • ${channelLabel}` : `Central de Vagas • ${channelLabel}`;
       } else if (link.image === 'mapa' && link.mapMode === 'modal') {
         extraInfoBadge = `<span class="link-item-badge" style="background-color: rgba(145, 165, 233, 0.1); color: #0284c7; display: inline-flex; align-items: center; gap: 4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Waze / Google Maps</span>`;
         urlSubtitle = link.address ? `Endereço: ${escapeHtml(link.address)}` : 'Rotas para Waze, Google e Apple Maps';
@@ -8049,6 +8193,511 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
     }
   }
 
+  let currentVagasItems = [];
+
+  function initVagasBuilder(vagasData) {
+    const data = vagasData || {};
+    const channelSelect = document.getElementById('vagas-channel-select');
+    const emailInput = document.getElementById('vagas-email-input');
+    const phoneInput = document.getElementById('vagas-phone-input');
+    const introInput = document.getElementById('vagas-intro-input');
+
+    if (channelSelect) channelSelect.value = data.channel || 'email';
+    if (emailInput) emailInput.value = data.email || '';
+    if (phoneInput) {
+      let defaultPhone = data.phone || '';
+      if (!defaultPhone) {
+        const waVal = getSocialBarLink('whatsapp');
+        if (waVal) {
+          const rawDigits = waVal.replace(/\D/g, '');
+          defaultPhone = rawDigits.startsWith('55') && rawDigits.length >= 12 ? rawDigits.slice(2) : rawDigits;
+        }
+      }
+      phoneInput.value = maskPhone(defaultPhone);
+    }
+    if (introInput) introInput.value = data.intro || '';
+
+    if (Array.isArray(data.jobs) && data.jobs.length > 0) {
+      currentVagasItems = data.jobs.map(j => ({
+        title: j.title || '',
+        image: j.image || '',
+        description: j.description || ''
+      }));
+    } else {
+      currentVagasItems = [
+        { title: '', image: '', description: '' },
+        { title: '', image: '', description: '' }
+      ];
+    }
+
+    toggleVagasChannelFields();
+    renderVagasBuilderRows();
+  }
+
+  function toggleVagasChannelFields() {
+    const channel = document.getElementById('vagas-channel-select')?.value || 'email';
+    const emailGroup = document.getElementById('vagas-email-group');
+    const phoneGroup = document.getElementById('vagas-phone-group');
+    if (emailGroup) emailGroup.style.display = channel === 'email' ? 'flex' : 'none';
+    if (phoneGroup) phoneGroup.style.display = channel === 'whatsapp' ? 'flex' : 'none';
+    syncVagasMeta();
+  }
+
+  let draggedVagaCardIndex = null;
+
+  function renderVagasBuilderRows() {
+    const container = document.getElementById('vagas-items-container');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const total = currentVagasItems.length;
+
+    currentVagasItems.forEach((job, idx) => {
+      const hasImg = Boolean(job.image && job.image.trim());
+      const isUploadedImg = hasImg && (job.image.includes('supabase.co/storage') || job.image.startsWith('data:image/'));
+      const isFirst = idx === 0;
+      const isLast = idx === total - 1;
+      const card = document.createElement('div');
+      card.id = `vaga-builder-card-${idx}`;
+      card.dataset.vagaIdx = String(idx);
+      card.style.cssText = 'background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); transition: border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;';
+      card.ondragover = (e) => handleVagaCardDragOver(e, idx);
+      card.ondragleave = (e) => handleVagaCardDragLeave(e, idx);
+      card.ondrop = (e) => handleVagaCardDrop(e, idx);
+      card.ondragend = (e) => handleVagaCardDragEnd(e, idx);
+
+      card.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span
+              title="Arraste para reordenar esta vaga"
+              onmousedown="this.closest('[data-vaga-idx]').setAttribute('draggable', 'true')"
+              onmouseup="this.closest('[data-vaga-idx]').removeAttribute('draggable')"
+              style="cursor: grab; color: #94a3b8; display: inline-flex; align-items: center; padding: 3px; border-radius: 4px;"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+            </span>
+            <span style="font-size: 11px; font-weight: 800; color: var(--brand-purple); background: rgba(124, 58, 237, 0.08); padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.4px;">Vaga #${idx + 1}</span>
+            ${total > 1 ? `
+              <div style="display: inline-flex; align-items: center; gap: 3px; margin-left: 2px;">
+                <button type="button" onclick="moveVagaItemRow(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Mover vaga para cima" style="width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid #cbd5e1; background: ${isFirst ? '#f8fafc' : '#ffffff'}; color: ${isFirst ? '#cbd5e1' : '#475569'}; cursor: ${isFirst ? 'not-allowed' : 'pointer'}; padding: 0;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                </button>
+                <button type="button" onclick="moveVagaItemRow(${idx}, 1)" ${isLast ? 'disabled' : ''} title="Mover vaga para baixo" style="width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid #cbd5e1; background: ${isLast ? '#f8fafc' : '#ffffff'}; color: ${isLast ? '#cbd5e1' : '#475569'}; cursor: ${isLast ? 'not-allowed' : 'pointer'}; padding: 0;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button type="button" onclick="removeVagaItemRow(${idx})" title="Remover esta vaga" style="background: rgba(239, 68, 68, 0.08); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.18); border-radius: 6px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer;">
+              Excluir Vaga
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label style="font-size: 10.5px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between;">
+            <span>Foto / Arte da Vaga</span>
+            ${hasImg ? `<span style="font-size: 10px; font-weight: 600; color: var(--brand-purple); cursor: pointer;" onclick="openVagaImagePreviewModal(${idx})">Clique na foto para ampliar</span>` : ''}
+          </label>
+          <input type="file" id="vaga-img-file-${idx}" accept="image/*" style="display: none;" onchange="handleVagaImageUpload(${idx}, event)">
+
+          ${hasImg ? `
+            <div id="vaga-img-dropzone-${idx}"
+              ondragover="handleVagaDragOver(event, ${idx})"
+              ondragleave="handleVagaDragLeave(event, ${idx})"
+              ondrop="handleVagaDrop(event, ${idx})"
+              style="border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; padding: 10px; display: flex; align-items: center; gap: 12px; transition: all 0.2s ease;">
+              <div
+                onclick="openVagaImagePreviewModal(${idx})"
+                title="Clique para ver a foto em tamanho grande"
+                style="width: 104px; height: 82px; border-radius: 8px; border: 1px solid #cbd5e1; background: #0f172a; overflow: hidden; flex-shrink: 0; position: relative; cursor: zoom-in; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);">
+                <img src="${escapeHtml(job.image)}" alt="Vaga ${idx + 1}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                <div style="position: absolute; inset: auto 0 0 0; background: linear-gradient(to top, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.2)); color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  <span>Ampliar</span>
+                </div>
+              </div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #0f172a;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span id="vaga-upload-status-${idx}">Arte da vaga selecionada</span>
+                </div>
+                <div style="font-size: 10.5px; color: var(--text-muted); line-height: 1.35;">
+                  Clique na miniatura ao lado para abrir a foto grande e conferir se está certa.
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px;">
+                  <button type="button" onclick="openVagaImagePreviewModal(${idx})" style="padding: 5px 10px; font-size: 10.5px; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid rgba(124, 58, 237, 0.3); background: rgba(124, 58, 237, 0.08); color: var(--brand-purple); display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                    <span>Ver foto grande</span>
+                  </button>
+                  <button type="button" onclick="document.getElementById('vaga-img-file-${idx}').click()" style="padding: 5px 10px; font-size: 10.5px; font-weight: 600; border-radius: 6px; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Trocar foto</span>
+                  </button>
+                  <button type="button" onclick="removeVagaImage(${idx})" style="padding: 5px 9px; font-size: 10.5px; font-weight: 600; border-radius: 6px; cursor: pointer; border: 1px solid #fecaca; background: #fef2f2; color: #dc2626;">
+                    Remover foto
+                  </button>
+                </div>
+              </div>
+            </div>
+            ${!isUploadedImg ? `
+              <div style="margin-top: 6px;">
+                <input type="text" value="${escapeHtml(job.image)}" placeholder="URL da imagem externa (https://...)" oninput="updateVagaItemField(${idx}, 'image', this.value)" onblur="renderVagasBuilderRows()" style="font-size: 11px; padding: 6px 9px; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%;">
+              </div>
+            ` : ''}
+          ` : `
+            <div id="vaga-img-dropzone-${idx}"
+              onclick="document.getElementById('vaga-img-file-${idx}').click()"
+              ondragover="handleVagaDragOver(event, ${idx})"
+              ondragleave="handleVagaDragLeave(event, ${idx})"
+              ondrop="handleVagaDrop(event, ${idx})"
+              style="border: 1.5px dashed #cbd5e1; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background-color: #f8fafc; padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.2s ease; min-height: 68px; user-select: none;">
+              <span style="font-size: 11.5px; color: var(--text-main); font-weight: 700; display: inline-flex; align-items: center; gap: 6px;" id="vaga-upload-status-${idx}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-purple)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Clique para enviar ou arraste uma imagem (do PC ou da web) aqui</span>
+              </span>
+              <span style="font-size: 10px; color: var(--text-muted);">Formatos PNG, JPG ou WEBP (até 5MB)</span>
+            </div>
+            <div style="margin-top: 6px;">
+              <input type="text" value="" placeholder="Ou cole a URL de uma imagem externa aqui (https://...)" oninput="updateVagaItemField(${idx}, 'image', this.value)" onchange="renderVagasBuilderRows()" style="font-size: 11px; padding: 6px 9px; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%;">
+            </div>
+          `}
+        </div>
+
+        <div class="builder-form-grid">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 10.5px; font-weight: 700; color: var(--text-main); margin-bottom: 3px;">Título / Nome da Vaga</label>
+            <input type="text" value="${escapeHtml(job.title)}" placeholder="Ex: ${idx === 0 ? 'Vaga 1 - Atendente' : 'Vaga 2 - Entregador'}" oninput="updateVagaItemField(${idx}, 'title', this.value)" style="font-size: 12px; padding: 6px 9px; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 10.5px; font-weight: 700; color: var(--text-main); margin-bottom: 3px;">Descrição (Não obrigatório)</label>
+            <input type="text" value="${escapeHtml(job.description)}" placeholder="Opcional: horário, requisitos ou informações..." oninput="updateVagaItemField(${idx}, 'description', this.value)" style="font-size: 12px; padding: 6px 9px; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+        </div>
+      `;
+      card.ondragstart = (e) => handleVagaCardDragStart(e, idx);
+      container.appendChild(card);
+    });
+  }
+
+  let currentPreviewVagaIdx = null;
+
+  function openVagaImagePreviewModal(idx) {
+    const job = currentVagasItems[idx];
+    if (!job || !job.image || !job.image.trim()) return;
+    currentPreviewVagaIdx = idx;
+
+    let backdrop = document.getElementById('vaga-image-preview-lightbox');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'vaga-image-preview-lightbox';
+      backdrop.style.cssText = 'position: fixed; inset: 0; z-index: 100000; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;';
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) closeVagaImagePreviewModal();
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.style.display === 'flex') {
+          closeVagaImagePreviewModal();
+        }
+      });
+      document.body.appendChild(backdrop);
+    }
+
+    const titleText = (job.title && job.title.trim()) ? `Vaga #${idx + 1} — ${job.title.trim()}` : `Vaga #${idx + 1} — Visualização da Foto`;
+
+    backdrop.innerHTML = `
+      <div style="max-width: min(92vw, 680px); width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;" onclick="event.stopPropagation()">
+        <div style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #ffffff; padding: 0 4px;">
+          <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+            <span style="background: var(--brand-purple); color: #fff; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.4px; flex-shrink: 0;">Vaga #${idx + 1}</span>
+            <span style="font-size: 14px; font-weight: 700; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(job.title && job.title.trim() ? job.title.trim() : 'Confira se a imagem está correta')}</span>
+          </div>
+          <button type="button" onclick="closeVagaImagePreviewModal()" title="Fechar (ESC)" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #ffffff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">&times;</button>
+        </div>
+
+        <div style="width: 100%; background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65); overflow: hidden;">
+          <img id="vaga-image-preview-full" src="${escapeHtml(job.image.trim())}" alt="${escapeHtml(titleText)}" style="max-width: 100%; max-height: 72vh; width: auto; height: auto; object-fit: contain; border-radius: 8px; display: block;">
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+          <button type="button" onclick="document.getElementById('vaga-img-file-${idx}').click()" style="padding: 8px 16px; font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #ffffff; display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Trocar esta foto</span>
+          </button>
+          <button type="button" onclick="closeVagaImagePreviewModal()" style="padding: 8px 20px; font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; border: none; background: var(--brand-purple); color: #ffffff; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);">
+            Está certa (Fechar)
+          </button>
+        </div>
+      </div>
+    `;
+
+    backdrop.style.display = 'flex';
+  }
+
+  function closeVagaImagePreviewModal() {
+    currentPreviewVagaIdx = null;
+    const backdrop = document.getElementById('vaga-image-preview-lightbox');
+    if (backdrop) {
+      backdrop.style.display = 'none';
+    }
+  }
+
+  function moveVagaItemRow(idx, direction) {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= currentVagasItems.length) return;
+    const temp = currentVagasItems[idx];
+    currentVagasItems[idx] = currentVagasItems[targetIdx];
+    currentVagasItems[targetIdx] = temp;
+    renderVagasBuilderRows();
+    syncVagasMeta();
+  }
+
+  function handleVagaCardDragStart(e, idx) {
+    draggedVagaCardIndex = idx;
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/vaga-card-idx', String(idx));
+    }
+    const card = document.getElementById(`vaga-builder-card-${idx}`);
+    if (card) card.style.opacity = '0.55';
+  }
+
+  function handleVagaCardDragOver(e, idx) {
+    if (draggedVagaCardIndex === null || draggedVagaCardIndex === idx) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    const card = document.getElementById(`vaga-builder-card-${idx}`);
+    if (card) {
+      card.style.borderColor = 'var(--brand-purple)';
+      card.style.boxShadow = '0 0 0 2px rgba(124, 58, 237, 0.15)';
+    }
+  }
+
+  function handleVagaCardDragLeave(e, idx) {
+    if (draggedVagaCardIndex === null) return;
+    const card = document.getElementById(`vaga-builder-card-${idx}`);
+    if (card) {
+      card.style.borderColor = '#cbd5e1';
+      card.style.boxShadow = '0 1px 2px rgba(15, 23, 42, 0.03)';
+    }
+  }
+
+  function handleVagaCardDrop(e, targetIdx) {
+    if (draggedVagaCardIndex === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const fromIdx = draggedVagaCardIndex;
+    draggedVagaCardIndex = null;
+    if (fromIdx === targetIdx || fromIdx < 0 || fromIdx >= currentVagasItems.length) {
+      renderVagasBuilderRows();
+      return;
+    }
+    const [movedItem] = currentVagasItems.splice(fromIdx, 1);
+    currentVagasItems.splice(targetIdx, 0, movedItem);
+    renderVagasBuilderRows();
+    syncVagasMeta();
+  }
+
+  function handleVagaCardDragEnd(e, idx) {
+    draggedVagaCardIndex = null;
+    const card = document.getElementById(`vaga-builder-card-${idx}`);
+    if (card) {
+      card.style.opacity = '1';
+      card.style.borderColor = '#cbd5e1';
+      card.removeAttribute('draggable');
+    }
+  }
+
+  function handleVagaDragOver(e, idx) {
+    if (draggedVagaCardIndex !== null) {
+      handleVagaCardDragOver(e, idx);
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const dz = document.getElementById(`vaga-img-dropzone-${idx}`);
+    if (dz) {
+      dz.style.borderColor = 'var(--border-focus)';
+      dz.style.backgroundColor = 'rgba(124, 58, 237, 0.06)';
+    }
+  }
+
+  function handleVagaDragLeave(e, idx) {
+    if (draggedVagaCardIndex !== null) {
+      handleVagaCardDragLeave(e, idx);
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const dz = document.getElementById(`vaga-img-dropzone-${idx}`);
+    if (dz) {
+      dz.style.borderColor = '#cbd5e1';
+      dz.style.backgroundColor = '#f8fafc';
+    }
+  }
+
+  function handleVagaDrop(e, idx) {
+    if (draggedVagaCardIndex !== null) {
+      handleVagaCardDrop(e, idx);
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    handleVagaDragLeave(e, idx);
+
+    if (!e.dataTransfer) return;
+
+    // 1. Se arrastou arquivo de imagem do computador
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      uploadVagaImageFile(idx, e.dataTransfer.files[0]);
+      return;
+    }
+
+    // 2. Se arrastou uma imagem externa (de outra aba/site)
+    let droppedUrl = '';
+    const htmlData = e.dataTransfer.getData('text/html');
+    if (htmlData) {
+      const match = htmlData.match(/<img[^>]+src=["']([^"']+)["']/i);
+      if (match && match[1]) {
+        droppedUrl = match[1];
+      }
+    }
+    if (!droppedUrl) {
+      droppedUrl = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '';
+    }
+    droppedUrl = droppedUrl.trim().split('\n')[0].trim();
+
+    if (droppedUrl && (droppedUrl.startsWith('http://') || droppedUrl.startsWith('https://') || droppedUrl.startsWith('data:image/'))) {
+      currentVagasItems[idx].image = droppedUrl;
+      renderVagasBuilderRows();
+      syncVagasMeta();
+      showToast(`Imagem externa adicionada na Vaga #${idx + 1}!`);
+    } else {
+      showToast("Arraste um arquivo de imagem ou uma imagem válida da web.", "error");
+    }
+  }
+
+  function handleVagaImageUpload(idx, event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    uploadVagaImageFile(idx, file);
+  }
+
+  async function uploadVagaImageFile(idx, file) {
+    if (!activeStore) {
+      showToast("Selecione ou crie uma loja antes de enviar a imagem.", "error");
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      showAlert("Arquivo Inválido", "Selecione um arquivo de imagem (PNG, JPG, WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showAlert("Arquivo Muito Grande", "A imagem da vaga deve ter no máximo 5MB.");
+      return;
+    }
+
+    const statusSpan = document.getElementById(`vaga-upload-status-${idx}`);
+    if (statusSpan) statusSpan.textContent = "Enviando imagem...";
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const cleanFileName = `vaga-${activeStore}-${Date.now()}-${idx}.${fileExt}`;
+
+      const { error } = await supabaseClient
+        .storage
+        .from('logos')
+        .upload(cleanFileName, file, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabaseClient
+        .storage
+        .from('logos')
+        .getPublicUrl(cleanFileName);
+
+      if (urlData && urlData.publicUrl) {
+        currentVagasItems[idx].image = urlData.publicUrl;
+        renderVagasBuilderRows();
+        syncVagasMeta();
+        if (currentPreviewVagaIdx === idx) {
+          openVagaImagePreviewModal(idx);
+        }
+        showToast(`Imagem da Vaga #${idx + 1} carregada!`);
+      }
+    } catch (err) {
+      console.error("Erro no upload da imagem da vaga:", err);
+      showToast("Erro ao enviar imagem da vaga.", "error");
+      renderVagasBuilderRows();
+    }
+  }
+
+  function removeVagaImage(idx) {
+    if (!currentVagasItems[idx]) return;
+    currentVagasItems[idx].image = '';
+    renderVagasBuilderRows();
+    syncVagasMeta();
+  }
+
+  function addVagaItemRow() {
+    currentVagasItems.push({ title: '', image: '', description: '' });
+    renderVagasBuilderRows();
+    syncVagasMeta();
+  }
+
+  function removeVagaItemRow(idx) {
+    if (currentVagasItems.length <= 1) {
+      currentVagasItems[0] = { title: '', image: '', description: '' };
+    } else {
+      currentVagasItems.splice(idx, 1);
+    }
+    renderVagasBuilderRows();
+    syncVagasMeta();
+  }
+
+  function updateVagaItemField(idx, field, val) {
+    if (!currentVagasItems[idx]) return;
+    currentVagasItems[idx][field] = val;
+    syncVagasMeta();
+  }
+
+  function syncVagasMeta() {
+    if (selectedIconType !== 'vagas') return;
+    const filled = currentVagasItems.filter(j => (j.title && j.title.trim()) || (j.image && j.image.trim()) || (j.description && j.description.trim()));
+    const count = filled.length > 0 ? filled.length : currentVagasItems.length;
+    const badgeInp = document.getElementById('modal-link-badge');
+    const subInp = document.getElementById('modal-link-subtitle');
+    const urlInp = document.getElementById('modal-link-url');
+
+    if (badgeInp) {
+      const bVal = badgeInp.value.trim();
+      if (!bVal || /^\d+\s*VAGAS?$/i.test(bVal) || bVal.toUpperCase() === 'VAGAS') {
+        badgeInp.value = count === 1 ? '1 VAGA' : `${count} VAGAS`;
+      }
+    }
+
+    if (subInp) {
+      const sVal = subInp.value.trim();
+      const titled = filled.filter(j => j.title && j.title.trim());
+      if (!sVal || sVal.startsWith('Vagas:') || sVal === 'Confira nossas vagas abertas e candidate-se' || sVal === 'Envie seu currículo para nossas vagas abertas') {
+        subInp.value = titled.length > 0
+          ? `Vagas: ${titled.map(j => j.title.trim()).join(' • ')}`
+          : 'Confira nossas vagas abertas e candidate-se';
+      }
+    }
+
+    if (urlInp) {
+      urlInp.value = '#vagas';
+    }
+    updateModalLinkLivePreview();
+  }
+
   function toggleMapModeFields() {
     const mode = document.getElementById('mapa-mode-select').value;
     const addressContainer = document.getElementById('mapa-address-container');
@@ -8109,6 +8758,7 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
     document.getElementById('cupom-code-input').value = "";
     document.getElementById('cupom-title-input').value = "";
     document.getElementById('cupom-rules-input').value = "";
+    initVagasBuilder(null);
 
     if (index === -1) {
       title.textContent = "Adicionar Link";
@@ -8175,6 +8825,8 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
         document.getElementById('vcard-phone-input').value = maskPhone(vdata.phone || '');
         document.getElementById('vcard-email-input').value = vdata.email || '';
         document.getElementById('vcard-address-input').value = vdata.address || '';
+      } else if (link.image === 'vagas' || link.type === 'vagas') {
+        initVagasBuilder(link.vagasData || null);
       } else if (link.image === 'mapa') {
         const mode = link.mapMode || (link.url && link.url.includes('<iframe') ? 'iframe' : 'modal');
         document.getElementById('mapa-mode-select').value = mode;
@@ -8286,7 +8938,7 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
     // Auto-populate link text based on icon clicked
     const labelInput = document.getElementById('modal-link-label');
     const currentVal = labelInput.value.trim().toLowerCase();
-    const isDefault = currentVal === "" || ["instagram", "tiktok", "threads", "shopee", "whatsapp", "telegram", "pix", "chave pix", "website", "link", "nossa localização", "como chegar", "cardápio", "ifood", "coleta", "descarga", "catálogo", "catalago", "catálogo web", "catálogo online", "catalago web", "catalago_web", "catalago online", "retirada", "e-mail", "email", "telefone", "ligar", "facebook", "youtube", "linkedin", "pinterest", "kwai", "google", "avalie no google", "avaliações", "personalizado", "ícone personalizado", "construcao", "em construção", "em breve", "horários de atendimento", "horários", "horario", "salvar contato", "salvar contato na agenda", "cupom de desconto", "cupom", "divisor", "título de seção", "seção", "cardápio & pedidos"].includes(currentVal);
+    const isDefault = currentVal === "" || ["instagram", "tiktok", "threads", "shopee", "whatsapp", "telegram", "pix", "chave pix", "website", "link", "nossa localização", "como chegar", "cardápio", "ifood", "coleta", "descarga", "catálogo", "catalago", "catálogo web", "catálogo online", "catalago web", "catalago_web", "catalago online", "retirada", "e-mail", "email", "telefone", "ligar", "facebook", "youtube", "linkedin", "pinterest", "kwai", "google", "avalie no google", "avaliações", "personalizado", "ícone personalizado", "construcao", "em construção", "em breve", "horários de atendimento", "horários", "horario", "salvar contato", "salvar contato na agenda", "vagas de emprego", "trabalhe conosco", "vagas", "cupom de desconto", "cupom", "divisor", "título de seção", "seção", "cardápio & pedidos"].includes(currentVal);
 
     if (isDefault) {
       if (iconName === 'instagram') labelInput.value = "Instagram";
@@ -8298,6 +8950,7 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
       else if (iconName === 'cupom') labelInput.value = "Cupom de Desconto";
       else if (iconName === 'horario') labelInput.value = "Horários de Atendimento";
       else if (iconName === 'vcard') labelInput.value = "Salvar Contato na Agenda";
+      else if (iconName === 'vagas') labelInput.value = "Vagas de Emprego";
       else if (iconName === 'shopee') labelInput.value = "Shopee";
       else if (iconName === 'mapa') labelInput.value = "Como Chegar";
       else if (iconName === 'comida') labelInput.value = "Cardápio";
@@ -8323,12 +8976,14 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
       else if (iconName === 'fallback') labelInput.value = "Link";
     }
 
-    // Auto-populate badge text if iconName is 'construcao' or 'cupom'
+    // Auto-populate badge text if iconName is 'construcao', 'cupom' or 'vagas'
     const badgeInput = document.getElementById('modal-link-badge');
     if (iconName === 'construcao' && badgeInput.value.trim() === "") {
       badgeInput.value = "Em Breve";
     } else if (iconName === 'cupom' && badgeInput.value.trim() === "") {
       badgeInput.value = "PROMO";
+    } else if (iconName === 'vagas' && badgeInput.value.trim() === "") {
+      badgeInput.value = "2 VAGAS";
     }
 
     // Show/Hide fields
@@ -8336,6 +8991,7 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
     const cupomFields = document.getElementById('cupom-builder-fields');
     const horarioFields = document.getElementById('horario-builder-fields');
     const vcardFields = document.getElementById('vcard-builder-fields');
+    const vagasFields = document.getElementById('vagas-builder-fields');
     const mapaFields = document.getElementById('mapa-builder-fields');
     const waFields = document.getElementById('whatsapp-builder-fields');
     const emailFields = document.getElementById('email-builder-fields');
@@ -8363,7 +9019,7 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
     }
 
     // Handle builders and URL readonly status
-    if (iconName === 'whatsapp' || iconName === 'email' || iconName === 'telefone' || iconName === 'pix' || iconName === 'horario' || iconName === 'vcard' || iconName === 'cupom' || iconName === 'divisor') {
+    if (iconName === 'whatsapp' || iconName === 'email' || iconName === 'telefone' || iconName === 'pix' || iconName === 'horario' || iconName === 'vcard' || iconName === 'vagas' || iconName === 'cupom' || iconName === 'divisor') {
       urlInput.setAttribute('readonly', 'true');
       urlInput.style.backgroundColor = 'var(--bg-light)';
       urlInput.style.cursor = 'not-allowed';
@@ -8379,6 +9035,10 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
       if (iconName === 'cupom') syncCupomLabel();
     }
     if (vcardFields) vcardFields.style.display = (iconName === 'vcard') ? 'flex' : 'none';
+    if (vagasFields) {
+      vagasFields.style.display = (iconName === 'vagas') ? 'flex' : 'none';
+      if (iconName === 'vagas') syncVagasMeta();
+    }
     if (mapaFields) {
       mapaFields.style.display = (iconName === 'mapa') ? 'flex' : 'none';
       if (iconName === 'mapa') toggleMapModeFields();
@@ -8460,7 +9120,7 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
     }
 
     const isCarousel = iconName === 'carousel';
-    const isSpecialLink = iconName === 'horario' || iconName === 'vcard' || iconName === 'cupom' || (iconName === 'mapa' && document.getElementById('mapa-mode-select').value === 'modal');
+    const isSpecialLink = iconName === 'horario' || iconName === 'vcard' || iconName === 'vagas' || iconName === 'cupom' || (iconName === 'mapa' && document.getElementById('mapa-mode-select').value === 'modal');
     const labelGroup = document.getElementById('label-field-group');
     if (labelGroup) labelGroup.style.display = isCarousel ? 'none' : 'block';
     if (subtitleGroup) subtitleGroup.style.display = (isCarousel || iconName === 'divisor') ? 'none' : 'block';
@@ -9216,9 +9876,28 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
       return;
     }
 
-    if (!label || (selectedIconType !== 'divisor' && selectedIconType !== 'construcao' && selectedIconType !== 'carousel' && selectedIconType !== 'pix' && selectedIconType !== 'horario' && selectedIconType !== 'vcard' && selectedIconType !== 'cupom' && !url)) {
+    if (!label || (selectedIconType !== 'divisor' && selectedIconType !== 'construcao' && selectedIconType !== 'carousel' && selectedIconType !== 'pix' && selectedIconType !== 'horario' && selectedIconType !== 'vcard' && selectedIconType !== 'vagas' && selectedIconType !== 'cupom' && !url)) {
       showAlert("Campos Incompletos", "Por favor, preencha o título e a URL do link.");
       return;
+    }
+
+    if (selectedIconType === 'vagas') {
+      const channel = document.getElementById('vagas-channel-select')?.value || 'email';
+      const email = (document.getElementById('vagas-email-input')?.value || '').trim();
+      const phone = (document.getElementById('vagas-phone-input')?.value || '').trim();
+      if (channel === 'email' && !email) {
+        showAlert("E-mail Obrigatório", "Informe o endereço de e-mail para onde os candidatos devem enviar o currículo.");
+        return;
+      }
+      if (channel === 'whatsapp' && !phone) {
+        showAlert("WhatsApp Obrigatório", "Informe o número do WhatsApp para onde os candidatos devem enviar a candidatura.");
+        return;
+      }
+      const validJobs = currentVagasItems.filter(j => (j.title && j.title.trim()) || (j.image && j.image.trim()) || (j.description && j.description.trim()));
+      if (validJobs.length === 0) {
+        showAlert("Nenhuma Vaga Cadastrada", "Adicione pelo menos uma vaga (com imagem ou título) antes de salvar.");
+        return;
+      }
     }
 
     // Automatically prepend https:// if it is a standard web URL and lacks a protocol
@@ -9284,6 +9963,23 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
         url: window.location.origin + '/' + (activeStore || '')
       };
       linkData.url = '#';
+    } else if (selectedIconType === 'vagas') {
+      linkData.type = 'vagas';
+      const validJobs = currentVagasItems
+        .filter(j => (j.title && j.title.trim()) || (j.image && j.image.trim()) || (j.description && j.description.trim()))
+        .map((j, idx) => ({
+          title: (j.title && j.title.trim()) ? j.title.trim() : `Vaga #${idx + 1}`,
+          image: (j.image || '').trim(),
+          description: (j.description || '').trim()
+        }));
+      linkData.vagasData = {
+        channel: document.getElementById('vagas-channel-select')?.value || 'email',
+        email: (document.getElementById('vagas-email-input')?.value || '').trim(),
+        phone: (document.getElementById('vagas-phone-input')?.value || '').trim(),
+        intro: (document.getElementById('vagas-intro-input')?.value || '').trim(),
+        jobs: validJobs
+      };
+      linkData.url = '#vagas';
     } else if (selectedIconType === 'mapa') {
       linkData.mapMode = document.getElementById('mapa-mode-select').value;
       linkData.address = document.getElementById('mapa-address-input').value.trim();

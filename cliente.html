@@ -1887,6 +1887,28 @@
   </div>
 </div>
 
+<!-- Modal de Vagas de Emprego / Trabalhe Conosco -->
+<div id="jobs-modal-backdrop" class="pix-modal-backdrop" onclick="if(event.target===this)closeJobsModal()">
+  <div class="themed-modal-card" style="max-width: 410px; text-align: left;">
+    <button class="themed-modal-close" onclick="closeJobsModal()" aria-label="Fechar">&times;</button>
+    <div class="schedule-badge-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><path d="M2 12h20"></path></svg>
+      <span id="jobs-modal-badge">Vagas Abertas</span>
+    </div>
+    <h3 id="jobs-modal-title" style="font-family: var(--font-display); font-size: 19px; font-weight: 800; margin: 0 0 4px; color: #ffffff; letter-spacing: -0.3px;">Vagas de Emprego</h3>
+    <div id="jobs-modal-intro" style="display: none; font-size: 12px; color: #cbd5e1; background: rgba(255, 255, 255, 0.05); padding: 9px 12px; border-radius: 10px; margin: 6px 0 10px; line-height: 1.45; border: 1px solid rgba(255, 255, 255, 0.08);"></div>
+    <div id="jobs-modal-list" style="display: flex; flex-direction: column; gap: 12px; margin: 10px 0 16px;"></div>
+    <a id="jobs-modal-apply-btn" href="#" target="_blank" rel="noopener" class="themed-modal-btn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 14px; box-shadow: 0 6px 20px var(--theme-glow, rgba(239, 68, 68, 0.35));">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      <span>Candidatar-se</span>
+    </a>
+    <button id="jobs-modal-copy-btn" type="button" onclick="copyJobsContact()" style="display: none; width: 100%; margin-top: 8px; padding: 9px 14px; border-radius: var(--btn-radius, 9999px); background: rgba(255, 255, 255, 0.06); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; align-items: center; justify-content: center; gap: 6px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      <span id="jobs-modal-copy-text">Copiar E-mail</span>
+    </button>
+  </div>
+</div>
+
 <!-- High-performance: Zero external heavy JS bundles for visitors (Supabase REST + CSS GPU animations) -->
 <script>
   // NATIVE LIGHTWEIGHT SUPABASE REST CLIENT (Zero bundle overhead, <1KB)
@@ -2049,6 +2071,7 @@
     cupom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2" stroke-dasharray="2 2"></rect><circle cx="6" cy="12" r="1.5"></circle><circle cx="18" cy="12" r="1.5"></circle><path d="M10 9l4 6M14 9l-4 6"></path></svg>`,
     horario: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     vcard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><line x1="15" y1="8" x2="19" y2="8"/><line x1="15" y1="12" x2="19" y2="12"/><path d="M5 18c0-2 2-3 4-3s4 1 4 3"/></svg>`,
+    vagas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><path d="M2 12h20"></path></svg>`,
     threads: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 11.5c0 3-1.5 5.5-4 5.5s-4-2.5-4-5.5 1.5-5.5 4-5.5c2.2 0 3.7 1.8 3.9 4.3.2 2.6-1.4 5.2-4.4 5.2-3.6 0-6.5-2.9-6.5-6.5S7.9 2.5 11.5 2.5s6.5 2.9 6.5 6.5c0 4.5-3.5 8-8 8-4.5 0-8-3.5-8-8S5.5 1 10 1"/></svg>`,
     telegram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
     pinterest: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 21a10 10 0 0 1-2-6c0-3.3 2.7-6 6-6 3 0 5 2 5 4.5 0 3-1.7 5.5-4 5.5-1 0-1.8-.6-2-1.3l-.8 3.3"/></svg>`,
@@ -3006,7 +3029,7 @@
   function openCarouselLightbox(photo, link, index) {
     const lb = getCarouselLightbox();
     lb.img.src = photo.url;
-    lb.img.alt = photo.caption || link.label || 'Foto ampliada';
+    lb.img.alt = photo.caption || (link && link.label) || 'Foto ampliada';
     lb.caption.textContent = photo.caption || '';
     lb.caption.style.display = photo.caption ? 'block' : 'none';
 
@@ -3571,6 +3594,14 @@
           triggerHaptic('success');
           trackStoreClick(linkTrackerId, 'vcard');
           downloadVCard(link.vcardData || link);
+        });
+      } else if (link.image === 'vagas' || link.type === 'vagas') {
+        a.href = '#';
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          triggerHaptic('medium');
+          trackStoreClick(linkTrackerId, 'vagas');
+          openJobsModal(link);
         });
       } else if (link.image === 'mapa' && (link.mapMode === 'modal' || (link.address && !link.url?.includes('iframe')))) {
         a.href = '#';
@@ -4164,6 +4195,216 @@
     } catch(err) {
       console.error('Falha ao copiar endereço:', err);
       showShareToast('Não foi possível copiar o endereço');
+    }
+  }
+
+  // Jobs / Vagas de Emprego Modal Controller
+  let currentJobsContactToCopy = '';
+  let currentJobsChannel = 'email';
+
+  function buildJobsApplyHref(vdata, selectedJobTitle) {
+    const channel = vdata.channel || 'email';
+    const jobContext = selectedJobTitle || 'Vaga de Emprego';
+    if (channel === 'whatsapp') {
+      const rawPhone = (vdata.phone || '').replace(/\D/g, '');
+      const fullPhone = (rawPhone.length === 10 || rawPhone.length === 11) ? '55' + rawPhone : rawPhone;
+      const msg = `Olá! Vi a oportunidade para *${jobContext}* e gostaria de me candidatar.`;
+      return fullPhone ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}` : '#';
+    } else {
+      const email = (vdata.email || '').trim();
+      const subject = `Currículo - ${jobContext}`;
+      const body = `Olá!\n\nGostaria de me candidatar para a vaga: ${jobContext}.\nSegue meu currículo em anexo.`;
+      return email ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : '#';
+    }
+  }
+
+  function openJobsModal(link) {
+    const backdrop = document.getElementById('jobs-modal-backdrop');
+    if (!backdrop) return;
+
+    const vdata = (link && link.vagasData) ? link.vagasData : {};
+    const jobs = Array.isArray(vdata.jobs) ? vdata.jobs : [];
+    const channel = vdata.channel || 'email';
+    currentJobsChannel = channel;
+    currentJobsContactToCopy = channel === 'whatsapp' ? (vdata.phone || '') : (vdata.email || '');
+
+    const badgeEl = document.getElementById('jobs-modal-badge');
+    const titleEl = document.getElementById('jobs-modal-title');
+    const introEl = document.getElementById('jobs-modal-intro');
+    const listEl = document.getElementById('jobs-modal-list');
+    const applyBtn = document.getElementById('jobs-modal-apply-btn');
+    const copyBtn = document.getElementById('jobs-modal-copy-btn');
+    const copyText = document.getElementById('jobs-modal-copy-text');
+
+    const count = jobs.length;
+    if (badgeEl) {
+      badgeEl.textContent = count === 1 ? '1 Vaga Aberta' : `${count} Vagas Abertas`;
+    }
+    if (titleEl) {
+      titleEl.textContent = (link && link.label) ? link.label : 'Vagas de Emprego';
+    }
+    if (introEl) {
+      if (vdata.intro && vdata.intro.trim()) {
+        introEl.textContent = vdata.intro.trim();
+        introEl.style.display = 'block';
+      } else {
+        introEl.style.display = 'none';
+      }
+    }
+
+    let selectedIdx = 0;
+    const allTitles = jobs.map((j, i) => (j.title && j.title.trim()) ? j.title.trim() : `Vaga #${i + 1}`).join(' / ');
+
+    function updateApplyButtonHref() {
+      if (!applyBtn) return;
+      const chosenTitle = (jobs[selectedIdx] && jobs[selectedIdx].title) ? jobs[selectedIdx].title : (allTitles || 'Vaga de Emprego');
+      const href = buildJobsApplyHref(vdata, jobs.length > 1 ? chosenTitle : (allTitles || chosenTitle));
+      applyBtn.href = href;
+      if (channel === 'email') {
+        applyBtn.removeAttribute('target');
+      } else {
+        applyBtn.setAttribute('target', '_blank');
+      }
+    }
+
+    if (listEl) {
+      listEl.innerHTML = '';
+      jobs.forEach((job, idx) => {
+        const card = document.createElement('div');
+        const isSelected = idx === selectedIdx && jobs.length > 1;
+        card.style.cssText = `
+          padding: 12px 14px;
+          border-radius: 14px;
+          background: ${isSelected ? 'var(--theme-today-bg, rgba(255, 255, 255, 0.09))' : 'rgba(255, 255, 255, 0.04)'};
+          border: 1px solid ${isSelected ? 'var(--gold-deep, rgba(255, 255, 255, 0.35))' : 'rgba(255, 255, 255, 0.09)'};
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          transition: all 0.2s ease;
+          cursor: ${jobs.length > 1 ? 'pointer' : 'default'};
+        `;
+
+        const titleStr = (job.title && job.title.trim()) ? job.title.trim() : `Vaga #${idx + 1}`;
+        const hasImg = Boolean(job.image && job.image.trim());
+        const hasDesc = Boolean(job.description && job.description.trim());
+
+        card.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-size: 14px; font-weight: 800; color: #ffffff; letter-spacing: -0.2px;">${escapeHtml(titleStr)}</span>
+            ${jobs.length > 1 ? `<span class="job-select-pill" style="font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px; background: ${isSelected ? 'var(--gold-deep, #ef4444)' : 'rgba(255,255,255,0.1)'}; color: #ffffff;">${isSelected ? 'Selecionada' : 'Selecionar'}</span>` : ''}
+          </div>
+          ${hasImg ? `
+            <div class="job-flyer-wrap" style="width: 100%; border-radius: 10px; overflow: hidden; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); position: relative; cursor: zoom-in;">
+              <img src="${escapeHtml(job.image.trim())}" alt="${escapeHtml(titleStr)}" class="job-flyer-img" style="width: 100%; max-height: 280px; object-fit: contain; display: block; cursor: zoom-in;">
+              <span style="position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px); color: #ffffff; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); display: inline-flex; align-items: center; gap: 4px; pointer-events: none;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                <span>Ampliar</span>
+              </span>
+            </div>
+          ` : ''}
+          ${hasDesc ? `<div style="font-size: 12px; color: #cbd5e1; line-height: 1.45;">${escapeHtml(job.description.trim())}</div>` : ''}
+        `;
+
+        if (hasImg) {
+          const imgWrap = card.querySelector('.job-flyer-wrap');
+          if (imgWrap) {
+            imgWrap.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (typeof openCarouselLightbox === 'function') {
+                openCarouselLightbox({ url: job.image.trim(), caption: titleStr }, null, idx);
+              }
+            });
+          }
+        }
+
+        if (jobs.length > 1) {
+          card.addEventListener('click', () => {
+            selectedIdx = idx;
+            Array.from(listEl.children).forEach((child, cIdx) => {
+              const active = cIdx === selectedIdx;
+              child.style.background = active ? 'var(--theme-today-bg, rgba(255, 255, 255, 0.09))' : 'rgba(255, 255, 255, 0.04)';
+              child.style.borderColor = active ? 'var(--gold-deep, rgba(255, 255, 255, 0.35))' : 'rgba(255, 255, 255, 0.09)';
+              const pill = child.querySelector('.job-select-pill');
+              if (pill) {
+                pill.style.background = active ? 'var(--gold-deep, #ef4444)' : 'rgba(255,255,255,0.1)';
+                pill.textContent = active ? 'Selecionada' : 'Selecionar';
+              }
+            });
+            updateApplyButtonHref();
+          });
+        }
+
+        listEl.appendChild(card);
+      });
+    }
+
+    updateApplyButtonHref();
+
+    if (copyBtn && copyText) {
+      if (channel === 'email' && vdata.email) {
+        copyBtn.style.display = 'inline-flex';
+        copyText.textContent = `Copiar E-mail (${vdata.email})`;
+      } else {
+        copyBtn.style.display = 'none';
+      }
+    }
+
+    backdrop.style.display = 'flex';
+    backdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    if (typeof gsap !== 'undefined') {
+      gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' });
+      const card = backdrop.querySelector('.themed-modal-card');
+      if (card) {
+        gsap.fromTo(card, { scale: 0.9, y: 20, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.35, ease: 'back.out(1.4)' });
+      }
+    }
+  }
+
+  function closeJobsModal() {
+    const backdrop = document.getElementById('jobs-modal-backdrop');
+    if (!backdrop) return;
+
+    if (typeof gsap !== 'undefined') {
+      const card = backdrop.querySelector('.themed-modal-card');
+      if (card) gsap.to(card, { scale: 0.9, y: 15, opacity: 0, duration: 0.2, ease: 'power2.in' });
+      gsap.to(backdrop, {
+        opacity: 0,
+        duration: 0.2,
+        ease: 'power2.in',
+        onComplete: () => {
+          backdrop.classList.remove('active');
+          backdrop.style.display = 'none';
+          document.body.style.overflow = '';
+        }
+      });
+    } else {
+      backdrop.classList.remove('active');
+      backdrop.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+  }
+
+  async function copyJobsContact() {
+    triggerHaptic();
+    if (!currentJobsContactToCopy) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(currentJobsContactToCopy);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = currentJobsContactToCopy;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showShareToast(currentJobsChannel === 'email' ? 'E-mail copiado!' : 'Contato copiado!');
+    } catch (err) {
+      showShareToast('Não foi possível copiar');
     }
   }
 
