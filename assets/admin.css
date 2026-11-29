@@ -1208,12 +1208,23 @@
     z-index: 1000;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    /* Fechado = fora da pintura. Antes os ~10 modais fechados ficavam
+       "invisíveis" (opacity 0) mas ainda cobriam a tela com backdrop-filter,
+       e o celular recalculava o desfoque a cada quadro de rolagem — era a
+       principal causa das travadas e das faixas em branco no painel. */
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+  .modal-backdrop:not(.open) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .modal-backdrop.open {
     opacity: 1;
     pointer-events: auto;
+    visibility: visible;
+    transition: opacity 0.2s ease, visibility 0s linear 0s;
   }
 
   .modal {
