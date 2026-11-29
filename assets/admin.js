@@ -415,7 +415,10 @@
   let tabsResizeTimer = null;
   window.addEventListener('resize', () => {
     clearTimeout(tabsResizeTimer);
-    tabsResizeTimer = setTimeout(() => updateTabsClipPosition(getActiveMainTabBtn()), 120);
+    tabsResizeTimer = setTimeout(() => {
+      updateTabsClipPosition(getActiveMainTabBtn());
+      updatePreviewIframe(false); // carrega/descarrega a prévia ao trocar de layout
+    }, 120);
   });
 
   function getActiveMainTabBtn() {
@@ -2330,20 +2333,40 @@
   }
 
   // LIVE PREVIEW & MOBILE PREVIEW MODAL LOGIC
-  function updatePreviewIframe() {
-    if (!activeStore) return;
+  // Só carrega a prévia nos iframes que estão de fato na tela: no celular a
+  // coluna de prévia do desktop fica escondida e o celular-modal fica
+  // fechado, e mesmo assim os dois rodavam uma cópia inteira da página
+  // pública (scripts, animações, imagens) em segundo plano.
+  function getPreviewUrl() {
     const domain = window.location.origin;
     const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/')) || '';
-    const previewUrl = `${domain}${basePath}/cliente.html?store=${activeStore}&preview=true`;
-    
-    const desktopIframe = document.getElementById('live-preview-iframe');
-    if (desktopIframe) {
-      desktopIframe.src = previewUrl;
-    }
-    const mobileIframe = document.getElementById('mobile-preview-iframe');
-    if (mobileIframe) {
-      mobileIframe.src = previewUrl;
-    }
+    return `${domain}${basePath}/cliente.html?store=${activeStore}&preview=true`;
+  }
+
+  function isPreviewIframeVisible(iframe) {
+    if (!iframe) return false;
+    const backdrop = iframe.closest('.modal-backdrop');
+    if (backdrop) return backdrop.classList.contains('open');
+    return iframe.offsetParent !== null;
+  }
+
+  function updatePreviewIframe(force = true) {
+    if (!activeStore) return;
+    const previewUrl = getPreviewUrl();
+    ['live-preview-iframe', 'mobile-preview-iframe'].forEach((id) => {
+      const iframe = document.getElementById(id);
+      if (!iframe) return;
+      if (!isPreviewIframeVisible(iframe)) {
+        // Descarrega o que não está à vista; recarrega quando aparecer.
+        if (iframe.getAttribute('src')) iframe.removeAttribute('src');
+        delete iframe.dataset.loadedUrl;
+        return;
+      }
+      if (force || iframe.dataset.loadedUrl !== previewUrl) {
+        iframe.dataset.loadedUrl = previewUrl;
+        iframe.src = previewUrl;
+      }
+    });
   }
 
   // Palco da prévia: a coluna da direita assume o fundo da própria loja,
@@ -2611,7 +2634,7 @@
   }
 
   function closeMobilePreviewModal() {
-    closeModalWithGsap('mobile-preview-backdrop');
+    closeModalWithGsap('mobile-preview-backdrop', () => updatePreviewIframe(false));
   }
 
   // ACCESS METRICS & ANALYTICS
