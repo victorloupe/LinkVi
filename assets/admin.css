@@ -5076,5 +5076,8 @@ html { scrollbar-gutter: stable; }
     background: none !important;
     color: rgba(255, 255, 255, 0.7);
   }
+  /* Só a seta para baixo, centralizada */
+  #app-container.pv2 .side-store-chev polyline:first-child { display: none; }
+  #app-container.pv2 .side-store-chev polyline:last-child { transform: translateY(-5.5px); }
   #app-container.pv2 .side-store-avatar { width: 34px; height: 34px; border-radius: 10px; margin: 2px; }
 }
