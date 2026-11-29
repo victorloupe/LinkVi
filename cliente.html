@@ -3225,13 +3225,22 @@
       const localNow = new Date(now.getTime() - (offset * 60 * 1000));
       const todayStr = localNow.toISOString().split('T')[0];
 
-      // keepalive: true garante o envio mesmo durante redirecionamento imediato
-      supabaseRpc('track_view_or_click', {
+      const params = {
         p_store_id: storeName,
         p_action: 'click',
         p_today_str: todayStr,
         p_link_index: String(linkIdOrIndex)
-      }, true);
+      };
+      // sendBeacon para o próprio domínio (/api/track): sobrevive à troca de
+      // aba/app e não depende de checagem CORS. O keepalive direto ao Supabase
+      // era descartado pelos navegadores e nenhum clique chegava ao banco.
+      let sent = false;
+      try {
+        if (navigator.sendBeacon) {
+          sent = navigator.sendBeacon('/api/track', new Blob([JSON.stringify(params)], { type: 'application/json' }));
+        }
+      } catch (e) {}
+      if (!sent) supabaseRpc('track_view_or_click', params);
     } catch (e) {
       console.error("Erro ao registrar clique:", e);
     }
