@@ -4659,55 +4659,6 @@ html { scrollbar-gutter: stable; }
   /* Botão de prévia acima da barra */
   #mobile-preview-btn { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
 }
-@media (max-width: 1024px) {
-  #app-container.pv2 > header #admin-selector-area { width: auto !important; flex: 0 0 auto !important; }
-}
-
-/* Celular: logo com nome na primeira linha, loja na segunda */
-@media (max-width: 1024px) {
-  #app-container.pv2 > header { flex-wrap: wrap !important; row-gap: 12px !important; }
-  #app-container.pv2 .logo-area { order: 1; }
-  #app-container.pv2 .logo-area .brand-lockup { gap: 8px; }
-  #app-container.pv2 .logo-area img.brand-mark { height: 26px !important; }
-  #app-container.pv2 .logo-area img.brand-word-light { display: block !important; height: 18px !important; width: auto !important; }
-  #app-container.pv2 .header-actions { order: 2; }
-  #app-container.pv2 .user-tag { order: 2; margin-left: auto; }
-  #app-container.pv2 .side-store { order: 3; flex: 1 1 200px; }
-  #app-container.pv2 > header #admin-selector-area { order: 4; }
-}
-
-/* Celular: tudo numa linha — logo com nome, loja compacta no meio, conta */
-@media (max-width: 1024px) {
-  #app-container.pv2 > header { flex-wrap: nowrap !important; padding-bottom: 10px !important; }
-  #app-container.pv2 .side-store {
-    order: 2;
-    flex: 1 1 auto;
-    padding: 4px 8px 4px 4px;
-    gap: 8px;
-    border-radius: 12px;
-  }
-  #app-container.pv2 .side-store-avatar { width: 28px; height: 28px; border-radius: 8px; }
-  #app-container.pv2 .side-store-text strong { font-size: 13px; -webkit-line-clamp: 1; white-space: nowrap; display: block; }
-  #app-container.pv2 .side-store-text small,
-  #app-container.pv2 .side-store-ext { display: none !important; }
-  #app-container.pv2 .side-store-chev { width: 14px; height: 14px; }
-  #app-container.pv2 > header #admin-selector-area { order: 3; }
-  #app-container.pv2 > header #admin-selector-area .btn-admin-manage { width: 36px !important; height: 36px !important; border-radius: 11px !important; }
-  #app-container.pv2 .user-tag { order: 4; margin-left: 0; }
-  #app-container.pv2 .user-avatar { width: 30px !important; height: 30px !important; }
-}
-@media (max-width: 380px) {
-  #app-container.pv2 .logo-area img.brand-word-light { display: none !important; }
-}
-@media (max-width: 1024px) {
-  #app-container.pv2 > header { gap: 8px !important; padding-left: 10px !important; padding-right: 8px !important; }
-  #app-container.pv2 .logo-area .brand-lockup { gap: 6px; }
-  #app-container.pv2 .logo-area img.brand-mark { height: 22px !important; }
-  #app-container.pv2 .logo-area img.brand-word-light { height: 15px !important; }
-  #app-container.pv2 > header #admin-selector-area .btn-admin-manage { width: 32px !important; height: 32px !important; }
-  #app-container.pv2 .btn-logout-icon { padding: 4px !important; }
-  #app-container.pv2 .side-store-chev { display: none !important; }
-}
 
 /* Celular: números das estatísticas em grade 2 + 1, sem estourar */
 @media (max-width: 640px) {
@@ -4728,30 +4679,6 @@ html { scrollbar-gutter: stable; }
   #app-container.pv2 .stats-kpi-card:nth-child(3) > div:nth-child(2) { margin-top: 0 !important; }
   #app-container.pv2 .stats-kpi-card > div:first-child { white-space: nowrap; }
   #app-container.pv2 #tab-panel-stats .panel-card { padding: 20px 16px; }
-}
-
-/* Celular: mais respiro em volta da logo da loja no topo */
-@media (max-width: 1024px) {
-  #app-container.pv2 .side-store { padding: 6px 12px 6px 6px; gap: 10px; }
-  #app-container.pv2 .side-store-avatar {
-    width: 30px;
-    height: 30px;
-    margin: 2px;
-    box-shadow: 0 0 0 2px var(--side-bg), 0 0 0 3.5px color-mix(in srgb, var(--stage-accent) 85%, #fff);
-  }
-}
-
-/* Celular: cartão da loja do tamanho do nome, encostado na conta */
-@media (max-width: 1024px) {
-  #app-container.pv2 .side-store {
-    flex: 0 1 auto;
-    margin-left: auto;
-    padding: 3px 11px 3px 3px;
-    gap: 8px;
-    border-radius: 11px;
-  }
-  #app-container.pv2 .side-store-avatar { width: 26px; height: 26px; border-radius: 7px; margin: 2px; }
-  #app-container.pv2 .side-store-text strong { font-size: 12.5px; font-weight: 650; }
 }
 
 /* Celular: título das estatísticas na própria linha */
@@ -5056,18 +4983,45 @@ html { scrollbar-gutter: stable; }
 .size-seg .ss-l { font-size: 15px; }
 .size-seg + .size-seg-hint { margin-top: 5px; }
 
-/* Celular: cartão da loja no topo mostra só a logo (sem nome nem setas) */
+/* =====================================================================
+   CELULAR (≤ 1024px) — CABEÇALHO E CARTÃO DA LOJA
+   Junta num só lugar as várias camadas de ajuste que existiam aqui
+   (logo, cartão da loja, setinha). A conta e "Gerenciar lojas" ficam
+   escondidos no celular (ver bloco "Minha loja"), por isso não têm regra.
+   ===================================================================== */
 @media (max-width: 1024px) {
+  #app-container.pv2 > header {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    padding-left: 10px !important;
+    padding-right: 8px !important;
+    padding-bottom: 10px !important;
+  }
+  #app-container.pv2 .logo-area { order: 1; }
+  #app-container.pv2 .logo-area .brand-lockup { gap: 6px; }
+  #app-container.pv2 .logo-area img.brand-mark { height: 22px !important; }
+  #app-container.pv2 .logo-area img.brand-word-light { display: block !important; height: 15px !important; width: auto !important; }
+  #app-container.pv2 .header-actions { order: 2; }
+  #app-container.pv2 .btn-logout-icon { padding: 4px !important; }
+
+  /* Cartão da loja: só a logo + setinha para baixo, encostado à direita */
   #app-container.pv2 .side-store {
+    order: 2;
     flex: 0 0 auto;
     margin-left: auto;
     padding: 3px 8px 3px 3px;
     gap: 4px;
     border-radius: 13px;
   }
+  #app-container.pv2 .side-store-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    margin: 2px;
+    box-shadow: 0 0 0 2px var(--side-bg), 0 0 0 3.5px color-mix(in srgb, var(--stage-accent) 85%, #fff);
+  }
   #app-container.pv2 .side-store-text,
   #app-container.pv2 .side-store-ext { display: none !important; }
-  /* Setinha ao lado da logo: indica que o cartão é clicável */
   #app-container.pv2 .side-store-chev {
     display: block !important;
     width: 15px;
@@ -5076,8 +5030,9 @@ html { scrollbar-gutter: stable; }
     background: none !important;
     color: rgba(255, 255, 255, 0.7);
   }
-  /* Só a seta para baixo, centralizada */
   #app-container.pv2 .side-store-chev polyline:first-child { display: none; }
   #app-container.pv2 .side-store-chev polyline:last-child { transform: translateY(-5.5px); }
-  #app-container.pv2 .side-store-avatar { width: 34px; height: 34px; border-radius: 10px; margin: 2px; }
+}
+@media (max-width: 380px) {
+  #app-container.pv2 .logo-area img.brand-word-light { display: none !important; }
 }
