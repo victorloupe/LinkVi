@@ -1122,6 +1122,9 @@
         updatePublicLinkDisplay();
         renderLinksList();
         updatePreviewIframe();
+        // Atualiza logo do topo e palco já, sem depender da prévia carregar
+        // (no celular a prévia só carrega ao tocar no olho).
+        sendConfigToPreview();
         loadAnalyticsData();
       }
     } catch(e) {
@@ -6342,6 +6345,7 @@
       populateFormFromConfig();
       renderLinksList();
       updatePreviewIframe();
+      sendConfigToPreview();
       loadAnalyticsData();
       closeImportBackupModal();
       showToast("Configurações restauradas com sucesso!");

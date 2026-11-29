@@ -5055,3 +5055,18 @@ html { scrollbar-gutter: stable; }
 .size-seg .ss-m { font-size: 13px; }
 .size-seg .ss-l { font-size: 15px; }
 .size-seg + .size-seg-hint { margin-top: 5px; }
+
+/* Celular: cartão da loja no topo mostra só a logo (sem nome nem setas) */
+@media (max-width: 1024px) {
+  #app-container.pv2 .side-store {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 3px;
+    gap: 0;
+    border-radius: 13px;
+  }
+  #app-container.pv2 .side-store-text,
+  #app-container.pv2 .side-store-chev,
+  #app-container.pv2 .side-store-ext { display: none !important; }
+  #app-container.pv2 .side-store-avatar { width: 34px; height: 34px; border-radius: 10px; margin: 2px; }
+}
