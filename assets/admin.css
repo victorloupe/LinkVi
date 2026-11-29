@@ -5061,12 +5061,20 @@ html { scrollbar-gutter: stable; }
   #app-container.pv2 .side-store {
     flex: 0 0 auto;
     margin-left: auto;
-    padding: 3px;
-    gap: 0;
+    padding: 3px 8px 3px 3px;
+    gap: 4px;
     border-radius: 13px;
   }
   #app-container.pv2 .side-store-text,
-  #app-container.pv2 .side-store-chev,
   #app-container.pv2 .side-store-ext { display: none !important; }
+  /* Setinha ao lado da logo: indica que o cartão é clicável */
+  #app-container.pv2 .side-store-chev {
+    display: block !important;
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    background: none !important;
+    color: rgba(255, 255, 255, 0.7);
+  }
   #app-container.pv2 .side-store-avatar { width: 34px; height: 34px; border-radius: 10px; margin: 2px; }
 }
