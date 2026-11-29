@@ -17,7 +17,7 @@
 <title>LinksVi — Carregando...</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
 <style>
   :root {
     --navy: #0F172A;
@@ -30,8 +30,8 @@
     --btn-text: #0F172A; /* Custom button text color */
     --pill-bg: #EEF2FF; /* Light version of custom highlight color */
     --line: #E2E8F0;
-    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-body: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     /* Loading skeleton tinted with the brand color */
     --skeleton-base: color-mix(in srgb, var(--theme-color) 11%, transparent);
@@ -77,8 +77,10 @@
 
   /* Notch spacer inside virtual phone iframe */
   body.in-preview nav {
-    padding-top: 36px !important;
+    padding-top: 54px !important;
   }
+  /* Botão de compartilhar também abaixo da câmera na prévia */
+  body.in-preview .share-btn { top: 48px !important; }
 
   /* Notch spacer on real mobile/tablet devices in production */
   @media (max-width: 768px) {
@@ -1832,9 +1834,345 @@
   .sch-hours.is-closed { color: rgba(255, 255, 255, 0.36); }
   .sch-row.today { color: #ffffff; font-weight: 650; }
   .sch-today { margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--gold-deep, #f59e0b); }
+
+  /* =====================================================================
+     VITRINE (v2) — página pública repaginada
+     O nome da loja é a placa da fachada: grande, alinhado à esquerda.
+     Os links viram um painel de opções. Todas as cores continuam vindo
+     da configuração da loja (variáveis --navy, --gold-deep, --btn-*).
+     Para voltar ao visual anterior basta remover a classe lv-v2 do <body>.
+     ===================================================================== */
+  .lv-v2 {
+    --hair: color-mix(in srgb, var(--navy) 11%, transparent);
+    --hair-strong: color-mix(in srgb, var(--navy) 18%, transparent);
+    --muted: color-mix(in srgb, var(--navy) 62%, transparent);
+    --surface: color-mix(in srgb, var(--btn-bg) var(--btn-opacity, 100%), transparent);
+    --panel-radius: min(var(--btn-radius, 18px), 20px);
+    --hero-radius: min(var(--btn-radius, 22px), 24px);
+    --gutter: 22px;
+    font-feature-settings: "ss01" on;
+  }
+
+  /* ---------- Cabeçalho ---------- */
+  .lv-v2 nav {
+    justify-content: flex-start;
+    padding-left: var(--gutter);
+    padding-right: calc(var(--gutter) + 52px); /* espaço do botão compartilhar */
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .lv-v2 .logo-wrap { justify-content: flex-start; }
+  .lv-v2 .logo-wrap img {
+    height: calc(var(--logo-height, 100px) * 0.78);
+    max-width: 100%;
+    object-position: left center;
+  }
+
+  .lv-v2 main {
+    text-align: left;
+    padding: 18px var(--gutter) 40px;
+  }
+
+  .lv-v2 .pill {
+    display: inline-block;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: var(--gold-deep);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    margin: 0 0 6px;
+  }
+
+  .lv-v2 .brand-title {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 11.5vw, 50px);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .lv-v2 .brand-desc {
+    font-size: 16.5px;
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 34ch;
+    margin: 0 0 16px;
+    text-wrap: pretty;
+  }
+
+  /* Status: uma linha de informação, não um selo */
+  .lv-v2 .store-live-status-pill,
+  .lv-v2 .store-live-status-pill.open,
+  .lv-v2 .store-live-status-pill.closed,
+  .lv-v2 .store-live-status-pill.closing-soon {
+    margin: 0 0 4px;
+    padding: 4px 0;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 9px;
+  }
+  .lv-v2 .store-live-status-pill.closed { color: var(--muted); }
+
+  /* Redes sociais: fileira alinhada ao texto */
+  .lv-v2 .social-bar-container {
+    justify-content: flex-start;
+    gap: 8px;
+    margin: 14px 0 0;
+  }
+  .lv-v2 #social-bar-bottom { margin: 28px 0 0; }
+  .lv-v2 .social-icon-btn {
+    width: 42px;
+    height: 42px;
+    background: transparent;
+    border: 1px solid var(--hair-strong);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  @media (hover: hover) {
+    .lv-v2 .social-icon-btn:hover {
+      transform: none;
+      background: color-mix(in srgb, var(--navy) 6%, transparent);
+      border-color: var(--navy);
+      box-shadow: none;
+    }
+  }
+
+  /* Chamada acima dos links: introduz a lista, sem competir com o nome */
+  .lv-v2 .cta-title {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin: 34px 0 2px;
+    opacity: 1;
+  }
+  .lv-v2 p.sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .lv-v2 .cta-title[style*="none"] + p.sub { margin-top: 34px; }
+
+  /* ---------- Links ---------- */
+  .lv-v2 .links { gap: 12px; margin-top: 16px; }
+
+  /* Selo de horário dentro do link: neutro quando fechado, sem cara de erro */
+  .lv-v2 .status-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border: none;
+    gap: 6px;
+  }
+  .lv-v2 .status-badge.closed {
+    background: color-mix(in srgb, var(--btn-text) 8%, transparent);
+    color: color-mix(in srgb, var(--btn-text) 70%, transparent);
+  }
+  .lv-v2 .status-badge.closed .status-dot { background: #f59e0b; }
+
+  /* Painel com as opções comuns */
+  .lv-v2 .link-group {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    backdrop-filter: blur(var(--btn-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--btn-blur, 0px));
+    border: 1px solid var(--hair);
+    border-radius: var(--panel-radius);
+    overflow: hidden;
+  }
+
+  .lv-v2 .link-group .btn {
+    background: transparent !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 64px;
+    padding: 12px 16px 12px 16px;
+    gap: 14px;
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--btn-text);
+  }
+  .lv-v2 .link-group .btn + .btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 58px;
+    right: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--btn-text) 12%, transparent);
+  }
+  .lv-v2 .link-group .btn:active {
+    transform: none !important;
+    background: color-mix(in srgb, var(--btn-text) 6%, transparent) !important;
+  }
+  @media (hover: hover) {
+    .lv-v2 .link-group .btn:hover {
+      background: color-mix(in srgb, var(--btn-text) 4%, transparent) !important;
+    }
+  }
+
+  /* Ícone solto na cor da loja, sem quadradinho */
+  .lv-v2 .link-group .btn .btn-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 0;
+    background: none;
+    color: var(--gold-deep);
+    flex: none;
+  }
+  .lv-v2 .link-group .btn .btn-icon svg { width: 23px; height: 23px; }
+  .lv-v2 .link-group .btn .btn-icon img { width: 26px; height: 26px; border-radius: 6px; }
+
+  .lv-v2 .btn-subtitle {
+    font-size: 13.5px;
+    font-weight: 450;
+    letter-spacing: 0;
+    opacity: 1;
+    color: color-mix(in srgb, currentColor 66%, transparent);
+  }
+
+  .lv-v2 .link-group .btn .btn-arrow {
+    opacity: 0.4;
+    width: 18px;
+    display: inline-flex;
+    justify-content: flex-end;
+  }
+
+  /* Selos ("Em breve", "Novo"): texto normal, sem caixa alta nem brilho */
+  .lv-v2 .btn-badge {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--gold-deep);
+    color: var(--accent-ink, #fff);
+    border: none;
+    box-shadow: none;
+  }
+  .lv-v2 .btn-badge::after { display: none; }
+
+  /* Destaque: o bloco principal da página, na cor da loja */
+  .lv-v2 .btn.btn-highlighted {
+    min-height: 92px;
+    padding: 18px 20px;
+    gap: 16px;
+    border-radius: var(--hero-radius);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    box-shadow: 0 18px 36px -22px var(--gold-deep) !important;
+  }
+  .lv-v2 .btn.btn-highlighted .btn-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent-ink, #fff) 16%, transparent);
+  }
+  .lv-v2 .btn.btn-highlighted .btn-icon svg { width: 23px; height: 23px; }
+  .lv-v2 .btn.btn-highlighted .btn-subtitle {
+    font-size: 14px;
+    color: color-mix(in srgb, var(--accent-ink, #fff) 80%, transparent);
+  }
+  .lv-v2 .btn.btn-highlighted .btn-arrow { opacity: 0.9; }
+
+  /* Títulos de seção: rótulo da próxima lista, alinhado à esquerda */
+  .lv-v2 .link-section-header {
+    display: block;
+    margin: 22px 0 -2px;
+    padding: 0 2px;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--navy);
+  }
+  .lv-v2 .link-section-header::before,
+  .lv-v2 .link-section-header::after { display: none; }
+
+  /* Cupom: ticket recortado, na mesma linguagem do painel */
+  .lv-v2 .coupon-card {
+    background: var(--surface);
+    border: 1.5px dashed color-mix(in srgb, var(--gold-deep) 55%, transparent);
+    border-radius: var(--panel-radius);
+    box-shadow: none;
+    padding: 16px 18px;
+    text-align: left;
+  }
+  .lv-v2 .coupon-notch-left,
+  .lv-v2 .coupon-notch-right { display: none; }
+  .lv-v2 .coupon-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; color: var(--btn-text); }
+  .lv-v2 .coupon-rules { font-size: 13.5px; color: color-mix(in srgb, var(--btn-text) 66%, transparent); }
+  .lv-v2 .coupon-code-badge {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-size: 15px;
+  }
+
+  .lv-v2 .map-card,
+  .lv-v2 .carousel-card { border-radius: var(--panel-radius); }
+
+  /* ---------- Botão compartilhar e rodapé ---------- */
+  .lv-v2 .share-btn {
+    width: 40px;
+    height: 40px;
+    top: max(26px, env(safe-area-inset-top));
+    right: max(18px, env(safe-area-inset-right));
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    color: var(--navy);
+    border: 1px solid var(--hair-strong);
+    opacity: 1;
+  }
+  .lv-v2 .share-btn:hover { background: color-mix(in srgb, var(--navy) 8%, transparent); }
+  body.lv-v2.has-bg-image .share-btn { background: rgba(0, 0, 0, 0.25); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+
+  .lv-v2 footer {
+    max-width: 480px;
+    margin: auto auto 0;
+    text-align: left;
+    padding: 20px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px));
+    font-size: 12.5px;
+    opacity: 0.6;
+  }
+
+  /* ---------- Carregando: mesmo desenho da página ---------- */
+  .lv-v2 .skeleton-wrapper { align-items: flex-start; padding: 28px var(--gutter) 40px; }
+  .lv-v2 .skeleton-avatar { width: 72px; height: 72px; border-radius: 16px; margin-bottom: 18px; }
+  .lv-v2 .skeleton-pill { width: 110px; height: 14px; }
+  .lv-v2 .skeleton-title { width: 82%; height: 44px; border-radius: 8px; }
+  .lv-v2 .skeleton-desc { width: 64%; margin-bottom: 26px; }
+  .lv-v2 .skeleton-btn { border-radius: var(--panel-radius); }
+  .lv-v2 .skeleton-btn:first-of-type { height: 84px; }
+  .lv-v2 .loader-spinner, .lv-v2 .loader-label { align-self: center; }
+
+  @media (min-width: 520px) {
+    .lv-v2 main { padding-top: 28px; }
+  }
+
+  /* Tamanho dos textos do topo (Pequeno / Médio / Grande) */
+  .lv-v2.title-medium .brand-title { font-size: clamp(30px, 8.6vw, 38px); letter-spacing: -0.04em; margin-bottom: 10px; }
+  .lv-v2.title-medium .brand-desc { font-size: 15px; }
+  .lv-v2.title-small .brand-title { font-size: clamp(23px, 6.6vw, 28px); line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 8px; }
+  .lv-v2.title-small .brand-desc { font-size: 14px; margin-bottom: 12px; }
 </style>
 </head>
-<body>
+<body class="lv-v2">
 
 <!-- Camadas de Fundo Personalizado -->
 <div id="custom-bg-layer" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: -2; background-size: cover; background-position: center; transition: background 0.3s ease, filter 0.3s ease; pointer-events: none;"></div>
@@ -1908,7 +2246,18 @@
   <div id="social-bar-bottom" class="social-bar-container" style="display: none;"></div>
 </main>
 
-<footer id="footer">Desenvolvido por <a href="index.html" style="text-decoration: none; color: inherit; font-weight: inherit;">Links<span class="purple-vi">Vi</span></a></footer>
+<footer id="footer">Desenvolvido por <a id="footer-linksvi" href="sobre.html" style="text-decoration: none; color: inherit; font-weight: inherit;">Links<span class="purple-vi">Vi</span></a></footer>
+<script>
+  // "Desenvolvido por LinksVi" leva para a apresentação, lembrando de qual loja a pessoa veio
+  (function () {
+    var a = document.getElementById('footer-linksvi');
+    if (!a) return;
+    var p = new URLSearchParams(location.search);
+    var store = p.get('store') || p.get('loja') || location.pathname.replace(/^\/|\/$/g, '');
+    if (store && !/\.html$/.test(store)) a.href = 'sobre.html?de=' + encodeURIComponent(store);
+    if (window.self !== window.top) a.target = '_blank';
+  })();
+</script>
 
 <!-- Modal de Visualização de Catálogo PDF -->
 <div id="pdf-modal-backdrop" class="pdf-modal-backdrop">
@@ -3185,6 +3534,11 @@
       pillSpan.style.display = 'none';
     }
 
+    // Tamanho dos textos do topo (título + descrição), escolhido no painel
+    const titleSize = ['small', 'medium', 'large'].includes(config.titleSize) ? config.titleSize : 'large';
+    document.body.classList.remove('title-small', 'title-medium', 'title-large');
+    document.body.classList.add('title-' + titleSize);
+
     // 4. Main Title
     const titleH1 = document.getElementById('store-title');
     if (config.title) {
@@ -3982,6 +4336,10 @@
       // GSAP Micro-interactions
       if (typeof gsap !== 'undefined') {
         a.addEventListener('mouseenter', () => {
+          if (a.closest('.link-group')) {
+            gsap.to(arrowSpan, { x: 3, duration: 0.2, ease: 'power2.out' });
+            return;
+          }
           gsap.to(a, { y: -3, scale: 1.012, duration: 0.22, ease: 'power2.out' });
           gsap.to(arrowSpan, { x: 3, duration: 0.2, ease: 'power2.out' });
           gsap.to(iconSpan, { scale: 1.08, duration: 0.2, ease: 'power2.out' });
@@ -3994,6 +4352,7 @@
         });
 
         a.addEventListener('pointerdown', () => {
+          if (a.closest('.link-group')) return;
           gsap.to(a, { scale: 0.965, duration: 0.12, ease: 'power2.out' });
         });
 
@@ -4007,6 +4366,8 @@
       container.appendChild(a);
       renderedCount++;
     });
+
+    groupLinkRows(container);
 
     if (typeof gsap === 'undefined') return;
 
@@ -4027,6 +4388,27 @@
         { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.04, ease: 'power2.out' }
       );
     }
+  }
+
+  // Junta links comuns seguidos num único painel (lista com divisórias).
+  // Destaques, cupons, mapas, carrosséis e títulos de seção quebram o grupo
+  // e continuam como blocos próprios.
+  function groupLinkRows(container) {
+    const children = Array.from(container.children);
+    let group = null;
+    children.forEach((el) => {
+      const isRow = el.classList.contains('btn') && !el.classList.contains('btn-highlighted');
+      if (!isRow) { group = null; return; }
+      if (!group) {
+        group = document.createElement('div');
+        group.className = 'link-group';
+        container.insertBefore(group, el);
+      }
+      group.appendChild(el);
+    });
+    container.querySelectorAll('.link-group').forEach((g) => {
+      if (g.children.length === 1) g.classList.add('is-single');
+    });
   }
 
   // PIX Modal Controller

@@ -122,6 +122,8 @@
   let currentCarouselImages = []; // photos attached to the link currently open in the link modal (photo carousel)
 
   document.addEventListener('DOMContentLoaded', () => {
+    buildSideStoreChip();
+
     // Domain setting setup
     if (!localStorage.getItem('linksvi_domain')) {
       localStorage.setItem('linksvi_domain', window.location.origin);
@@ -401,6 +403,9 @@
       if (!frame || !frame.clientWidth) return; // frame is hidden (e.g. modal closed) — skip, no size to measure
       const scale = frame.clientWidth / 375;
       iframe.style.transform = `scale(${scale})`;
+      // Altura calculada pela proporção real da moldura: sem isso sobrava
+      // uma faixa branca no pé do celular quando ele não tinha 375x781.
+      if (frame.clientHeight) iframe.style.height = `${Math.ceil(frame.clientHeight / scale)}px`;
     });
   }
 
@@ -525,9 +530,9 @@
       if (modal) {
         const isMobile = window.innerWidth <= 640;
         if (isMobile) {
-          gsap.fromTo(modal, { y: '100%', opacity: 1 }, { y: '0%', opacity: 1, duration: 0.32, ease: 'power3.out' });
+          gsap.fromTo(modal, { y: '100%', opacity: 1 }, { y: '0%', opacity: 1, duration: 0.32, ease: 'power3.out', clearProps: 'transform' });
         } else {
-          gsap.fromTo(modal, { scale: 0.94, y: 15, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: 'power2.out' });
+          gsap.fromTo(modal, { scale: 0.94, y: 15, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform' });
         }
       }
     }
@@ -732,8 +737,18 @@
   }
 
   // LOADER
-  function toggleLoader(show) {
-    document.getElementById('main-loader').style.display = show ? 'flex' : 'none';
+  function toggleLoader(show, title, subtitle) {
+    const loader = document.getElementById('main-loader');
+    const titleEl = document.getElementById('main-loader-title');
+    const subEl = document.getElementById('main-loader-sub');
+    if (show) {
+      if (titleEl) titleEl.textContent = title || 'Processando...';
+      if (subEl) {
+        subEl.textContent = subtitle || '';
+        subEl.style.display = subtitle ? 'block' : 'none';
+      }
+    }
+    loader.style.display = show ? 'flex' : 'none';
   }
 
   // LOGIN PROCESS
@@ -797,9 +812,9 @@
     scaleDevicePreviewIframes();
     updateTabsClipPosition(getActiveMainTabBtn());
     if (currentUser.role === 'admin') {
-      document.getElementById('welcome-badge').textContent = 'ADMIN';
+      document.getElementById('welcome-badge').textContent = 'Admin';
     } else {
-      document.getElementById('welcome-badge').textContent = currentUser.id.toUpperCase();
+      document.getElementById('welcome-badge').textContent = currentUser.id;
     }
 
     if (currentUser.role === 'admin') {
@@ -830,7 +845,7 @@
     try {
       const { data, error } = await supabaseClient
         .from("stores")
-        .select("id");
+        .select("id, title:config->>title, logoUrl:config->>logoUrl");
 
       if (error) throw error;
 
@@ -844,7 +859,8 @@
         stores.forEach(store => {
           const option = document.createElement('option');
           option.value = store.id;
-          option.textContent = store.id;
+          option.textContent = (store.title && store.title.trim()) ? store.title.trim() : store.id;
+          option.title = store.id;
           dropdown.appendChild(option);
         });
 
@@ -875,6 +891,7 @@
     document.getElementById('store-id-display').value = "";
     document.getElementById('store-logo-url').value = "";
     document.getElementById('store-logo-size').value = "medium";
+    setTitleSizeControl("large");
     document.getElementById('store-theme-color').value = "#7c3aed";
     document.getElementById('store-theme-color-hex').value = "#7C3AED";
     document.getElementById('store-text-color').value = "#0f172a";
@@ -912,18 +929,126 @@
   }
 
   // SELECTOR CHANGE
+  let isSwitchingStore = false;
+  const STORE_SWITCH_MIN_MS = 1300; // tempo mínimo do aviso de troca de loja
+
+  // Aviso de troca de loja: logo + título principal da loja de destino.
+  function showStoreSwitchOverlay(storeId) {
+    const overlay = document.getElementById('store-switch-overlay');
+    if (!overlay) return;
+    const info = (allStoresList || []).find(s => s.id === storeId) || {};
+    const title = (info.title || '').trim() || storeId;
+
+    const nameEl = document.getElementById('store-switch-name');
+    const idEl = document.getElementById('store-switch-id');
+    const logoEl = document.getElementById('store-switch-logo');
+    nameEl.textContent = title;
+    idEl.textContent = '/' + storeId;
+    idEl.style.display = title === storeId ? 'none' : 'block';
+
+    logoEl.innerHTML = '';
+    const initial = document.createElement('span');
+    initial.className = 'ssw-initial';
+    initial.textContent = title.charAt(0).toUpperCase();
+    if (info.logoUrl) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = info.logoUrl;
+      img.onerror = () => { img.remove(); logoEl.appendChild(initial); };
+      logoEl.appendChild(img);
+    } else {
+      logoEl.appendChild(initial);
+    }
+
+    // Barra avança até 85% durante o carregamento e completa ao terminar
+    const bar = document.getElementById('store-switch-bar');
+    if (bar) {
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+    }
+
+    overlay.classList.remove('is-leaving');
+    overlay.style.display = 'flex';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      overlay.classList.add('is-visible');
+      if (bar) {
+        bar.style.transition = `width ${STORE_SWITCH_MIN_MS}ms cubic-bezier(0.25, 0.8, 0.3, 1)`;
+        bar.style.width = '85%';
+      }
+    }));
+  }
+
+  async function hideStoreSwitchOverlay() {
+    const overlay = document.getElementById('store-switch-overlay');
+    if (!overlay) return;
+    const bar = document.getElementById('store-switch-bar');
+    if (bar) {
+      bar.style.transition = 'width 0.3s ease-out';
+      bar.style.width = '100%';
+      await new Promise(r => setTimeout(r, 340));
+    }
+    overlay.classList.remove('is-visible');
+    overlay.classList.add('is-leaving');
+    setTimeout(() => {
+      if (overlay.classList.contains('is-leaving')) {
+        overlay.style.display = 'none';
+        overlay.classList.remove('is-leaving');
+      }
+    }, 300);
+  }
+
+
   async function onStoreSelectChange() {
     const dropdown = document.getElementById('store-select');
-    if (dropdown.value) {
-      activeStore = dropdown.value;
+    const target = dropdown.value;
+    if (!target || target === activeStore || isSwitchingStore) return;
+
+    const previousStore = activeStore;
+    const startedAt = Date.now();
+    dropdown.disabled = true;
+    showStoreSwitchOverlay(target);
+
+    try {
+      // Grava antes de trocar qualquer edição ainda pendente da loja atual.
+      // Sem isso, o autosave (800 ms) disparava depois da troca e gravava
+      // os dados da loja anterior por cima da nova.
+      if (autosaveTimeout) {
+        clearTimeout(autosaveTimeout);
+        autosaveTimeout = null;
+        await saveAllToSupabase();
+      }
+
+      // Mantém título/logo da loja que está saindo atualizados na lista,
+      // para o aviso mostrar o nome novo se o admin voltar para ela.
+      const prevInfo = (allStoresList || []).find(s => s.id === previousStore);
+      if (prevInfo) {
+        prevInfo.title = storeConfig.title || prevInfo.title;
+        prevInfo.logoUrl = storeConfig.logoUrl || prevInfo.logoUrl;
+      }
+
+      isSwitchingStore = true;
+      activeStore = target;
       localStorage.setItem('linksvi_active_store', activeStore);
-      await loadStoreConfig(activeStore);
+      await loadStoreConfig(activeStore, { keepLoader: true });
+    } catch (e) {
+      console.error(e);
+      activeStore = previousStore;
+      dropdown.value = previousStore;
+      showToast("Não foi possível trocar de loja.", "error");
+    } finally {
+      isSwitchingStore = false;
+      // Tempo mínimo na tela para o aviso não virar só um piscar.
+      const remaining = STORE_SWITCH_MIN_MS - (Date.now() - startedAt);
+      if (remaining > 0) await new Promise(r => setTimeout(r, remaining));
+      await hideStoreSwitchOverlay();
+      dropdown.disabled = false;
+      dropdown.blur();
     }
   }
 
   // LOAD STORE DATA
-  async function loadStoreConfig(storeKey) {
-    toggleLoader(true);
+  async function loadStoreConfig(storeKey, opts = {}) {
+    if (!opts.keepLoader) toggleLoader(true);
     try {
       const { data, error } = await supabaseClient
         .from("stores")
@@ -955,6 +1080,7 @@
         storeConfig = {
           logoUrl: parsed.logoUrl || "",
           logoSize: parsed.logoSize || "medium",
+          titleSize: parsed.titleSize || "large",
           themeColor: parsed.themeColor || "#7c3aed",
           textColor: parsed.textColor || "#0f172a",
           bgColor: parsed.bgColor || "#ffffff",
@@ -999,7 +1125,7 @@
       console.error(e);
       showToast("Erro ao ler dados da loja.", "error");
     } finally {
-      toggleLoader(false);
+      if (!opts.keepLoader) toggleLoader(false);
     }
   }
 
@@ -1010,6 +1136,7 @@
     document.getElementById('store-id-display').value = activeStore;
     document.getElementById('store-logo-url').value = storeConfig.logoUrl || "";
     document.getElementById('store-logo-size').value = storeConfig.logoSize || "medium";
+    setTitleSizeControl(storeConfig.titleSize || "large");
     document.getElementById('store-theme-color').value = storeConfig.themeColor || "#7c3aed";
     document.getElementById('store-theme-color-hex').value = (storeConfig.themeColor || "#7c3aed").toUpperCase();
     document.getElementById('store-text-color').value = storeConfig.textColor || "#0f172a";
@@ -1995,7 +2122,7 @@
             ${extraInfoBadge}
             ${Array.isArray(link.images) && link.images.length > 0 ? `<span class="link-item-badge" style="background-color: rgba(94, 23, 235, 0.1); color: var(--brand-purple);">${link.images.length} foto${link.images.length > 1 ? 's' : ''} • ${link.displayCount == 3 ? 'Pequeno' : link.displayCount == 2 ? 'Médio' : 'Grande'}</span>` : ''}
           </div>
-          ${link.subtitle ? `<div style="font-size: 11.5px; color: var(--brand-purple); font-weight: 500;">Subtítulo: "${escapeHtml(link.subtitle)}"</div>` : ''}
+          ${link.subtitle ? `<div class="link-item-subtitle" style="font-size: 12.5px; color: var(--text-muted); font-weight: 500;">${escapeHtml(link.subtitle)}</div>` : ''}
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 3px;">
             <div class="link-item-url" style="margin-top: 0;">${urlSubtitle}</div>
             ${ctrBadgeHTML}
@@ -2219,6 +2346,191 @@
     }
   }
 
+  // Palco da prévia: a coluna da direita assume o fundo da própria loja,
+  // então o painel mostra o celular dentro do "mundo" de quem está editando.
+  function stageLuminance(hex) {
+    const m = String(hex || '').trim().match(/^#([0-9a-f]{6})$/i);
+    if (!m) return -1;
+    const n = parseInt(m[1], 16);
+    const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+
+  // Cartão da loja ativa no topo do menu lateral (logo + título).
+  // Para o admin, o <select> de lojas fica invisível por cima do cartão,
+  // então clicar no cartão abre a lista de lojas.
+  function buildSideStoreChip() {
+    const logoArea = document.querySelector('#app-container .logo-area');
+    if (!logoArea || document.getElementById('side-store')) return;
+    const chip = document.createElement('div');
+    chip.className = 'side-store';
+    chip.id = 'side-store';
+    chip.innerHTML = `
+      <span class="side-store-avatar" id="side-store-avatar"></span>
+      <span class="side-store-text">
+        <strong id="side-store-title"></strong>
+        <small id="side-store-id"></small>
+      </span>
+      <svg class="side-store-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 9 12 4 17 9"></polyline><polyline points="7 15 12 20 17 15"></polyline></svg>
+      <svg class="side-store-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+      <a class="side-store-open" id="side-store-open" href="#" target="_blank" rel="noopener" aria-label="Abrir minha página"></a>`;
+    logoArea.parentNode.insertBefore(chip, logoArea.nextSibling);
+
+    const select = document.getElementById('store-select');
+    if (select) {
+      select.setAttribute('aria-label', 'Trocar de loja');
+      chip.appendChild(select);
+    }
+    const storeArea = document.getElementById('admin-selector-area');
+    if (storeArea) chip.parentNode.insertBefore(storeArea, chip.nextSibling);
+
+    // Celular: tocar no cartão abre a janela "Minha loja"
+    chip.addEventListener('click', (ev) => {
+      if (!window.matchMedia('(max-width: 1024px)').matches) return;
+      ev.preventDefault();
+      openStoreSheet();
+    }, true);
+
+    // Títulos dos grupos do menu
+    const addLabel = (text, beforeEl) => {
+      if (!beforeEl || !beforeEl.parentNode) return;
+      const label = document.createElement('div');
+      label.className = 'side-label';
+      label.textContent = text;
+      beforeEl.parentNode.insertBefore(label, beforeEl);
+    };
+    addLabel('Loja', chip);
+    addLabel('Editor', document.getElementById('main-tabs-bar'));
+    addLabel('Compartilhar', document.getElementById('header-copy-link-btn'));
+
+    // Botão "Alterar senha" no cartão da conta, antes do sair
+    const logoutBtn = document.querySelector('#app-container .btn-logout-icon');
+    if (logoutBtn && !document.getElementById('btn-change-pwd')) {
+      const pwdBtn = document.createElement('button');
+      pwdBtn.type = 'button';
+      pwdBtn.id = 'btn-change-pwd';
+      pwdBtn.className = 'btn-change-pwd';
+      pwdBtn.title = 'Alterar senha';
+      pwdBtn.setAttribute('aria-label', 'Alterar senha');
+      pwdBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>`;
+      pwdBtn.addEventListener('click', openChangePasswordModal);
+      logoutBtn.parentNode.insertBefore(pwdBtn, logoutBtn);
+
+      // No celular o botão some para economizar espaço: tocar na inicial abre a mesma janela
+      const avatarEl = document.querySelector('#app-container .user-avatar');
+      if (avatarEl) {
+        avatarEl.setAttribute('role', 'button');
+        avatarEl.setAttribute('tabindex', '0');
+        avatarEl.setAttribute('aria-label', 'Alterar senha');
+        avatarEl.title = 'Alterar senha';
+        avatarEl.style.cursor = 'pointer';
+        avatarEl.addEventListener('click', openChangePasswordModal);
+        avatarEl.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openChangePasswordModal(); } });
+      }
+    }
+
+    // Conta: papel em cima, nome embaixo
+    const userName = document.getElementById('welcome-badge');
+    if (userName && !document.getElementById('user-role')) {
+      const meta = document.createElement('span');
+      meta.className = 'user-meta';
+      const role = document.createElement('small');
+      role.className = 'user-role';
+      role.id = 'user-role';
+      userName.parentNode.insertBefore(meta, userName);
+      meta.appendChild(role);
+      meta.appendChild(userName);
+    }
+  }
+
+  function syncSideStoreChip(cfg) {
+    const chip = document.getElementById('side-store');
+    if (!chip) return;
+    const title = (cfg && cfg.title) || activeStore || '';
+    document.getElementById('side-store-title').textContent = title;
+    document.getElementById('side-store-id').textContent = activeStore ? '/' + activeStore : '';
+    const isAdmin = !!(currentUser && currentUser.role === 'admin');
+    chip.classList.toggle('is-switchable', isAdmin);
+
+    const openEl = document.getElementById('side-store-open');
+    if (openEl && activeStore) {
+      const domain = (localStorage.getItem('linksvi_domain') || window.location.origin).replace(/\/$/, '');
+      const isLocal = /127\.0\.0\.1|localhost/.test(domain);
+      const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/')) || '';
+      openEl.href = isLocal ? `${window.location.origin}${basePath}/cliente.html?store=${activeStore}` : `${domain}/${activeStore}`;
+    }
+
+    const roleEl = document.getElementById('user-role');
+    if (roleEl) roleEl.textContent = isAdmin ? 'Administrador' : 'Loja';
+    const userAvatar = document.querySelector('#app-container .user-avatar');
+    const nameEl = document.getElementById('welcome-badge');
+    if (userAvatar && nameEl && nameEl.textContent.trim()) {
+      userAvatar.textContent = nameEl.textContent.trim().charAt(0).toUpperCase();
+    }
+
+    const avatar = document.getElementById('side-store-avatar');
+    const logo = cfg && cfg.logoUrl;
+    if (avatar.dataset.src === (logo || '') && avatar.dataset.title === title) return;
+    avatar.dataset.src = logo || '';
+    avatar.dataset.title = title;
+    avatar.innerHTML = '';
+    const initial = document.createElement('span');
+    initial.textContent = (title || '?').trim().charAt(0).toUpperCase();
+    if (logo) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = logo;
+      img.onerror = () => { img.remove(); avatar.appendChild(initial); };
+      avatar.appendChild(img);
+    } else {
+      avatar.appendChild(initial);
+    }
+  }
+
+  function updateStage(cfg) {
+    syncSideStoreChip(cfg);
+    const app = document.getElementById('app-container');
+    if (!app || !cfg) return;
+    const bgType = cfg.bgType || 'solid';
+    let bg = cfg.bgColor || '#ffffff';
+    let isDark = stageLuminance(cfg.bgColor) > -1 && stageLuminance(cfg.bgColor) < 0.35;
+
+    if (bgType === 'gradient' && cfg.bgGradient) {
+      bg = cfg.bgGradient;
+      isDark = stageLuminance(cfg.textColor) > 0.5;
+    } else if (bgType === 'image' && cfg.bgImageUrl) {
+      const safeUrl = cfg.bgImageUrl.replace(/["\\()]/g, '');
+      bg = `linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url("${safeUrl}") center / cover no-repeat`;
+      isDark = true;
+    }
+
+    app.style.setProperty('--stage-bg', bg);
+    app.style.setProperty('--stage-accent', cfg.themeColor || '#5e17eb');
+    app.classList.toggle('stage-dark', isDark);
+
+    const titleEl = document.getElementById('stage-title');
+    const urlEl = document.getElementById('stage-url');
+    if (titleEl) titleEl.textContent = cfg.title || activeStore || '';
+    if (urlEl) {
+      const domain = (localStorage.getItem('linksvi_domain') || window.location.origin).replace(/\/$/, '');
+      const pretty = `${domain.replace(/^https?:\/\//, '')}/${activeStore || ''}`;
+      urlEl.textContent = pretty;
+      urlEl.href = `${domain}/${activeStore || ''}`;
+    }
+  }
+
+  function getTitleSizeControl() {
+    const checked = document.querySelector('input[name="store-title-size"]:checked');
+    return checked ? checked.value : 'large';
+  }
+  function setTitleSizeControl(value) {
+    const el = document.getElementById(`title-size-${value}`) || document.getElementById('title-size-large');
+    if (el) el.checked = true;
+  }
+
   function sendConfigToPreview() {
     const desktopIframe = document.getElementById('live-preview-iframe');
     const mobileIframe = document.getElementById('mobile-preview-iframe');
@@ -2226,6 +2538,7 @@
     const currentConfig = {
       logoUrl: document.getElementById('store-logo-url').value.trim(),
       logoSize: document.getElementById('store-logo-size').value,
+      titleSize: getTitleSizeControl(),
       themeColor: document.getElementById('store-theme-color').value,
       textColor: document.getElementById('store-text-color').value,
       bgColor: document.getElementById('store-bg-color').value,
@@ -2262,6 +2575,8 @@
       },
       links: storeConfig.links || []
     };
+
+    updateStage(currentConfig);
 
     if (desktopIframe && desktopIframe.contentWindow) {
       desktopIframe.contentWindow.postMessage({
@@ -2513,15 +2828,12 @@
           
           const item = document.createElement('div');
           item.className = 'analytics-link-item';
-          if (isBest) {
-            item.style.borderColor = 'var(--gold-deep)';
-            item.style.backgroundColor = 'rgba(217, 119, 6, 0.05)';
-          }
+          if (isBest) item.classList.add('is-best');
           
           item.innerHTML = `
             <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
               <span style="flex-shrink: 0; display: inline-flex; color: ${isBest ? 'var(--gold-deep)' : 'inherit'};">
-                ${isBest ? '⭐' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>'}
+                ${isBest ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>'}
               </span>
               <span style="font-weight: ${isBest ? '700' : '600'}; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(link.label)}</span>
               ${isBest ? '<span style="font-size: 8.5px; font-weight: 800; background-color: var(--gold-deep); color: #fff; padding: 2px 5px; border-radius: 20px; text-transform: none; margin-left: 6px; line-height: 1; letter-spacing: 0;">Campeão</span>' : ''}
@@ -3046,7 +3358,7 @@
   }
 
   function triggerAutosave(instant = false) {
-    if (!activeStore) return;
+    if (!activeStore || isSwitchingStore) return;
     updateSaveStatus('saving');
     checkThemeContrast();
     sendConfigToPreview(); // Live update preview iframe
@@ -3067,6 +3379,7 @@
 
     storeConfig.logoUrl = document.getElementById('store-logo-url').value.trim();
     storeConfig.logoSize = document.getElementById('store-logo-size').value;
+    storeConfig.titleSize = getTitleSizeControl();
     storeConfig.themeColor = document.getElementById('store-theme-color').value;
     storeConfig.textColor = document.getElementById('store-text-color').value;
     storeConfig.bgColor = document.getElementById('store-bg-color').value;
@@ -3137,7 +3450,7 @@
     try {
       const { data, error } = await supabaseClient
         .from("stores")
-        .select("id")
+        .select("id, title:config->>title, logoUrl:config->>logoUrl")
         .order("id", { ascending: true });
 
       if (error) throw error;
@@ -3168,27 +3481,37 @@
       const isSuper = store.id === 'contato@linksvi.com.br' || store.id === 'contato@linkvi.com.br';
 
       const idCell = document.createElement('td');
-      idCell.style.cssText = "font-weight: 600; color: var(--text-main); padding-top: 8px; padding-bottom: 8px;";
+      idCell.style.cssText = "color: var(--text-main); padding-top: 12px; padding-bottom: 12px;";
       if (isSuper) {
         const badge = document.createElement('span');
-        badge.style.cssText = "font-size: 11px; padding: 4px 8px; background-color: rgba(124, 58, 237, 0.1); color: var(--brand-purple); border-radius: 4px; font-weight: 700; display: inline-block;";
+        badge.style.cssText = "font-size: 13px; padding: 5px 10px; background-color: rgba(124, 58, 237, 0.1); color: var(--brand-purple); border-radius: 999px; font-weight: 700; display: inline-block;";
         badge.textContent = "Admin";
         idCell.appendChild(badge);
       } else {
-        const idDiv = document.createElement('div');
-        idDiv.style.cssText = "word-break: break-all; line-height: 1.2;";
-        idDiv.textContent = store.id;
-        idCell.appendChild(idDiv);
+        const title = (store.title && String(store.title).trim()) || '';
+        const nameDiv = document.createElement('div');
+        nameDiv.style.cssText = "font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; word-break: break-word;";
+        nameDiv.textContent = title || store.id;
+        idCell.appendChild(nameDiv);
+        if (title) {
+          const idDiv = document.createElement('div');
+          idDiv.style.cssText = "font-size: 12.5px; color: var(--text-muted); margin-top: 2px; word-break: break-all;";
+          idDiv.textContent = '/' + store.id;
+          idCell.appendChild(idDiv);
+        }
       }
 
       const pwdCell = document.createElement('td');
+      pwdCell.style.cssText = "text-align: center;";
       const hashBadge = document.createElement('span');
-      hashBadge.style.cssText = "display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:3px 8px; border-radius:6px; background:rgba(16,185,129,0.12); color:#059669; font-weight:600;";
-      hashBadge.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Protegido (Bcrypt)`;
+      hashBadge.title = 'Senha protegida';
+      hashBadge.setAttribute('aria-label', 'Senha protegida');
+      hashBadge.style.cssText = "display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(16,185,129,0.12); color:#059669;";
+      hashBadge.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
       pwdCell.appendChild(hashBadge);
 
       const actionsCell = document.createElement('td');
-      actionsCell.style.cssText = "text-align: right; padding-right: 24px;";
+      actionsCell.style.cssText = "text-align: right; padding-right: 16px; white-space: nowrap;";
 
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
@@ -3330,6 +3653,166 @@
     document.getElementById('new-store-id').value = "";
     document.getElementById('new-store-password').value = "";
     document.getElementById('new-store-backdrop').classList.add('open');
+  }
+
+  // ---------- Janela "Minha loja" (celular) ----------
+  function openStoreSheet() {
+    const isAdmin = !!(currentUser && currentUser.role === 'admin');
+    const sheet = document.getElementById('store-sheet-backdrop');
+    if (!sheet) return;
+    sheet.classList.toggle('is-admin', isAdmin);
+
+    const title = (document.getElementById('side-store-title') || {}).textContent || activeStore || '';
+    document.getElementById('store-sheet-title').textContent = title;
+    document.getElementById('store-sheet-id').textContent = activeStore ? '/' + activeStore : '';
+    const avatarSrc = document.getElementById('side-store-avatar');
+    const avatarDst = document.getElementById('store-sheet-avatar');
+    avatarDst.innerHTML = avatarSrc ? avatarSrc.innerHTML : '';
+    const openSrc = document.getElementById('side-store-open');
+    document.getElementById('store-sheet-open').href = openSrc ? openSrc.href : '#';
+
+    const list = document.getElementById('store-sheet-stores');
+    list.innerHTML = '';
+    if (isAdmin) {
+      (allStoresList || [])
+        .filter(s => s.id !== 'contato@linksvi.com.br' && s.id !== 'contato@linkvi.com.br')
+        .forEach(s => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'store-sheet-store' + (s.id === activeStore ? ' is-active' : '');
+          const name = document.createElement('strong');
+          name.textContent = (s.title && String(s.title).trim()) || s.id;
+          const id = document.createElement('small');
+          id.textContent = '/' + s.id;
+          b.appendChild(name);
+          b.appendChild(id);
+          b.addEventListener('click', () => {
+            if (s.id === activeStore) { closeStoreSheet(); return; }
+            closeStoreSheet();
+            const dropdown = document.getElementById('store-select');
+            if (dropdown) {
+              dropdown.value = s.id;
+              setTimeout(onStoreSelectChange, 220);
+            }
+          });
+          list.appendChild(b);
+        });
+    }
+    openModalWithGsap('store-sheet-backdrop');
+  }
+
+  function resetSheetPassword() {
+    const panel = document.getElementById('sheet-pwd-panel');
+    const toggle = document.getElementById('sheet-pwd-toggle');
+    if (panel) {
+      panel.hidden = true;
+      panel.querySelectorAll('input[type="password"]').forEach(i => { i.value = ''; });
+    }
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    setChangePwdError('', 'sheet-pwd');
+  }
+
+  function toggleSheetPassword() {
+    const panel = document.getElementById('sheet-pwd-panel');
+    const toggle = document.getElementById('sheet-pwd-toggle');
+    if (!panel || !toggle) return;
+    const willOpen = panel.hidden;
+    if (!willOpen) { resetSheetPassword(); return; }
+    const userField = document.getElementById('sheet-pwd-username');
+    if (userField && currentUser) userField.value = currentUser.id;
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    if (typeof gsap !== 'undefined') {
+      gsap.fromTo(panel, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.28, ease: 'power2.out', clearProps: 'height' });
+    }
+    setTimeout(() => {
+      const first = document.getElementById('sheet-pwd-current');
+      if (first) first.focus();
+    }, 200);
+  }
+
+  function closeStoreSheet() {
+    resetSheetPassword();
+    if (typeof closeModalWithGsap === 'function') closeModalWithGsap('store-sheet-backdrop');
+    else document.getElementById('store-sheet-backdrop').classList.remove('open');
+  }
+
+  // ---------- Alterar a própria senha (loja ou admin) ----------
+  function setChangePwdError(msg, prefix = 'change-pwd') {
+    const el = document.getElementById(`${prefix}-error`);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function openChangePasswordModal() {
+    if (!currentUser) return;
+    ['change-pwd-current', 'change-pwd-new', 'change-pwd-confirm'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const userField = document.getElementById('change-pwd-username');
+    if (userField) userField.value = currentUser.id;
+    setChangePwdError('');
+    openModalWithGsap('change-pwd-backdrop');
+    setTimeout(() => {
+      const first = document.getElementById('change-pwd-current');
+      if (first) first.focus();
+    }, 250);
+  }
+
+  function closeChangePasswordModal() {
+    if (typeof closeModalWithGsap === 'function') {
+      closeModalWithGsap('change-pwd-backdrop');
+    } else {
+      document.getElementById('change-pwd-backdrop').classList.remove('open');
+    }
+  }
+
+  async function submitChangePassword(prefix = 'change-pwd') {
+    if (!currentUser) return;
+    const fail = (msg) => setChangePwdError(msg, prefix);
+    const current = document.getElementById(`${prefix}-current`).value.trim();
+    const next = document.getElementById(`${prefix}-new`).value.trim();
+    const confirm = document.getElementById(`${prefix}-confirm`).value.trim();
+
+    if (!current || !next || !confirm) { fail('Preencha os três campos.'); return; }
+    if (next.length < 6) { fail('A nova senha precisa ter pelo menos 6 caracteres.'); return; }
+    if (next !== confirm) { fail('A confirmação não é igual à nova senha.'); return; }
+    if (next === current) { fail('A nova senha precisa ser diferente da atual.'); return; }
+
+    const btn = document.getElementById(`${prefix}-submit`);
+    btn.disabled = true;
+    fail('');
+    try {
+      const { data, error } = await supabaseClient.rpc('change_own_password', {
+        p_store_id: currentUser.id,
+        p_current_password: current,
+        p_new_password: next
+      });
+      if (error) throw error;
+      if (data !== true) {
+        fail('Senha atual incorreta.');
+        return;
+      }
+      // A partir de agora o salvamento automático usa a senha nova
+      currentUserPasswordCache = next;
+      if (prefix === 'sheet-pwd') {
+        resetSheetPassword();
+        closeStoreSheet();
+      } else {
+        closeChangePasswordModal();
+      }
+      showToast('Senha alterada.');
+    } catch (e) {
+      console.error(e);
+      const missing = e && (e.code === 'PGRST202' || /change_own_password/.test(e.message || ''));
+      fail(missing
+        ? 'A troca de senha ainda não foi ativada no banco. Rode o script supabase_change_password.sql no Supabase.'
+        : 'Não foi possível alterar a senha. Verifique a conexão e tente de novo.');
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   // ADMIN: Close create store

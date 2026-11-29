@@ -2,3 +2,6 @@
 # Cópias locais, não vão para o deploy
 _backup_*/
 cliente-1.html
+Claude outputs/
+.claude/
+agent/

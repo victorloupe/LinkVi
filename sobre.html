@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LinksVi — Todos os links da sua loja em uma página</title>
+<meta name="description" content="O LinksVi cria a página da bio da sua loja: WhatsApp, catálogo, localização, Pix e horários, com a cara da sua marca.">
+<meta property="og:title" content="LinksVi — Todos os links da sua loja em uma página">
+<meta property="og:description" content="A página da bio da sua loja, com a cara da sua marca e estatísticas de acesso.">
+<meta property="og:image" content="/assets/brand/linksvi-logo.png">
+<meta name="theme-color" content="#f5f4f8">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17141f;
+    --ink-2: #5b5668;
+    --ink-3: #8f8a9b;
+    --paper: #f5f4f8;
+    --sheet: #ffffff;
+    --hair: #e4e1ea;
+    --violet: #6a1bf0;
+    --blue: #1a73ff;
+    --night: #1c1830;
+    --brand-grad: linear-gradient(100deg, #6a1bf0 0%, #1a73ff 100%);
+    --font: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --gutter: clamp(20px, 5vw, 56px);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
+
+  /* ---------- Topo ---------- */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: max(18px, env(safe-area-inset-top));
+    padding-bottom: 18px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
+  .brand .mark { height: 30px; width: auto; }
+  .brand .word { height: 21px; width: auto; }
+  .btn-restrito {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--hair);
+    background: var(--sheet);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .btn-restrito:hover { border-color: var(--ink); }
+  .btn-restrito svg { width: 16px; height: 16px; }
+
+  /* ---------- Abertura ---------- */
+  .hero {
+    display: grid;
+    gap: 44px;
+    padding: 28px 0 64px;
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 9.5vw, 76px);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    font-weight: 800;
+    margin: 0 0 22px;
+    text-wrap: balance;
+  }
+  .hero h1 .grad {
+    background: var(--brand-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p.lead {
+    font-size: clamp(17px, 2.2vw, 20px);
+    color: var(--ink-2);
+    max-width: 38ch;
+    margin: 0 0 28px;
+    text-wrap: pretty;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 14px;
+    font-size: 15.5px;
+    font-weight: 650;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform .12s ease, background-color .15s ease, border-color .15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #2a2536; }
+  .btn-ghost { background: transparent; border-color: var(--hair); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--ink); }
+
+  /* Três celulares com marcas diferentes: a mesma página, três lojas */
+  .phones {
+    position: relative;
+    height: 470px;
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .phone {
+    position: absolute;
+    top: 0;
+    width: 214px;
+    height: 440px;
+    border-radius: 34px;
+    padding: 9px;
+    background: #0e0c14;
+    box-shadow: 0 40px 60px -30px rgba(23, 20, 31, 0.45), 0 14px 24px -16px rgba(23, 20, 31, 0.35);
+  }
+  .phone .screen {
+    position: relative;
+    height: 100%;
+    border-radius: 26px;
+    overflow: hidden;
+    padding: 34px 14px 14px;
+    background: var(--bg);
+    color: var(--tx);
+  }
+  .phone .screen::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 64px;
+    height: 16px;
+    border-radius: 10px;
+    background: #0e0c14;
+    transform: translateX(-50%);
+  }
+  .phone .logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--ac);
+    color: var(--ink-on-ac);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .phone .tag { font-size: 10px; font-weight: 600; color: var(--ac); margin-bottom: 3px; }
+  .phone .name { font-size: 23px; font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; margin-bottom: 8px; }
+  .phone .desc { font-size: 10.5px; opacity: .66; line-height: 1.35; margin-bottom: 14px; }
+  .phone .hl {
+    border-radius: 13px;
+    background: var(--ac);
+    color: var(--ink-on-ac);
+    padding: 11px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .phone .hl i { width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,.22); flex: none; }
+  .phone .group { border-radius: 13px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+  .phone .row { display: flex; align-items: center; gap: 9px; padding: 10px 12px; font-size: 11.5px; font-weight: 600; }
+  .phone .row + .row { border-top: 1px solid var(--line); }
+  .phone .row b { width: 13px; height: 13px; border-radius: 4px; border: 1.6px solid var(--ac); flex: none; }
+
+  .phone.p1 { left: 0; top: 26px; transform: rotate(-6deg); z-index: 1;
+    --bg: #141414; --tx: #fff; --ac: #f4b442; --ink-on-ac: #1a1307; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.08); }
+  .phone.p2 { left: 50%; transform: translateX(-50%); z-index: 3;
+    --bg: #f3efe7; --tx: #23201a; --ac: #4c6b3c; --ink-on-ac: #fff; --card: #fff; --line: #ebe5da; }
+  .phone.p3 { right: 0; top: 26px; transform: rotate(6deg); z-index: 2;
+    --bg: #fff5f3; --tx: #2a1513; --ac: #d7263d; --ink-on-ac: #fff; --card: #fff; --line: #f5dcd8; }
+
+  /* ---------- Blocos ---------- */
+  section.block { padding: 64px 0; border-top: 1px solid var(--hair); }
+  .block h2 {
+    font-size: clamp(28px, 5vw, 42px);
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    font-weight: 800;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .block p.intro { font-size: 17px; color: var(--ink-2); max-width: 52ch; margin: 0 0 36px; }
+
+  .features {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--hair);
+    border-radius: 22px;
+    background: var(--sheet);
+    overflow: hidden;
+  }
+  .feature { display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; padding: 22px 22px; }
+  .feature + .feature { border-top: 1px solid var(--hair); }
+  .feature .ic {
+    grid-row: span 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: #f1edfd;
+    color: var(--violet);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .feature .ic svg { width: 21px; height: 21px; }
+  .feature h3 { margin: 0; font-size: 17.5px; letter-spacing: -0.02em; font-weight: 700; }
+  .feature p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  /* ---------- Como ter a sua (é uma sequência de fato) ---------- */
+  .steps-wrap {
+    background: var(--night);
+    color: #fff;
+    border-radius: 28px;
+    padding: clamp(28px, 5vw, 56px);
+    position: relative;
+    overflow: hidden;
+  }
+  .steps-wrap::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    top: -120px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(106, 27, 240, 0.45), transparent 70%);
+    pointer-events: none;
+  }
+  .steps-wrap h2 { color: #fff; }
+
+  /* Loja de onde a pessoa veio, no topo do cartão */
+  .from-store {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 30px;
+    padding: 10px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid color-mix(in srgb, var(--fs-accent, #b69cff) 35%, rgba(255,255,255,.08));
+    text-decoration: none;
+    color: #fff;
+    transition: background-color .15s ease;
+  }
+  .from-store[hidden] { display: none; }
+  .from-store:hover { background: rgba(255,255,255,.1); }
+  .fs-avatar {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--night);
+    box-shadow: 0 0 0 2px var(--night), 0 0 0 3.5px var(--fs-accent, #b69cff);
+  }
+  .fs-avatar img { width: 100%; height: 100%; object-fit: contain; }
+  .fs-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+  .fs-text small { font-size: 12.5px; color: rgba(255,255,255,.6); }
+  .fs-text strong { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fs-back {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px 8px 9px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+  .fs-back svg { width: 15px; height: 15px; }
+  .steps-body { position: relative; z-index: 1; }
+
+  /* Assinatura LinksVi no pé do cartão */
+  .card-brand {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 32px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .card-brand .mark { height: 28px; width: auto; }
+  .card-brand .word { height: 20px; width: auto; }
+  .steps-wrap p.intro { color: rgba(255,255,255,.68); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; position: relative; z-index: 1; }
+  .steps li {
+    counter-increment: s;
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 2px 16px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .steps li::before {
+    content: counter(s);
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--brand-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .steps h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+  .steps p { margin: 0; font-size: 14.5px; color: rgba(255,255,255,.7); }
+  .note {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin: 22px 0 0;
+    padding: 13px 15px;
+    max-width: 62ch;
+    border-radius: 14px;
+    background: rgba(182, 156, 255, 0.1);
+    border: 1px solid rgba(182, 156, 255, 0.22);
+    font-size: 14px;
+    line-height: 1.45;
+    color: rgba(255,255,255,.72);
+  }
+  .note svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: #b69cff; }
+  .note strong { color: #fff; font-weight: 650; }
+  .steps-actions { position: relative; z-index: 1; margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .steps-actions .btn-light { background: #fff; color: var(--ink); }
+  .steps-actions .btn-light:hover { background: #eceaf2; }
+  .steps-actions .btn-outline-light { border-color: rgba(255,255,255,.24); color: #fff; background: transparent; }
+  .steps-actions .btn-outline-light:hover { border-color: #fff; }
+
+  /* ---------- Área restrita ---------- */
+  .restrito {
+    display: grid;
+    gap: 18px;
+    align-items: center;
+    padding: 28px;
+    border-radius: 22px;
+    background: var(--sheet);
+    border: 1px solid var(--hair);
+  }
+  .restrito-mark { display: none; }
+  .restrito h2 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.03em; font-weight: 800; }
+  .restrito p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  footer.end {
+    padding: 34px 0 calc(34px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: var(--ink-3);
+    font-size: 13.5px;
+  }
+  footer.end .brand .mark { height: 22px; }
+  footer.end .brand .word { height: 15px; }
+
+  /* ---------- Telas maiores ---------- */
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: 1.05fr 1fr; padding: 56px 0 96px; }
+    .phones { height: 500px; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .feature:nth-child(2) { border-top: none; }
+    .feature:nth-child(even) { border-left: 1px solid var(--hair); }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .steps li { grid-template-columns: 1fr; gap: 14px; padding: 22px; align-content: start; }
+    .steps li::before { grid-row: auto; }
+    .restrito { grid-template-columns: 1fr auto; padding: 32px 36px; }
+  }
+  @media (max-width: 520px) {
+    .phones { height: 400px; }
+    .phone { width: 176px; height: 362px; border-radius: 28px; padding: 7px; }
+    .phone .screen { border-radius: 22px; padding: 28px 11px 11px; }
+    .phone .name { font-size: 19px; }
+    .phone .desc { display: none; }
+    .phone .row:nth-child(3) { display: none; }
+    .hero-actions .btn { flex: 1 1 auto; }
+  }
+
+  /* Celular: cada parte da página ocupa uma tela inteira */
+  @media (max-width: 720px) {
+    html { scroll-snap-type: y proximity; }
+    .screen-snap, #recursos, #como-ter, #restrito { scroll-snap-align: start; }
+
+    /* Abertura = topo + chamada + celulares */
+    .first-screen {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+    }
+    .first-screen .top { padding-bottom: 6px; }
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      padding: 8px 0 20px;
+    }
+    .hero h1 { font-size: clamp(34px, 10vw, 44px); margin-bottom: 12px; }
+    .hero p.lead { font-size: 15.5px; margin-bottom: 18px; }
+    .hero-actions { flex-wrap: nowrap; }
+    .hero-actions .btn { padding: 13px 14px; font-size: 14.5px; }
+    .phones { height: min(300px, 36svh); max-width: 360px; }
+    .phone { width: 150px; height: 300px; border-radius: 24px; padding: 6px; }
+    .phone .screen { border-radius: 19px; padding: 24px 9px 9px; }
+    .phone .screen::before { top: 6px; width: 46px; height: 12px; }
+    .phone .logo { width: 28px; height: 28px; font-size: 11px; border-radius: 8px; margin-bottom: 8px; }
+    .phone .tag { font-size: 8px; }
+    .phone .name { font-size: 16px; margin-bottom: 8px; }
+    .phone .hl { font-size: 9.5px; padding: 8px; border-radius: 10px; gap: 6px; }
+    .phone .hl i { width: 16px; height: 16px; border-radius: 5px; }
+    .phone .group { border-radius: 10px; }
+    .phone .row { font-size: 9px; padding: 7px 8px; gap: 6px; }
+    .phone .row b { width: 10px; height: 10px; }
+    @media (max-height: 720px) {
+      .phones { display: none; }
+    }
+
+    /* Área restrita + rodapé = última tela */
+    #restrito {
+      min-height: calc(100svh - 96px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-top: none;
+      padding: 24px 0;
+    }
+    #restrito .restrito { padding: 30px 22px; text-align: center; justify-items: center; gap: 22px; }
+    #restrito .restrito h2 { font-size: 30px; }
+    #restrito .restrito .btn { width: 100%; }
+    #restrito .restrito-mark { display: block; height: 52px; width: auto; }
+    footer.end { min-height: 96px; scroll-snap-align: end; }
+  }
+  /* Celulares baixos: aperta o cartão "Como ter a sua" */
+  @media (max-width: 720px) and (max-height: 760px) {
+    .steps-wrap { padding: 20px 18px; }
+    .from-store { margin-bottom: 10px; padding: 8px; }
+    .fs-avatar { width: 38px; height: 38px; }
+    .steps-wrap h2 { font-size: 28px !important; }
+    .steps-wrap p.intro { font-size: 14px; margin-bottom: 14px; }
+    .steps-body .steps li { padding-bottom: 14px; }
+    .steps-body .note { margin-top: 16px; }
+    .card-brand { margin-top: 14px; padding-top: 12px; }
+  }
+
+  /* Celular: "O que a sua página pode ter" também cabe numa tela só */
+  @media (max-width: 720px) {
+    #recursos {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 0;
+    }
+    #recursos h2 { font-size: 30px; margin-bottom: 8px; }
+    #recursos p.intro { font-size: 15px; margin-bottom: 20px; }
+    #recursos .features { grid-template-columns: 1fr 1fr; border-radius: 20px; }
+    #recursos .feature {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 14px;
+      border-top: none;
+    }
+    #recursos .feature:nth-child(n+3) { border-top: 1px solid var(--hair); }
+    #recursos .feature:nth-child(even) { border-left: 1px solid var(--hair); }
+    #recursos .feature .ic { width: 36px; height: 36px; border-radius: 11px; margin-bottom: 4px; }
+    #recursos .feature .ic svg { width: 18px; height: 18px; }
+    #recursos .feature h3 { font-size: 14.5px; line-height: 1.25; }
+    #recursos .feature p { font-size: 13px; line-height: 1.4; }
+    #recursos .d-long { display: none; }
+    #recursos .d-short { display: inline; }
+  }
+  .d-short { display: none; }
+
+  /* Celular: "Como ter a sua" cabe numa tela só, como um cartão de tela cheia */
+  @media (max-width: 720px) {
+    section.block#como-ter { padding: 12px 0; border-top: none; }
+    .steps-wrap {
+      min-height: calc(100svh - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 22px;
+      border-radius: 26px;
+      margin: 0 calc(var(--gutter) * -1 + 10px);
+    }
+    .steps-wrap { justify-content: flex-start; }
+    .steps-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 0; }
+    .steps-wrap h2 { font-size: 34px !important; }
+    .steps-body .steps li { padding-bottom: 24px; }
+    .steps-body .steps li:last-child { padding-bottom: 0; }
+    .steps-body .note { margin-top: 28px; }
+    .from-store { margin-bottom: 18px; }
+    .steps-wrap h2 { font-size: 30px; margin-bottom: 8px; }
+    .steps-wrap p.intro { font-size: 15px; margin-bottom: 22px; }
+    .steps { gap: 0; }
+    .steps li {
+      position: relative;
+      grid-template-columns: 34px 1fr;
+      gap: 2px 14px;
+      padding: 0 0 18px;
+      background: none;
+      border: none;
+      border-radius: 0;
+    }
+    .steps li:last-child { padding-bottom: 0; }
+    .steps li::before { width: 34px; height: 34px; font-size: 15px; }
+    /* linha ligando os passos */
+    .steps li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 16.5px;
+      top: 38px;
+      bottom: 4px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .steps h3 { font-size: 16px; line-height: 1.25; padding-top: 6px; }
+    .steps p { font-size: 13.5px; }
+    .note { font-size: 13px; margin-top: 22px; padding: 12px 13px; }
+    .steps-actions { margin-top: 18px; }
+    .steps-actions .btn { width: 100%; }
+  }
+
+  /* Uma entrada só, na abertura */
+  @media (prefers-reduced-motion: no-preference) {
+    .phone { animation: rise .8s cubic-bezier(.16,1,.3,1) both; }
+    .phone.p1 { animation-delay: .12s; --r: -6deg; }
+    .phone.p2 { animation-delay: 0s; }
+    .phone.p3 { animation-delay: .2s; --r: 6deg; }
+    @keyframes rise { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <main>
+  <div class="first-screen screen-snap">
+  <header class="top">
+    <a class="brand" href="sobre.html" aria-label="LinksVi">
+      <img class="mark" src="assets/brand/linksvi-mark.png" alt="">
+      <img class="word" src="assets/brand/linksvi-wordmark.png" alt="LinksVi">
+    </a>
+    <a class="btn-restrito" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      Área restrita
+    </a>
+  </header>
+
+    <section class="hero">
+      <div>
+        <h1>Todos os links da sua loja em <span class="grad">uma página só.</span></h1>
+        <p class="lead">O LinksVi monta a página que fica na bio do Instagram e do TikTok: WhatsApp, catálogo, localização, Pix e horários, com as cores e a logo da sua marca.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#como-ter">Quero a minha</a>
+          <a class="btn btn-ghost" id="back-to-store" href="#" hidden>Voltar à loja</a>
+        </div>
+      </div>
+
+      <div class="phones" aria-hidden="true">
+        <div class="phone p1"><div class="screen">
+          <div class="logo">G22</div>
+          <div class="tag">Desde 2009</div>
+          <div class="name">Garagem 22</div>
+          <div class="desc">Funilaria e pintura automotiva.</div>
+          <div class="hl"><i></i>Orçamento no WhatsApp</div>
+          <div class="group"><div class="row"><b></b>Serviços</div><div class="row"><b></b>Como chegar</div><div class="row"><b></b>Instagram</div></div>
+        </div></div>
+        <div class="phone p2"><div class="screen">
+          <div class="logo">FS</div>
+          <div class="tag">Feito à mão</div>
+          <div class="name">Ateliê Flor de Sal</div>
+          <div class="desc">Cerâmica e utilidades para casa.</div>
+          <div class="hl"><i></i>Ver catálogo</div>
+          <div class="group"><div class="row"><b></b>Comprar na Shopee</div><div class="row"><b></b>Pagar com Pix</div><div class="row"><b></b>Horários</div></div>
+        </div></div>
+        <div class="phone p3"><div class="screen">
+          <div class="logo">SK</div>
+          <div class="tag">Aberto agora</div>
+          <div class="name">Sushi Kaze</div>
+          <div class="desc">Temakis e combinados.</div>
+          <div class="hl"><i></i>Pedir no iFood</div>
+          <div class="group"><div class="row"><b></b>Cardápio</div><div class="row"><b></b>Retirar no balcão</div><div class="row"><b></b>Cupom de 10%</div></div>
+        </div></div>
+      </div>
+    </section>
+  </div>
+
+    <section class="block" id="recursos">
+      <h2>O que a sua página pode ter</h2>
+      <p class="intro">Cada loja escolhe os botões que fazem sentido para o seu negócio e muda o que quiser pelo painel, a qualquer hora.</p>
+
+      <div class="features">
+        <div class="feature">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+          <h3>WhatsApp com mensagem pronta</h3>
+          <p><span class="d-long">O cliente toca e a conversa já abre com o texto que você escolheu.</span><span class="d-short">A conversa já abre com o seu texto.</span></p>
+        </div>
+        <div class="feature">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+          <h3>Catálogo, cardápio e fotos</h3>
+          <p><span class="d-long">PDF que abre dentro da página, carrossel de fotos e vagas de emprego.</span><span class="d-short">PDF na própria página, fotos e vagas.</span></p>
+        </div>
+        <div class="feature">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <h3>Localização, horários e Pix</h3>
+          <p><span class="d-long">Rotas no Waze e no Google Maps, aviso de aberto ou fechado e chave Pix com QR Code.</span><span class="d-short">Rotas no mapa, aviso de aberto e Pix.</span></p>
+        </div>
+        <div class="feature">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/></svg></span>
+          <h3>Com a cara da sua marca</h3>
+          <p><span class="d-long">Sua logo, suas cores, foto de fundo e o formato dos botões.</span><span class="d-short">Sua logo, suas cores e foto de fundo.</span></p>
+        </div>
+        <div class="feature">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+          <h3>Estatísticas de acesso</h3>
+          <p><span class="d-long">Visitas, cliques em cada botão, melhor dia da semana e de onde vêm os visitantes.</span><span class="d-short">Visitas, cliques e de onde vêm.</span></p>
+        </div>
+        <div class="feature">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <h3>Abre rápido no celular</h3>
+          <p><span class="d-long">Feita para quem chega pelo link da bio, com prévia bonita ao compartilhar no WhatsApp.</span><span class="d-short">Feita para o link da bio.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="como-ter">
+      <div class="steps-wrap">
+        <a class="from-store" id="from-store" href="#" hidden>
+          <span class="fs-avatar" id="fs-avatar"></span>
+          <span class="fs-text">
+            <small>Você veio de</small>
+            <strong id="fs-name"></strong>
+          </span>
+          <span class="fs-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            Voltar
+          </span>
+        </a>
+        <div class="steps-body">
+        <h2>Como ter a sua</h2>
+        <p class="intro">Cada página é montada sob medida. O primeiro passo é conversar sobre o que a sua loja precisa.</p>
+        <ol class="steps">
+          <li>
+            <h3 id="step1-title">Fale com a loja onde você conheceu o LinksVi</h3>
+            <p>Ela já usa a plataforma e pode te passar o contato.</p>
+          </li>
+          <li>
+            <h3>Peça o contato do desenvolvedor</h3>
+            <p>É por ele que o atendimento é feito.</p>
+          </li>
+          <li>
+            <h3>Estudo do seu caso</h3>
+            <p>Entendemos o seu negócio e montamos a proposta da sua página.</p>
+          </li>
+        </ol>
+        <p class="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>O atendimento do LinksVi começa sempre por uma <strong>loja parceira</strong>.</span>
+        </p>
+        </div>
+        <div class="card-brand" aria-label="LinksVi">
+          <img class="mark" src="assets/brand/linksvi-mark.png" alt="">
+          <img class="word" src="assets/brand/linksvi-wordmark-light.png" alt="LinksVi">
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="restrito">
+      <div class="restrito">
+        <img class="restrito-mark" src="assets/brand/linksvi-mark.png" alt="">
+        <div>
+          <h2>Já é cliente?</h2>
+          <p>Entre no painel para editar sua página e ver as estatísticas.</p>
+        </div>
+        <a class="btn btn-primary" href="index.html">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          Entrar na área restrita
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="end">
+    <a class="brand" href="sobre.html" aria-label="LinksVi">
+      <img class="mark" src="assets/brand/linksvi-mark.png" alt="">
+      <img class="word" src="assets/brand/linksvi-wordmark.png" alt="LinksVi">
+    </a>
+    <span>© <span id="year">2026</span> LinksVi</span>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Se a pessoa veio da página de uma loja, oferece o caminho de volta
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var from = params.get('de');
+    var ref = document.referrer || '';
+    var target = '';
+    if (from && /^[a-z0-9._@-]+$/i.test(from)) {
+      target = from;
+    } else if (ref) {
+      try {
+        var u = new URL(ref);
+        if (u.origin === location.origin) target = u.pathname + u.search;
+      } catch (e) {}
+    }
+    if (from && /^[a-z0-9._@-]+$/i.test(from)) loadFromStore(from);
+    if (!target) return;
+    var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var href = target.charAt(0) === '/' ? target
+      : (isLocal ? 'cliente.html?store=' + encodeURIComponent(target) : '/' + target);
+    var chip = document.getElementById('from-store');
+    if (chip) chip.href = href;
+    ['back-to-store'].forEach(function (id) {
+      var a = document.getElementById(id);
+      if (a) { a.href = href; a.hidden = false; }
+    });
+  })();
+
+  // Nome e logo da loja parceira (dados públicos da página dela)
+  function loadFromStore(id) {
+    var url = 'https://lujsstahllhcrkfgjmcw.supabase.co/rest/v1/stores?id=eq.' + encodeURIComponent(id) + '&select=config';
+    var key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1anNzdGFobGxoY3JrZmdqbWN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4OTk2NzMsImV4cCI6MjEwMDQ3NTY3M30.Hz5792fPykt248SHcQBhxKb0yxfZsBLxXUKvXNKuppc';
+    var show = function (cfg) {
+      var title = (cfg && cfg.title ? String(cfg.title).split('\n')[0] : '') || id;
+      var chip = document.getElementById('from-store');
+      var avatar = document.getElementById('fs-avatar');
+      document.getElementById('fs-name').textContent = title;
+      var initial = document.createElement('span');
+      initial.textContent = title.trim().charAt(0).toUpperCase();
+      avatar.innerHTML = '';
+      if (cfg && cfg.logoUrl) {
+        var img = document.createElement('img');
+        img.alt = '';
+        img.src = cfg.logoUrl;
+        img.onerror = function () { img.remove(); avatar.appendChild(initial); };
+        avatar.appendChild(img);
+      } else {
+        avatar.appendChild(initial);
+      }
+      if (cfg && /^#[0-9a-f]{6}$/i.test(cfg.themeColor || '')) chip.style.setProperty('--fs-accent', cfg.themeColor);
+      document.getElementById('step1-title').textContent = 'Fale com a ' + title;
+      chip.hidden = false;
+    };
+    fetch(url, { headers: { apikey: key, Authorization: 'Bearer ' + key } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var cfg = rows && rows[0] && rows[0].config;
+        if (typeof cfg === 'string') { try { cfg = JSON.parse(cfg); } catch (e) { cfg = null; } }
+        show(cfg);
+      })
+      .catch(function () { show(null); });
+  }
+</script>
+</body>
+</html>

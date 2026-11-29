@@ -5,10 +5,6 @@
       "dest": "/assets/$1"
     },
     {
-      "src": "/logo.png",
-      "dest": "/logo.png"
-    },
-    {
       "src": "/index.html",
       "dest": "/index.html"
     },
@@ -23,6 +19,14 @@
     {
       "src": "/cliente",
       "dest": "/cliente.html"
+    },
+    {
+      "src": "/sobre",
+      "dest": "/sobre.html"
+    },
+    {
+      "src": "/sobre.html",
+      "dest": "/sobre.html"
     },
     {
       "src": "/([^/\\.]+)",
