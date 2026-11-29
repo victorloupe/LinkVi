@@ -2068,29 +2068,17 @@
   }
   .lv-v2 .btn-badge::after { display: none; }
 
-  /* Destaque: o bloco principal da página, na cor da loja */
+  /* Destaque: mesmo tamanho dos outros botões — o destaque vem da cor,
+     da borda, do ícone sólido e do brilho embaixo, não do tamanho. */
   .lv-v2 .btn.btn-highlighted {
-    min-height: 92px;
-    padding: 18px 20px;
-    gap: 16px;
     border-radius: var(--hero-radius);
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
     box-shadow: 0 18px 36px -22px var(--gold-deep) !important;
   }
   .lv-v2 .btn.btn-highlighted .btn-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
     color: var(--accent-ink, #fff);
     background: var(--gold-deep);
   }
-  .lv-v2 .btn.btn-highlighted .btn-icon svg { width: 23px; height: 23px; }
-  .lv-v2 .btn.btn-highlighted .btn-subtitle {
-    font-size: 14px;
-    color: var(--navy-soft);
-  }
+  .lv-v2 .btn.btn-highlighted .btn-subtitle { color: var(--navy-soft); }
   .lv-v2 .btn.btn-highlighted .btn-arrow { opacity: 0.9; }
 
   /* Títulos de seção: rótulo da próxima lista, alinhado à esquerda */
