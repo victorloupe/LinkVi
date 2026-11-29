@@ -3002,7 +3002,10 @@
         .order('date', { ascending: false })
         .limit(90);
 
-      if (statsErr) console.warn('Métricas: falha ao ler store_daily_stats:', statsErr);
+      if (statsErr) {
+        console.warn('Métricas: falha ao ler store_daily_stats:', statsErr);
+        showToast('Não foi possível ler as estatísticas: ' + (statsErr.message || 'erro desconhecido'), 'error');
+      }
       if (!statsErr && dailyRows && dailyRows.length > 0) {
         let totalViews = 0;
         const totalClicks = {};
