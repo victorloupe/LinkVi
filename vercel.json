@@ -1,6 +1,10 @@
 {
   "routes": [
     {
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
       "src": "/logo.png",
       "dest": "/logo.png"
     },
@@ -23,6 +27,12 @@
     {
       "src": "/([^/\\.]+)",
       "dest": "/api/share?store=$1"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 12 * * *"
     }
   ]
 }

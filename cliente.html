@@ -120,10 +120,9 @@
     background: var(--pill-bg);
     color: var(--gold-deep);
     font-family: var(--font-body);
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+    font-weight: 650;
+    font-size: 12.5px;
+    letter-spacing: 0;
     opacity: 0;
     animation: fadeUp .5s var(--ease-out) forwards .05s;
     border: 1px solid rgba(99, 102, 241, 0.12);
@@ -324,7 +323,11 @@
     position: relative;
     overflow: hidden;
     box-shadow: 0 0 0 0 var(--theme-glow, rgba(225, 29, 72, 0.5)), 0 4px 16px rgba(0, 0, 0, 0.12);
-    animation: buttonPulseGlow 3s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    /* fadeUp precisa vir junto: sem ela o botão ficava preso em opacity: 0 */
+    animation: fadeUp 0.6s var(--ease-out) forwards, buttonPulseGlow 3s infinite cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  html.gsap-entrance .btn.btn-highlighted {
+    animation: buttonPulseGlow 3s infinite cubic-bezier(0.4, 0, 0.6, 1) !important;
   }
   .btn.btn-highlighted::after {
     content: "";
@@ -368,11 +371,10 @@
     gap: 12px;
     margin: 16px 0 4px;
     font-family: var(--font-display);
-    font-size: 12.5px;
-    font-weight: 800;
+    font-size: 14px;
+    font-weight: 750;
     color: var(--navy-soft, #64748b);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: -0.01em;
     opacity: 0;
     animation: fadeUp 0.6s var(--ease-out) forwards;
     user-select: none;
@@ -499,14 +501,16 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(127, 127, 127, 0.08);
+    background: color-mix(in srgb, var(--navy, #ffffff) 7%, transparent);
+    border: 1px solid rgba(127, 127, 127, 0.18);
+    border-color: color-mix(in srgb, var(--navy, #ffffff) 16%, transparent);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text, #ffffff);
+    color: var(--navy, #ffffff);
     text-decoration: none;
     transition: transform 0.2s var(--ease-out), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -519,7 +523,7 @@
   @media (hover: hover) {
     .social-icon-btn:hover {
       transform: translateY(-3px) scale(1.08);
-      background: rgba(255, 255, 255, 0.18);
+      background: color-mix(in srgb, var(--navy, #ffffff) 12%, transparent);
       border-color: var(--gold-deep, #e11d48);
       box-shadow: 0 6px 16px var(--theme-glow, rgba(225, 29, 72, 0.3));
     }
@@ -1688,6 +1692,146 @@
   .route-action-btn:active {
     transform: scale(0.98);
   }
+
+  /* =====================================================================
+     REFINAMENTO DA PÁGINA PÚBLICA (2026-11)
+     Vale para todos os temas: usa só as variáveis da loja.
+     ===================================================================== */
+
+  /* 2. Cabeçalho mais compacto: menos espaço entre os blocos de texto */
+  nav { padding-bottom: 4px; }
+  .brand-title { margin: 8px 0 6px; }
+  .brand-desc { margin-bottom: 10px; }
+  .store-live-status-pill { margin: 2px auto 14px auto; }
+  .cta-title {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 6px 0 4px;
+    opacity: 0.95;
+  }
+  p.sub { font-size: 12.5px; margin-bottom: 22px; }
+  .links { gap: 12px; }
+
+  /* 3. Status fechado sem cara de erro: tom neutro com ponto âmbar */
+  .store-live-status-pill.closed {
+    background: rgba(127, 127, 127, 0.1);
+    background: color-mix(in srgb, var(--navy, #0f172a) 8%, transparent);
+    color: var(--navy-soft, #64748b);
+    border-color: rgba(127, 127, 127, 0.2);
+    border-color: color-mix(in srgb, var(--navy, #0f172a) 14%, transparent);
+  }
+  .store-live-status-pill.closed .live-status-dot { background: #f59e0b; }
+  body.text-light .store-live-status-pill.open { color: #34d399; }
+  body.text-light .store-live-status-pill.closing-soon { color: #fbbf24; }
+
+  /* 4. Foto de fundo mais calma quando o texto é claro: escurece topo e base */
+  body.has-bg-image.text-light #custom-bg-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+      rgba(0, 0, 0, 0.45) 0%,
+      rgba(0, 0, 0, 0.12) 32%,
+      rgba(0, 0, 0, 0.18) 60%,
+      rgba(0, 0, 0, 0.62) 100%);
+    pointer-events: none;
+  }
+
+  /* 5. Botões com mais acabamento: ícone num quadradinho na cor de destaque */
+  .btn { padding: 12px 18px 12px 12px; gap: 14px; min-height: 60px; }
+  .btn .btn-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(127, 127, 127, 0.12);
+    background: color-mix(in srgb, var(--gold-deep, #7c3aed) 14%, transparent);
+  }
+  .btn .btn-icon svg { width: 19px; height: 19px; }
+  .btn .btn-icon img { width: 24px; height: 24px; object-fit: contain; border-radius: 6px; }
+  .btn .btn-arrow { opacity: 0.45; transition: transform .2s var(--ease-out), opacity .2s ease; }
+  @media (hover: hover) {
+    .btn:hover .btn-arrow { opacity: 0.9; transform: translateX(3px); }
+  }
+  .touch-ripple { background: rgba(127, 127, 127, 0.22); }
+
+  /* 1. Link em destaque = botão sólido na cor da loja (sem brilho piscando) */
+  .btn.btn-highlighted {
+    background: var(--gold-deep, #7c3aed) !important;
+    color: var(--accent-ink, #ffffff) !important;
+    border-color: transparent !important;
+    box-shadow: 0 10px 26px -12px var(--gold-deep, #7c3aed), 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+    animation: fadeUp 0.6s var(--ease-out) forwards !important;
+  }
+  html.gsap-entrance .btn.btn-highlighted { animation: none !important; }
+  .btn.btn-highlighted::after { display: none !important; }
+  .btn.btn-highlighted .btn-icon {
+    color: var(--accent-ink, #ffffff);
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .btn.btn-highlighted .btn-arrow { opacity: 0.85; }
+  .btn.btn-highlighted .btn-subtitle { opacity: 0.85; }
+  .btn.btn-highlighted .btn-badge { background: var(--accent-ink, #ffffff); color: var(--gold-deep, #7c3aed); }
+
+  /* 6. Rodapé leve: sem linha divisória, assinatura discreta */
+  footer {
+    border-top: none !important;
+    padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+    font-size: 11.5px;
+    opacity: 0.7;
+  }
+  footer .purple-vi {
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: inherit;
+  }
+  footer a { font-weight: 700 !important; }
+
+  /* Modal de horários: lista simples, como um cartaz de horário bem feito */
+  #schedule-modal-backdrop .sch-card {
+    padding: 26px 24px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+    background: #121318;
+  }
+  .sch-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin: 0 44px 6px 0;
+  }
+  .sch-status {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .sch-status strong { color: #ffffff; font-weight: 650; display: inline-flex; align-items: center; gap: 8px; }
+  .sch-status span { color: rgba(255, 255, 255, 0.58); }
+  .sch-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
+  .sch-dot.open { background: #34d399; }
+  .sch-dot.soon { background: #fbbf24; }
+  .sch-dot.closed { background: rgba(255, 255, 255, 0.35); }
+  .sch-list { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .sch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.66);
+  }
+  .sch-row:last-child { border-bottom: none; }
+  .sch-hours { text-align: right; font-variant-numeric: tabular-nums; }
+  .sch-hours.is-closed { color: rgba(255, 255, 255, 0.36); }
+  .sch-row.today { color: #ffffff; font-weight: 650; }
+  .sch-today { margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--gold-deep, #f59e0b); }
 </style>
 </head>
 <body>
@@ -1844,15 +1988,11 @@
 
 <!-- Modal de Horários de Atendimento -->
 <div id="schedule-modal-backdrop" class="pix-modal-backdrop" onclick="if(event.target===this)closeScheduleModal()">
-  <div class="themed-modal-card" style="max-width: 390px; text-align: left;">
+  <div class="themed-modal-card sch-card" role="dialog" aria-modal="true" aria-labelledby="schedule-modal-title">
     <button class="themed-modal-close" onclick="closeScheduleModal()" aria-label="Fechar">&times;</button>
-    <div class="schedule-badge-pill">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span>Horários Semanais</span>
-    </div>
-    <h3 id="schedule-modal-title" style="font-family: var(--font-display); font-size: 19px; font-weight: 800; margin: 0 0 2px; color: #ffffff; letter-spacing: -0.3px;">Horários de Atendimento</h3>
-    <div id="schedule-modal-current-status" style="margin: 8px 0 12px;"></div>
-    <div id="schedule-modal-list" style="display: flex; flex-direction: column; gap: 7px;"></div>
+    <h3 id="schedule-modal-title" class="sch-title">Horários de Atendimento</h3>
+    <div id="schedule-modal-current-status" class="sch-status"></div>
+    <div id="schedule-modal-list" class="sch-list"></div>
   </div>
 </div>
 
@@ -2604,6 +2744,66 @@
   document.getElementById('share-btn').addEventListener('click', handleShareClick);
 
   // Identifica se a sessão atual é de teste, simulador do painel ou ambiente de desenvolvimento local
+  // ============================================================
+  // RASTREAMENTO DE ANÚNCIOS (Meta Pixel / Google tag)
+  // Só carrega na página real: nunca no simulador, em testes ou localhost.
+  // ============================================================
+  let marketingTagsLoaded = false;
+  let marketingTagsActive = { meta: false, google: false };
+
+  function initMarketingTags(config) {
+    if (marketingTagsLoaded || !config || !config.tracking) return;
+    if (isTestingOrPreview()) return;
+    const metaId = String(config.tracking.metaPixelId || '');
+    const googleId = String(config.tracking.googleId || '').toUpperCase();
+    const validMeta = /^\d{10,20}$/.test(metaId);
+    const validGoogle = /^(G|AW|GT|DC)-[A-Z0-9]{4,20}$/.test(googleId);
+    if (!validMeta && !validGoogle) return;
+    marketingTagsLoaded = true;
+
+    if (validMeta) {
+      /* Meta Pixel base code */
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', metaId);
+      window.fbq('track', 'PageView');
+      marketingTagsActive.meta = true;
+    }
+
+    if (validGoogle) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(googleId);
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', googleId);
+      marketingTagsActive.google = true;
+    }
+  }
+
+  // Eventos padrão do Meta mapeados para os nomes recomendados do GA4.
+  const GA_EVENT_MAP = { ViewContent: 'view_item_list', AddToCart: 'add_to_cart', Purchase: 'purchase', Contact: 'contact', Lead: 'generate_lead', LinkClick: 'select_content' };
+  const META_STANDARD_EVENTS = ['ViewContent', 'AddToCart', 'Purchase', 'Contact', 'Lead'];
+
+  function trackMarketingEvent(name, params = {}) {
+    try {
+      if (marketingTagsActive.meta && typeof window.fbq === 'function') {
+        if (META_STANDARD_EVENTS.includes(name)) window.fbq('track', name, params);
+        else window.fbq('trackCustom', name, params);
+      }
+      if (marketingTagsActive.google && typeof window.gtag === 'function') {
+        window.gtag('event', GA_EVENT_MAP[name] || name, params);
+      }
+    } catch (e) {
+      console.warn('Falha ao enviar evento de rastreamento:', e);
+    }
+  }
+
   function isTestingOrPreview() {
     // 1. Dentro de iframe (simulador do painel admin)
     if (window.self !== window.top) return true;
@@ -2660,6 +2860,11 @@
 
   function trackStoreClick(linkIdOrIndex, linkUrl) {
     triggerHaptic();
+    try {
+      const u = String(linkUrl || '');
+      const isContact = /wa\.me|whatsapp|^tel:|^mailto:/i.test(u) || ['vcard', 'vagas'].includes(u);
+      trackMarketingEvent(isContact ? 'Contact' : 'LinkClick', { content_name: String(linkIdOrIndex), link_url: u.slice(0, 200) });
+    } catch (e) {}
     if (isTestingOrPreview()) return; // Não registra cliques vindos de testes ou preview
     
     const storeName = getStoreName();
@@ -2779,7 +2984,26 @@
     }
   }
 
+  // Luminância relativa (WCAG) de #rgb/#rrggbb; -1 se não for hex.
+  function colorLuminance(hex) {
+    const m = String(hex || '').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) return -1;
+    let h = m[1];
+    if (h.length === 3) h = h.split('').map((x) => x + x).join('');
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function isLightColor(hex) { return colorLuminance(hex) > 0.5; }
+  // Texto (branco ou quase preto) com mais contraste sobre a cor dada.
+  function bestInkOn(hex) {
+    const L = colorLuminance(hex);
+    if (L < 0) return '#ffffff';
+    return (L + 0.05) / 0.062 > 1.05 / (L + 0.05) ? '#111827' : '#ffffff';
+  }
+
   function applyConfig(config, storeName = '', options = {}) {
+    initMarketingTags(config);
     if (!config) return;
     // Silent = the page is already visible, so freshly rendered nodes are put
     // straight into their final state instead of animating in again.
@@ -2893,6 +3117,10 @@
     }
 
     document.documentElement.style.setProperty('--btn-radius', config.btnBorderRadius || '30px');
+
+    // Cor do texto sobre a cor de destaque (botão em destaque) e se o tema usa texto claro
+    document.documentElement.style.setProperty('--accent-ink', bestInkOn(config.themeColor || '#7c3aed'));
+    document.body.classList.toggle('text-light', isLightColor(config.textColor || '#0f172a'));
 
     // Apply button opacity & blur variables
     const btnOpacity = config.btnOpacity !== undefined ? config.btnOpacity : 100;
@@ -3414,11 +3642,11 @@
           textEl.textContent = `Aberto • Fecha em ${minText}`;
         } else {
           pillEl.className = 'store-live-status-pill open';
-          textEl.textContent = `Aberto Agora • fecha às ${statusInfo.closeTime}`;
+          textEl.textContent = `Aberto • fecha às ${statusInfo.closeTime}`;
         }
       } else {
         pillEl.className = 'store-live-status-pill closed';
-        textEl.textContent = `Fechado${statusInfo.nextOpen ? ' • abre ' + statusInfo.nextOpen : ' no momento'}`;
+        textEl.textContent = statusInfo.nextOpen ? `Abre ${statusInfo.nextOpen}` : 'Fechado no momento';
       }
       pillEl.style.display = 'inline-flex';
     }
@@ -4013,55 +4241,32 @@
     titleEl.textContent = label || 'Horários de Atendimento';
 
     const statusInfo = calculateOpeningStatus(schedule);
-    if (statusInfo.isOpen) {
-      if (statusInfo.isClosingSoon) {
-        statusEl.className = 'schedule-status-banner closing-soon';
-        const minText = statusInfo.minutesUntilClose === 1 ? '1 minuto' : `${statusInfo.minutesUntilClose} min`;
-        statusEl.innerHTML = `
-          <span class="status-dot" style="background-color: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation: livePulseAmber 1.5s infinite; flex-shrink: 0;"></span> 
-          <span>Aberto Agora • Fecha em ${minText} (às ${statusInfo.closeTime})</span>
-        `;
-      } else {
-        statusEl.className = 'schedule-status-banner open';
-        statusEl.innerHTML = `
-          <span class="status-dot" style="background-color: #10b981; box-shadow: 0 0 10px #10b981; animation: statusPulse 2s infinite; flex-shrink: 0;"></span> 
-          <span>Aberto Agora • fecha às ${statusInfo.closeTime}</span>
-        `;
-      }
+    statusEl.className = 'sch-status';
+    if (statusInfo.isOpen && statusInfo.isClosingSoon) {
+      const minText = statusInfo.minutesUntilClose === 1 ? '1 minuto' : `${statusInfo.minutesUntilClose} min`;
+      statusEl.innerHTML = `<strong><i class="sch-dot soon"></i>Fecha em ${minText}</strong><span>às ${statusInfo.closeTime}</span>`;
+    } else if (statusInfo.isOpen) {
+      statusEl.innerHTML = `<strong><i class="sch-dot open"></i>Aberto agora</strong><span>Fecha às ${statusInfo.closeTime}</span>`;
     } else {
-      statusEl.className = 'schedule-status-banner closed';
-      statusEl.innerHTML = `
-        <span class="status-dot" style="background-color: #ef4444; box-shadow: 0 0 8px #ef4444; flex-shrink: 0;"></span> 
-        <span>Fechado no momento${statusInfo.nextOpen ? ' • abre ' + statusInfo.nextOpen : ''}</span>
-      `;
+      statusEl.innerHTML = `<strong><i class="sch-dot closed"></i>Fechado agora</strong>${statusInfo.nextOpen ? `<span>Abre ${statusInfo.nextOpen}</span>` : ''}`;
     }
 
     listEl.innerHTML = '';
-    const now = new Date();
-    const todayIdx = now.getDay();
+    const todayIdx = new Date().getDay();
     const dayOrder = [1, 2, 3, 4, 5, 6, 0]; // Seg a Dom
 
     dayOrder.forEach((dIdx) => {
       const s = (schedule && schedule[dIdx]) ? schedule[dIdx] : { enabled: dIdx !== 0, intervals: [{ open: '08:00', close: dIdx === 6 ? '12:00' : '18:00' }] };
       const isToday = dIdx === todayIdx;
       const intervals = normalizeIntervals(s);
+      const isOpenDay = s.enabled && intervals.length > 0;
+      const hours = isOpenDay ? intervals.map(iv => `${iv.open} – ${iv.close}`).join(', ') : 'Fechado';
 
       const row = document.createElement('div');
-      row.className = `schedule-day-row ${isToday ? 'today' : ''}`;
-
-      let intervalsFormatted = 'Fechado';
-      if (s.enabled && intervals.length > 0) {
-        intervalsFormatted = intervals.map(iv => `${iv.open} às ${iv.close}`).join(' &nbsp;•&nbsp; ');
-      }
-
+      row.className = 'sch-row' + (isToday ? ' today' : '');
       row.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span class="day-name">${WEEKDAY_NAMES[dIdx]}</span>
-          ${isToday ? '<span class="today-tag">HOJE</span>' : ''}
-        </div>
-        <span style="font-weight: ${isToday ? '800' : '600'}; font-size: ${isToday ? '12.5px' : '12px'}; color: ${s.enabled ? (isToday ? '#ffffff' : '#e2e8f0') : '#f87171'}; ${!s.enabled ? 'background: rgba(239, 68, 68, 0.15); padding: 2px 8px; border-radius: 6px;' : ''}; text-align: right;">
-          ${intervalsFormatted}
-        </span>
+        <span>${WEEKDAY_NAMES[dIdx]}${isToday ? '<span class="sch-today">hoje</span>' : ''}</span>
+        <span class="sch-hours${isOpenDay ? '' : ' is-closed'}">${hours}</span>
       `;
       listEl.appendChild(row);
     });
