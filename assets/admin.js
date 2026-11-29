@@ -3276,6 +3276,7 @@
 
   // MONTHLY PER-LINK CLICK TREND
   let monthlyChartInstance = null;
+  const CHART_JS_SRC = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
   const MONTHLY_CHART_COLORS = ['#5e17eb', '#0066ff', '#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
   const MONTHLY_CHART_MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
@@ -3288,8 +3289,18 @@
     const canvas = document.getElementById('monthly-clicks-chart');
     if (!card || !canvas || !emptyState || !storeConfig) return;
 
-    if (!activeStore || typeof Chart === 'undefined') {
+    if (!activeStore) {
       card.style.display = 'none';
+      return;
+    }
+    // Chart.js só é baixado quando o gráfico for desenhado (aba Estatísticas)
+    if (typeof Chart === 'undefined') {
+      // Aba fechada: não baixa nada agora; switchMainTab('stats') redesenha.
+      const statsPanel = document.getElementById('tab-panel-stats');
+      if (statsPanel && statsPanel.classList.contains('tab-panel-hidden')) return;
+      loadScriptOnce(CHART_JS_SRC)
+        .then(() => { if (typeof Chart !== 'undefined') renderMonthlyClicksChart(); })
+        .catch((e) => { console.error(e); card.style.display = 'none'; });
       return;
     }
     card.style.display = 'block';
