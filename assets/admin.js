@@ -1938,6 +1938,17 @@
   let draggedLinkIndex = null;
 
   // RENDER LINKS LIST
+  // Cliques de um link: soma os gravados pelo código (link.id) e os antigos,
+  // gravados pela posição ("0", "1"...). Antes o painel usava só um dos dois e
+  // os cliques antigos sumiam assim que chegava o primeiro clique pelo código.
+  function getLinkClicks(clicksObj, link, index) {
+    if (!clicksObj) return 0;
+    let total = 0;
+    if (link && link.id && clicksObj[link.id] !== undefined) total += parseInt(clicksObj[link.id]) || 0;
+    if (clicksObj[String(index)] !== undefined) total += parseInt(clicksObj[String(index)]) || 0;
+    return total;
+  }
+
   function renderLinksList() {
     const container = document.getElementById('links-container');
     const emptyState = document.getElementById('links-empty-state');
@@ -2061,14 +2072,7 @@
         const clicksObj = stats.clicks || {};
         const totalViews = Math.max(0, parseInt(stats.views) || 0);
 
-        let linkClicks = 0;
-        if (link.id && clicksObj[link.id] !== undefined) {
-          linkClicks = parseInt(clicksObj[link.id]) || 0;
-        } else if (clicksObj[String(index)] !== undefined) {
-          linkClicks = parseInt(clicksObj[String(index)]) || 0;
-        } else if (clicksObj[index] !== undefined) {
-          linkClicks = parseInt(clicksObj[index]) || 0;
-        }
+        const linkClicks = getLinkClicks(clicksObj, link, index);
 
         const ctr = totalViews > 0 ? ((linkClicks / totalViews) * 100).toFixed(1) : '0.0';
 
@@ -2840,7 +2844,7 @@
         let maxClicks = 0;
         let bestLinkIndex = -1;
         links.forEach((link, idx) => {
-          const cliq = (link.id && filteredClicks[link.id] !== undefined) ? (parseInt(filteredClicks[link.id]) || 0) : (parseInt(filteredClicks[idx]) || 0);
+          const cliq = getLinkClicks(filteredClicks, link, idx);
           if (cliq > maxClicks) {
             maxClicks = cliq;
             bestLinkIndex = idx;
@@ -2848,7 +2852,7 @@
         });
 
         links.forEach((link, index) => {
-          const linkClicks = (link.id && filteredClicks[link.id] !== undefined) ? (parseInt(filteredClicks[link.id]) || 0) : (parseInt(filteredClicks[index]) || 0);
+          const linkClicks = getLinkClicks(filteredClicks, link, index);
           const linkCtr = filteredViews > 0 ? ((linkClicks / filteredViews) * 100).toFixed(1) : '0.0';
           const isBest = index === bestLinkIndex && maxClicks > 0;
           
@@ -3219,8 +3223,8 @@
       const views = clean.views || 0;
       let row = `${date},${views}`;
       
-      links.forEach((_, idx) => {
-        const clicks = (clean.clicks && clean.clicks[idx]) || 0;
+      links.forEach((lnk, idx) => {
+        const clicks = getLinkClicks(clean.clicks, lnk, idx);
         row += `,${clicks}`;
       });
       csvContent += row + "\r\n";
@@ -3298,7 +3302,7 @@
       const color = MONTHLY_CHART_COLORS[index % MONTHLY_CHART_COLORS.length];
       return {
         label: link.label || `Link ${index + 1}`,
-        data: months.map((m) => (monthTotals[m] && monthTotals[m][index]) || 0),
+        data: months.map((m) => getLinkClicks(monthTotals[m], link, index)),
         borderColor: color,
         backgroundColor: color,
         pointBackgroundColor: '#ffffff',
