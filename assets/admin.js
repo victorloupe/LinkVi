@@ -2999,12 +2999,20 @@
 
     try {
       // Busca estatísticas da nova tabela store_daily_stats (concorrência e escalabilidade)
-      const { data: dailyRows, error: statsErr } = await supabaseClient
-        .from('store_daily_stats')
-        .select('date, views, clicks, sources')
-        .eq('store_id', activeStore)
-        .order('date', { ascending: false })
-        .limit(90);
+      // Lê pela função get_store_daily_stats (security definer): a leitura
+      // direta da tabela voltava vazia por causa das regras de RLS do banco.
+      // Se a função ainda não existir, cai na leitura direta como antes.
+      let { data: dailyRows, error: statsErr } = await supabaseClient
+        .rpc('get_store_daily_stats', { p_store_id: activeStore, p_limit: 400 });
+      if (statsErr) {
+        console.warn('Métricas: função get_store_daily_stats indisponível, lendo a tabela:', statsErr);
+        ({ data: dailyRows, error: statsErr } = await supabaseClient
+          .from('store_daily_stats')
+          .select('date, views, clicks, sources')
+          .eq('store_id', activeStore)
+          .order('date', { ascending: false })
+          .limit(400));
+      }
 
       if (statsErr) {
         console.warn('Métricas: falha ao ler store_daily_stats:', statsErr);
