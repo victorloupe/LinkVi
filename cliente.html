@@ -3212,6 +3212,19 @@
       const todayStr = localNow.toISOString().split('T')[0];
       const source = getTrafficSource();
 
+      // Visitante único por dia: a mesma pessoa atualizando a página não soma
+      // outra visita. Se o navegador não deixar guardar (aba privada com
+      // bloqueio), conta normalmente.
+      const seenKey = 'lv_seen_' + storeName + '_' + todayStr;
+      try {
+        if (localStorage.getItem(seenKey)) return;
+        localStorage.setItem(seenKey, '1');
+        // Limpa marcas de dias anteriores desta loja para não acumular lixo
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('lv_seen_' + storeName + '_') && k !== seenKey) localStorage.removeItem(k);
+        });
+      } catch (e) {}
+
       await supabaseRpc('track_view_or_click', {
         p_store_id: storeName,
         p_action: 'view',
