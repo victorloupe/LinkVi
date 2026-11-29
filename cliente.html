@@ -2435,6 +2435,22 @@
   const supabaseUrl = "https://lujsstahllhcrkfgjmcw.supabase.co";
   const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1anNzdGFobGxoY3JrZmdqbWN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4OTk2NzMsImV4cCI6MjEwMDQ3NTY3M30.Hz5792fPykt248SHcQBhxKb0yxfZsBLxXUKvXNKuppc";
 
+  let pixQrLibPromise = null;
+  function loadPixQrLib() {
+    if (window.LinksViQR) return Promise.resolve();
+    if (!pixQrLibPromise) {
+      pixQrLibPromise = new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = '/assets/qr.js?v=1';
+        el.async = true;
+        el.onload = resolve;
+        el.onerror = () => { pixQrLibPromise = null; reject(new Error('Falha ao carregar o gerador de QR')); };
+        document.head.appendChild(el);
+      });
+    }
+    return pixQrLibPromise;
+  }
+
   async function supabaseRpc(fnName, params, keepalive = false) {
     try {
       const url = `${supabaseUrl}/rest/v1/rpc/${encodeURIComponent(fnName)}`;
@@ -4445,7 +4461,11 @@
     keyValueEl.textContent = key;
 
     if (key) {
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(key)}&margin=10`;
+      // QR gerado no próprio navegador (antes dependia de api.qrserver.com)
+      qrImg.removeAttribute('src');
+      loadPixQrLib().then(() => {
+        if (currentPixKeyToCopy === key) qrImg.src = window.LinksViQR.toDataURL(key, { size: 500, margin: 2 });
+      }).catch((e) => console.error('QR do PIX:', e));
     }
 
     backdrop.style.display = 'flex';

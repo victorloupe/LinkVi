@@ -1318,7 +1318,37 @@
     if (url) updateStoreQrCode(url);
   }
 
-  // QR CODE — generated on the fly via free public API (goqr.me) with brand color support
+  // Carrega um script só quando for preciso (QR Code, gráficos). Reaproveita a
+  // mesma promessa se já estiver carregando/carregado.
+  const lazyScriptCache = {};
+  function loadScriptOnce(src) {
+    if (!lazyScriptCache[src]) {
+      lazyScriptCache[src] = new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.async = true;
+        el.onload = () => resolve();
+        el.onerror = () => { delete lazyScriptCache[src]; reject(new Error('Falha ao carregar ' + src)); };
+        document.head.appendChild(el);
+      });
+    }
+    return lazyScriptCache[src];
+  }
+
+  // QR Code gerado no próprio navegador (antes vinha de api.qrserver.com —
+  // se o serviço caísse, o QR e o download paravam de funcionar).
+  const QR_LIB_SRC = '/assets/qr.js?v=1';
+  async function makeQrDataUrl(text, size, margin, color) {
+    await loadScriptOnce(QR_LIB_SRC);
+    return window.LinksViQR.toDataURL(text, { size, margin, color });
+  }
+
+  function getQrColor(fallbackTheme) {
+    const themeColor = (storeConfig && storeConfig.themeColor) ? storeConfig.themeColor : fallbackTheme;
+    if (activeQrColorMode !== 'brand') return '#000000';
+    return /^#[0-9a-f]{6}$/i.test(themeColor || '') ? themeColor : fallbackTheme;
+  }
+
   function updateStoreQrCode(url) {
     const placeholder = document.getElementById('store-qr-placeholder');
     const img = document.getElementById('store-qr-img');
@@ -1333,13 +1363,15 @@
       return;
     }
 
-    const themeColor = (storeConfig && storeConfig.themeColor) ? storeConfig.themeColor : '#5e17eb';
-    const colorParam = (activeQrColorMode === 'brand') ? hexToRgbDash(themeColor) : '0-0-0';
-
-    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&color=${colorParam}&data=${encodeURIComponent(url)}`;
-    img.style.display = 'block';
-    placeholder.style.display = 'none';
-    downloadBtn.style.display = 'flex';
+    const color = getQrColor('#5e17eb');
+    const token = (updateStoreQrCode._token = (updateStoreQrCode._token || 0) + 1);
+    makeQrDataUrl(url, 480, 2, color).then((dataUrl) => {
+      if (token !== updateStoreQrCode._token) return; // chegou um pedido mais novo
+      img.src = dataUrl;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      downloadBtn.style.display = 'flex';
+    }).catch((e) => console.error('QR Code:', e));
   }
 
   // Downloads high-definition 1000x1000px QR Code
@@ -1348,22 +1380,16 @@
     if (!urlInput || !urlInput.value) return;
 
     const url = urlInput.value;
-    const themeColor = (storeConfig && storeConfig.themeColor) ? storeConfig.themeColor : '#5e17eb';
-    const colorParam = (activeQrColorMode === 'brand') ? hexToRgbDash(themeColor) : '0-0-0';
-    const hdQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&margin=16&color=${colorParam}&data=${encodeURIComponent(url)}`;
 
     try {
       showToast("Gerando QR Code em alta definição (1000px)...");
-      const response = await fetch(hdQrUrl);
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
+      const dataUrl = await makeQrDataUrl(url, 1000, 3, getQrColor('#5e17eb'));
       const a = document.createElement('a');
-      a.href = blobUrl;
+      a.href = dataUrl;
       a.download = `qrcode_${activeStore || 'linksvi'}_${activeQrColorMode}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
       showToast("QR Code baixado com sucesso!");
     } catch (e) {
       console.error("Erro ao baixar QR Code:", e);
@@ -1400,11 +1426,10 @@
     const url = (urlInput && urlInput.value) ? urlInput.value : `${window.location.origin}${window.location.pathname.replace(/\/index\.html$/i, '')}/cliente.html?loja=${activeStore || ''}`;
     if (modalUrlDisplay) modalUrlDisplay.value = url;
 
-    const themeColor = (storeConfig && storeConfig.themeColor) ? storeConfig.themeColor : '#7c3aed';
-    const colorParam = (activeQrColorMode === 'brand') ? hexToRgbDash(themeColor) : '0-0-0';
-
     if (modalImg) {
-      modalImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&color=${colorParam}&data=${encodeURIComponent(url)}`;
+      makeQrDataUrl(url, 600, 2, getQrColor('#7c3aed'))
+        .then((dataUrl) => { modalImg.src = dataUrl; })
+        .catch((e) => console.error('QR Code:', e));
     }
 
     if (brandBtn && blackBtn) {
