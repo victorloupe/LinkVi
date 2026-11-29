@@ -50,6 +50,11 @@ create index if not exists idx_store_daily_stats_store_date on public.store_dail
 alter table public.store_daily_stats enable row level security;
 grant select on public.store_daily_stats to anon, authenticated;
 revoke insert, update, delete on public.store_daily_stats from anon, authenticated;
+-- Com RLS ligado e sem política, a leitura volta sempre vazia (sem erro) e o
+-- painel não mostra as estatísticas. Gravação continua só pela RPC.
+drop policy if exists "Leitura pública das métricas" on public.store_daily_stats;
+create policy "Leitura pública das métricas" on public.store_daily_stats
+  for select to anon, authenticated using (true);
 
 -- ============================================================================
 -- FUNÇÕES INTERNAS DE VALIDAÇÃO DE SENHA (BCRYPT + AUTO-UPGRADE TRANSPARENTE)

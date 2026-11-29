@@ -3002,6 +3002,7 @@
         .order('date', { ascending: false })
         .limit(90);
 
+      if (statsErr) console.warn('Métricas: falha ao ler store_daily_stats:', statsErr);
       if (!statsErr && dailyRows && dailyRows.length > 0) {
         let totalViews = 0;
         const totalClicks = {};
@@ -3273,6 +3274,7 @@
 
     if (links.length === 0 || months.length === 0) {
       canvas.style.display = 'none';
+      canvas.parentElement.style.display = 'none'; // sem dados: não reserva os 260px do gráfico
       emptyState.style.display = 'block';
       if (monthlyChartInstance) {
         monthlyChartInstance.destroy();
@@ -3281,6 +3283,7 @@
       return;
     }
     canvas.style.display = 'block';
+    canvas.parentElement.style.display = '';
     emptyState.style.display = 'none';
 
     const monthLabels = months.map((m) => {
