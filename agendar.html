@@ -350,6 +350,14 @@
   var memKey = 'lv_agenda_' + STORE;
   function mem() { try { return JSON.parse(localStorage.getItem(memKey) || '{}'); } catch (e) { return {}; } }
   function saveMem(m) { try { localStorage.setItem(memKey, JSON.stringify(m)); } catch (e) {} }
+  // Telefone compartilhado entre "Agendar" e "Meus horários" (fica salvo neste aparelho)
+  function rememberPhone(ph, first) {
+    if (!ph || ph.length < 10) return;
+    var m = mem();
+    if (m.phone !== ph) { m.phone = ph; m.name = first || ''; }
+    else if (first && !m.name) m.name = first;
+    saveMem(m);
+  }
 
   function showState(title, txt) {
     $('state').innerHTML = (title ? '<h1>' + esc(title) + '</h1>' : '') + esc(txt || '');
@@ -555,6 +563,7 @@
     lookupTimer = setTimeout(function () {
       rpc('booking_lookup', { p_store_id: STORE, p_phone: d }).then(function (first) {
         if (digits($('phone').value) !== d) return;
+        rememberPhone(d, first);
         setKnown(first || null);
       }).catch(function () { setKnown(null); });
     }, 300);
@@ -588,7 +597,7 @@
       renderSummary();
       var m = mem();
       if (!$('phone').value && m.phone) { $('phone').value = maskPhone(m.phone); phoneChanged(); }
-      if (!$('name').value && m.name) $('name').value = m.name;
+      if (!$('name').value && m.name && m.phone === digits($('phone').value)) $('name').value = m.name;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     updateBar();
@@ -692,7 +701,13 @@
       ]).then(function (res) {
         var rows = res[0], first = typeof res[1] === 'string' ? res[1].trim() : '';
         if (digits($('mine-phone').value) !== ph) return;
-        if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Nenhum horário marcado com este telefone.</div>'; return; }
+        rememberPhone(ph, first);
+        if (!rows || !rows.length) {
+          box.innerHTML = first
+            ? '<div class="mine-hello"><span class="mine-av">' + esc(first.charAt(0).toUpperCase()) + '</span><div><b>Olá, ' + esc(first) + '!</b><small>Você não tem horário marcado agora. É só tocar em Agendar.</small></div></div>'
+            : '<div class="empty">Nenhum horário marcado com este telefone.</div>';
+          return;
+        }
         var codes = mem().codes || {};
         if (!first) first = (rows[0] && rows[0].customer_name) || '';
         var hello = first
@@ -771,14 +786,20 @@
       var mine = t.getAttribute('data-tab') === 'mine';
       $('tab-book').hidden = mine; $('tab-mine').hidden = !mine;
       $('bar').hidden = mine || state.step === 4;
+      var bookPh = digits($('phone').value), minePh = digits($('mine-phone').value);
       if (mine) {
         var m = mem();
-        if (!$('mine-phone').value && m.phone) $('mine-phone').value = maskPhone(m.phone);
+        if (bookPh.length >= 10) $('mine-phone').value = maskPhone(bookPh);
+        else if (!minePh && m.phone) $('mine-phone').value = maskPhone(m.phone);
         var wa = store ? storeWhatsapp() : '';
         $('mine-help').innerHTML = wa
           ? '<a href="https://wa.me/' + wa + '?text=' + encodeURIComponent('Olá! Preciso cancelar um horário que marquei pela página, mas perdi o código.') + '" target="_blank" rel="noopener">Fale com a loja no WhatsApp</a> que ela cancela para você.'
           : 'Fale com a loja que ela cancela para você.';
         renderMine();
+      } else if (minePh.length >= 10 && minePh !== bookPh) {
+        // Voltou para "Agendar": usa o telefone que digitou em "Meus horários" (e já busca o nome)
+        $('phone').value = maskPhone(minePh);
+        phoneChanged();
       }
     };
   });
