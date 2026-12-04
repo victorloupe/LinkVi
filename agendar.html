@@ -135,9 +135,11 @@
   .appt .date b { font-size: 21px; }
   .appt .what { font-weight: 700; font-size: 15.5px; }
   .appt .who { color: var(--muted); font-size: 13.5px; }
+  .appt .who b { color: var(--ink); font-weight: 650; }
   .appt .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
   .appt .cancel-form { grid-column: 2; display: flex; gap: 8px; margin-top: 8px; }
   .appt .cancel-form input { width: 92px; font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--hair); letter-spacing: .2em; text-align: center; }
+  .appt .cancel-form input::placeholder { letter-spacing: normal; }
   .appt .cancel-form button { border: 0; background: #b91c1c; color: #fff; border-radius: 999px; padding: 9px 14px; font-weight: 600; font-size: 13.5px; }
   .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
   .pill.pendente { background: #fef3c7; color: #92400e; }
@@ -649,7 +651,7 @@
         box.innerHTML = rows.map(function (a) {
           var w = fromInstant(Date.parse(a.starts_at)), canCancel = (a.status === 'pendente' || a.status === 'confirmado') && Date.parse(a.starts_at) > Date.now();
           return '<div class="appt" data-id="' + esc(a.id) + '"><div class="date"><small>' + WD[dow(w.key)] + '</small><b>' + dayNum(w.key) + '</b><small>' + MON[monIdx(w.key)] + '</small></div>' +
-            '<div class="what">' + hm(w.m) + ' · ' + esc(a.service_name) + '</div><div class="who">com ' + esc(a.pro_name) + '</div>' +
+            '<div class="what">' + hm(w.m) + ' · ' + esc(a.service_name) + '</div><div class="who">' + (a.customer_name ? '<b>' + esc(a.customer_name) + '</b> · ' : '') + 'com ' + esc(a.pro_name) + '</div>' +
             '<div class="row"><span class="pill ' + esc(a.status) + '">' + (STATUS_TXT[a.status] || esc(a.status)) + '</span>' +
             (canCancel ? '<button class="link-btn" data-act="ask">Cancelar</button>' : '') + '</div>' +
             (canCancel ? '<div class="cancel-form" hidden><input inputmode="numeric" maxlength="4" placeholder="Código" aria-label="Código de 4 dígitos" value="' + esc(codes[a.id] || '') + '"><button data-act="cancel">Cancelar horário</button></div>' : '') +
