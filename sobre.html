@@ -667,6 +667,7 @@
     .features.in .feature:nth-child(4) { transition-delay: .21s; }
     .features.in .feature:nth-child(5) { transition-delay: .28s; }
     .features.in .feature:nth-child(6) { transition-delay: .35s; }
+    .features.in .feature:nth-child(7) { transition-delay: .42s; }
     .feature .ic { transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .2s ease, color .2s ease; }
     @media (hover: hover) {
       .feature:hover { background: #faf8ff; }
@@ -1087,6 +1088,92 @@
     .demo { align-items: center; margin: 4px 0 24px; }
     .demo-phone { width: 236px; height: 480px; }
   }
+  /* 02 Agendamento */
+  .ag-svc { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 8px; padding: 9px 11px; margin-bottom: 11px; border-radius: 13px; background: var(--g-card); border: 1px solid var(--g-line); }
+  .ag-svc small { grid-column: 1; font-size: 8.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--g-mute); }
+  .ag-svc b { grid-column: 1; font-size: 12.5px; }
+  .ag-svc span { grid-column: 2; grid-row: 1 / span 2; padding: 3px 8px; border-radius: 999px; background: var(--g-bg); font-size: 9.5px; font-weight: 650; color: var(--g-mute); }
+  .ag-pros { display: flex; gap: 6px; margin-bottom: 11px; }
+  .ag-pros i { font-style: normal; flex: 1; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px; background: var(--g-card); border: 1px solid var(--g-line); font-size: 10.5px; font-weight: 650; }
+  .ag-pros u { text-decoration: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--g-line); font-size: 8.5px; font-weight: 800; }
+  .ag-pros i.on { border-color: var(--g-acc); box-shadow: 0 0 0 1px var(--g-acc) inset; }
+  .ag-pros i.on u { background: var(--g-acc); color: #fff; }
+  .ag-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 9px; }
+  .ag-days i { font-style: normal; text-align: center; padding: 6px 0 5px; border-radius: 11px; background: var(--g-card); border: 1px solid var(--g-line); font-size: 13px; font-weight: 750; line-height: 1.1; }
+  .ag-days small { display: block; font-size: 8.5px; font-weight: 600; color: var(--g-mute); text-transform: uppercase; }
+  .ag-days i.on { background: var(--g-acc); border-color: var(--g-acc); color: #fff; }
+  .ag-days i.on small { color: rgba(255,255,255,.75); }
+  .ag-days i.off { opacity: .4; }
+  .ag-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .ag-slots i { font-style: normal; text-align: center; padding: 7px 0; border-radius: 9px; background: var(--g-card); border: 1px solid var(--g-line); font-size: 10.5px; font-weight: 650; }
+  .ag-slots i.off { color: var(--g-mute); text-decoration: line-through; background: transparent; }
+  .ag-slots i.on { background: var(--g-acc); border-color: var(--g-acc); color: #fff; }
+  .ag-ok { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 13px; background: #1f6b43; color: #fff; font-size: 9.5px; line-height: 1.3; box-shadow: 0 10px 20px -12px rgba(0,0,0,.5); }
+  .ag-ok svg { flex: none; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: rgba(255,255,255,.18); }
+  .ag-ok b { display: block; font-size: 11px; }
+  .ds-ag.is-on .ag-slots i.on { animation: agPick .5s .35s cubic-bezier(.34,1.56,.64,1) both; }
+  .ds-ag.is-on .ag-ok { animation: waPop .6s 1.1s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes agPick { from { transform: scale(.85); background: var(--g-card); color: var(--g-ink); } to { transform: none; } }
+
+  /* Computador: 7 recursos sem esticar a seção */
+  @media (min-width: 900px) {
+    .f-btn { padding: 21px 4px; }
+    .feature::before { top: 21px; bottom: 21px; }
+    .cap-mob { display: none; }
+  }
+
+  .demo-nav { display: none; }
+  /* Troca automática: a barra do recurso ativo (computador) e a bolinha (celular) enchem com o tempo */
+  @keyframes featProg { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes dotProg { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .features.is-auto .feature.is-active::before { transform-origin: top; animation: featProg var(--auto-ms, 5s) linear both; }
+  .f-dots i { position: relative; overflow: hidden; }
+  .f-dots.is-auto i.on { background: rgba(94, 23, 235, .25); }
+  .f-dots.is-auto i.on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--violet); transform-origin: left; animation: dotProg var(--auto-ms, 5s) linear both; }
+  /* Celular e tablet: setas ao lado do celular trocam o exemplo; embaixo aparece só o recurso atual */
+  @media (max-width: 899px) {
+    .cap-desk { display: none; }
+    .demo { position: relative; }
+    .demo-nav {
+      all: unset; box-sizing: border-box; cursor: pointer;
+      position: absolute; top: 240px; z-index: 6;
+      width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--sheet); border: 1px solid var(--hair); color: var(--ink);
+      box-shadow: 0 8px 18px -12px rgba(18, 16, 22, .45);
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .2s ease, background-color .2s ease, color .2s ease;
+    }
+    .demo-nav svg { width: 18px; height: 18px; }
+    .demo-nav:active { transform: scale(.92); background: var(--violet); color: #fff; border-color: var(--violet); }
+    .demo-nav:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+    .demo-nav.prev { left: calc(50% - 118px - 58px); }
+    .demo-nav.next { right: calc(50% - 118px - 58px); }
+    .features { border-top: 0; }
+    .feature { display: none; border: 1px solid var(--violet); border-radius: 20px; background: var(--sheet); box-shadow: 0 10px 24px -18px rgba(94, 23, 235, .6); }
+    .feature.is-active { display: block; animation: featIn .4s cubic-bezier(.22,1,.36,1); }
+    .feature::before { display: none; }
+    .f-btn { grid-template-columns: 1fr 40px; grid-template-rows: auto auto; gap: 2px 12px; padding: 16px 16px 16px 18px !important; align-items: start; cursor: default; }
+    .f-btn .f-num { grid-column: 1; padding: 0 0 2px; }
+    .f-btn > div { grid-column: 1; grid-row: 2; }
+    .f-btn .ic { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .f-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+    .f-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--hair); transition: width .3s ease, background-color .3s ease; }
+    .f-dots i.on { width: 18px; background: var(--violet); }
+    @keyframes featIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+  @media (min-width: 721px) and (max-width: 899px) {
+    .demo { align-items: center; }
+    .demo-nav { top: 256px; }
+    .demo-nav.prev { left: calc(50% - 126px - 64px); }
+    .demo-nav.next { right: calc(50% - 126px - 64px); }
+    .feature { max-width: 520px; margin: 0 auto; }
+  }
+  @media (max-width: 360px) {
+    .demo-nav { width: 38px; height: 38px; margin-top: -19px; }
+    .demo-nav.prev { left: 0; }
+    .demo-nav.next { right: 0; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ds, .ds.is-on { transition: none !important; }
     .ds * { animation: none !important; transition: none !important; }
@@ -1235,6 +1322,16 @@
                 <div class="wa-input"><span class="wa-field">Olá! Vim pelo Instagram e quero encomendar um bolo para sábado.<span class="caret"></span></span><span class="wa-send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></span></div>
               </div>
 
+              <div class="ds ds-ag" data-k="7">
+                <div class="ag-svc"><small>Serviço</small><b>Corte de cabelo</b><span>30 min</span></div>
+                <span class="ds-label">Com quem?</span>
+                <div class="ag-pros"><i class="on"><u>M</u>Manuel</i><i><u>P</u>Pedro</i></div>
+                <span class="ds-label">Escolha o dia</span>
+                <div class="ag-days"><i><small>seg</small>8</i><i class="on"><small>ter</small>9</i><i><small>qua</small>10</i><i><small>qui</small>11</i><i class="off"><small>sex</small>12</i></div>
+                <div class="ag-slots"><i class="off">09:00</i><i>09:30</i><i class="on">10:00</i><i>10:30</i><i class="off">11:00</i><i>14:00</i></div>
+                <div class="ag-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Pedido enviado</b>Terça, 10:00 com Manuel. A loja confirma.</span></div>
+              </div>
+
               <div class="ds ds-cat" data-k="2">
                 <div class="cat-head"><b>Cardápio</b><span>PDF · 4 páginas</span></div>
                 <div class="cat-tabs"><i>Cafés</i><i>Doces</i><i>Salgados</i></div>
@@ -1294,7 +1391,9 @@
               </div>
 
             </div></div>
-            <p class="demo-cap" id="demo-cap"><b>Exemplo:</b> toque num recurso para ver no celular</p>
+            <button type="button" class="demo-nav prev" data-dir="-1" aria-label="Recurso anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="demo-nav next" data-dir="1" aria-label="Próximo recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+            <p class="demo-cap" id="demo-cap"><b>Exemplo:</b> <span class="cap-desk">toque num recurso para ver no celular</span><span class="cap-mob">use as setas ou arraste para o lado</span></p>
           </div>
         </div>
         <ol class="features" data-reveal>
@@ -1305,36 +1404,43 @@
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></button>
         </li>
         <li class="feature">
-          <button type="button" class="f-btn" data-k="2" aria-controls="demo" aria-pressed="false">
+          <button type="button" class="f-btn" data-k="7" aria-controls="demo" aria-pressed="false">
           <span class="f-num">02</span>
+          <div><h3>Agendamento online</h3><p><span class="d-long">O cliente escolhe o serviço, o profissional e um horário livre. Você aprova pelo painel.</span><span class="d-short">Horário livre, pedido e aprovação.</span></p></div>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18M9 15l2 2 4-4"/></svg></span></button>
+        </li>
+        <li class="feature">
+          <button type="button" class="f-btn" data-k="2" aria-controls="demo" aria-pressed="false">
+          <span class="f-num">03</span>
           <div><h3>Catálogo, cardápio e fotos</h3><p><span class="d-long">PDF que abre dentro da página, carrossel de fotos e vagas de emprego.</span><span class="d-short">PDF na própria página, fotos e vagas.</span></p></div>
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span></button>
         </li>
         <li class="feature">
           <button type="button" class="f-btn" data-k="3" aria-controls="demo" aria-pressed="false">
-          <span class="f-num">03</span>
+          <span class="f-num">04</span>
           <div><h3>Localização, horários e Pix</h3><p><span class="d-long">Rotas no Waze e no Google Maps, aviso de aberto ou fechado e chave Pix com QR Code.</span><span class="d-short">Rotas no mapa, aviso de aberto e Pix.</span></p></div>
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span></button>
         </li>
         <li class="feature">
           <button type="button" class="f-btn" data-k="4" aria-controls="demo" aria-pressed="false">
-          <span class="f-num">04</span>
+          <span class="f-num">05</span>
           <div><h3>Com a cara da sua marca</h3><p><span class="d-long">Sua logo, suas cores, foto de fundo e o formato dos botões.</span><span class="d-short">Sua logo, suas cores e foto de fundo.</span></p></div>
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/></svg></span></button>
         </li>
         <li class="feature">
           <button type="button" class="f-btn" data-k="5" aria-controls="demo" aria-pressed="false">
-          <span class="f-num">05</span>
+          <span class="f-num">06</span>
           <div><h3>Estatísticas de acesso</h3><p><span class="d-long">Visitas, cliques em cada botão, melhor dia da semana e de onde vêm os visitantes.</span><span class="d-short">Visitas, cliques e de onde vêm.</span></p></div>
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span></button>
         </li>
         <li class="feature">
           <button type="button" class="f-btn" data-k="6" aria-controls="demo" aria-pressed="false">
-          <span class="f-num">06</span>
+          <span class="f-num">07</span>
           <div><h3>Abre rápido no celular</h3><p><span class="d-long">Feita para quem chega pelo link da bio, com prévia bonita ao compartilhar no WhatsApp.</span><span class="d-short">Feita para o link da bio.</span></p></div>
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></button>
         </li>
         </ol>
+        <div class="f-dots" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -1499,7 +1605,7 @@
     var btns = Array.prototype.slice.call(list.querySelectorAll('.f-btn'));
     var screens = Array.prototype.slice.call(demo.querySelectorAll('.ds'));
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function show(k, fromUser) {
+    var show = function (k, fromUser) {
       btns.forEach(function (b) {
         var on = b.getAttribute('data-k') === String(k);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1512,7 +1618,76 @@
         if (r.top < 0 || r.bottom > window.innerHeight) demo.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
       }
     }
+    var mobile = window.matchMedia('(max-width: 899px)');
+    var dotsBox = document.querySelector('.f-dots');
+    var dots = [];
+    if (dotsBox) {
+      dotsBox.innerHTML = btns.map(function () { return '<i></i>'; }).join('');
+      dots = Array.prototype.slice.call(dotsBox.children);
+    }
+    function syncDots(k) { dots.forEach(function (d, i) { d.classList.toggle('on', btns[i].getAttribute('data-k') === String(k)); }); }
+    var current = '1';
+    var baseShow = show;
+    show = function (k, fromUser) { current = String(k); baseShow(k, fromUser && !mobile.matches); syncDots(k); };
+
     btns.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-k'), true); }); });
+
+    // Celular: setas e gesto de arrastar trocam o exemplo e o recurso mostrado embaixo
+    function step(dir) {
+      var i = 0;
+      btns.forEach(function (b, j) { if (b.getAttribute('data-k') === current) i = j; });
+      i = (i + dir + btns.length) % btns.length;
+      show(btns[i].getAttribute('data-k'), false);
+    }
+    Array.prototype.forEach.call(demo.querySelectorAll('.demo-nav'), function (n) {
+      n.addEventListener('click', function () { step(+n.getAttribute('data-dir')); });
+    });
+    var sx = null, sy = null;
+    [demo.querySelector('.demo-phone'), list].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener('touchend', function (e) {
+        if (sx === null || !mobile.matches) return;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    });
+
+    // Troca sozinho a cada 5 s enquanto a seção está na tela. Para quando a pessoa mexe
+    // (toque, seta, arrastar ou mouse em cima da lista) e volta depois de um tempo parado.
+    var AUTO_MS = 5000, PAUSE_MS = 12000, timer = null, inView = false, hover = false, pausedUntil = 0;
+    var section = document.getElementById('recursos');
+    section.style.setProperty('--auto-ms', AUTO_MS + 'ms');
+    function progress(on) {
+      [list, dotsBox].forEach(function (el) {
+        if (!el) return;
+        el.classList.remove('is-auto');
+        if (on) { void el.offsetWidth; el.classList.add('is-auto'); }
+      });
+    }
+    function running() { return inView && !hover && !document.hidden && Date.now() >= pausedUntil; }
+    function schedule() {
+      clearTimeout(timer);
+      if (reduce) return;
+      if (!running()) {
+        progress(false);
+        if (inView && !hover && !document.hidden) timer = setTimeout(schedule, Math.max(200, pausedUntil - Date.now()));
+        return;
+      }
+      progress(true);
+      timer = setTimeout(function () { if (running()) step(1); schedule(); }, AUTO_MS);
+    }
+    function pause() { pausedUntil = Date.now() + PAUSE_MS; schedule(); }
+    section.addEventListener('pointerdown', pause);
+    section.addEventListener('keydown', pause);
+    var canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    list.addEventListener('mouseenter', function () { if (!canHover.matches) return; hover = true; schedule(); });
+    list.addEventListener('mouseleave', function () { hover = false; schedule(); });
+    document.addEventListener('visibilitychange', schedule);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; schedule(); }, { threshold: 0.35 }).observe(section);
+    } else { inView = true; schedule(); }
     show(1, false);
 
     // Bolinhas de cor dentro do exemplo "Com a cara da sua marca"
