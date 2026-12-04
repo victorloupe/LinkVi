@@ -29,6 +29,41 @@
       "dest": "/sobre.html"
     },
     {
+      "src": "/agendar",
+      "dest": "/agendar.html"
+    },
+    {
+      "src": "/agendar.html",
+      "dest": "/agendar.html"
+    },
+    {
+      "src": "/([^/\\.]+)/agendar/?",
+      "dest": "/agendar.html?store=$1"
+    },
+    {
+      "src": "/equipe-sw.js",
+      "headers": {
+        "Cache-Control": "no-cache",
+        "Service-Worker-Allowed": "/"
+      },
+      "dest": "/equipe-sw.js"
+    },
+    {
+      "src": "/equipe.webmanifest",
+      "headers": {
+        "Content-Type": "application/manifest+json"
+      },
+      "dest": "/equipe.webmanifest"
+    },
+    {
+      "src": "/equipe.html",
+      "dest": "/equipe.html"
+    },
+    {
+      "src": "/([^/\\.]+)/equipe/?",
+      "dest": "/equipe.html?store=$1"
+    },
+    {
       "src": "/([^/\\.]+)",
       "dest": "/api/share?store=$1"
     }

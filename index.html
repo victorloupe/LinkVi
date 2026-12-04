@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/admin.css?v=20261130d">
+<link rel="stylesheet" href="/assets/admin.css?v=20261203l">
 </head>
 <body>
 
@@ -82,6 +82,13 @@
     <div class="header-tabs-group" id="header-tabs-group">
       <nav class="main-tabs-bar gm-nav" id="main-tabs-bar" aria-label="Seções do painel">
         <span class="tl-lamp is-instant" id="tl-lamp" aria-hidden="true"><span class="tl-bar"></span></span>
+        <button class="main-tab-btn gm-item" id="main-tab-btn-agenda" onclick="switchMainTab('agenda')" data-label="Agenda" data-tone="violet" hidden>
+          <span class="gm-glow" aria-hidden="true"></span>
+          <span class="gm-face gm-front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><path d="M16 2.5v4M8 2.5v4M3 10h18"></path><path d="M9 15.5l2 2 4-4"></path></svg>
+          <span>Agenda</span><b class="ag-nav-badge" id="ag-nav-badge" hidden></b></span>
+          <span class="gm-face gm-back" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><path d="M16 2.5v4M8 2.5v4M3 10h18"></path><path d="M9 15.5l2 2 4-4"></path></svg>
+          <span>Agenda</span></span>
+        </button>
         <button class="main-tab-btn gm-item" id="main-tab-btn-appearance" onclick="switchMainTab('appearance')" data-label="Aparência" data-tone="violet">
           <span class="gm-glow" aria-hidden="true"></span>
           <span class="gm-face gm-front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
@@ -597,6 +604,11 @@
       </section>
     </aside>
 
+    <!-- Agenda online (aparece quando a loja tem um link "Agendar Horário") -->
+    <main class="links-panel tab-panel-hidden" id="tab-panel-agenda" aria-label="Agenda">
+      <div id="agenda-root"></div>
+    </main>
+
     <!-- Links list & Copy URL -->
     <main class="links-panel" id="tab-panel-links">
 
@@ -640,20 +652,25 @@
         <div class="links-header">
           <h3>Links Cadastrados</h3>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="btn-secondary" onclick="exportStoreBackup()" style="padding: 6px 10px; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 4px;" title="Exportar backup completo em formato JSON">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              <span>Backup</span>
-            </button>
-            <button type="button" class="btn-secondary" onclick="openImportBackupModal()" style="padding: 6px 10px; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 4px;" title="Restaurar configurações a partir de um backup JSON">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-              <span>Restaurar</span>
-            </button>
-            <button type="button" class="btn-secondary" onclick="importSocialLinksToLinkList()" style="padding: 6px 10px; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 4px; color: var(--brand-purple); border-color: rgba(94, 23, 235, 0.3);" title="Criar botões de links automaticamente com base nas redes cadastradas na Barra de Redes">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-              <span>Importar Redes</span>
-            </button>
+            <details class="lk-more lk-more--head">
+              <summary class="btn-secondary" title="Importar redes, backup e restauração">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                <span>Mais</span>
+              </summary>
+              <div class="lk-menu" role="menu">
+                <button type="button" role="menuitem" onclick="this.closest('details').open=false; importSocialLinksToLinkList()" title="Criar botões de links com base nas redes cadastradas na Barra de Redes">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>Importar redes sociais
+                </button>
+                <button type="button" role="menuitem" onclick="this.closest('details').open=false; exportStoreBackup()" title="Exportar backup completo em JSON">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Fazer backup
+                </button>
+                <button type="button" role="menuitem" onclick="this.closest('details').open=false; openImportBackupModal()" title="Restaurar configurações a partir de um backup JSON">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>Restaurar backup
+                </button>
+              </div>
+            </details>
             <button class="btn-add-link" onclick="openLinkModal()">
-              <span>Novo Link +</span>
+              <span>+ Novo link</span>
             </button>
           </div>
         </div>
@@ -1153,6 +1170,9 @@
           </div>
           <div class="icon-option" data-icon="vcard" data-category="contato" data-keywords="vcard salvar contato agenda cartao visita telefone celular" data-title="Salvar Contato (Agenda)" onclick="selectIcon('vcard')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><line x1="15" y1="8" x2="19" y2="8"/><line x1="15" y1="12" x2="19" y2="12"/><path d="M5 18c0-2 2-3 4-3s4 1 4 3"/></svg>
+          </div>
+          <div class="icon-option" data-icon="agenda" data-category="contato" data-keywords="agenda agendamento agendar horario marcar reserva barbeiro consulta servico calendario" data-title="Agendar Horário" onclick="selectIcon('agenda')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg>
           </div>
           <div class="icon-option" data-icon="email" data-category="contato" data-keywords="email correio mensagem suporte contato mail" data-title="E-mail" onclick="selectIcon('email')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
@@ -1816,7 +1836,8 @@ CREATE POLICY "Permitir update público" ON storage.objects FOR UPDATE USING (bu
 <!-- GSAP 3 Animation Library & Flip Plugin -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
-<script src="/assets/admin.js?v=20261130c"></script>
+<script src="/assets/admin.js?v=20261203g"></script>
+<script src="/assets/admin-agenda.js?v=20261203e"></script>
 
 </body>
 </html>

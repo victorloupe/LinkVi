@@ -12,24 +12,27 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #17141f;
-    --ink-2: #5b5668;
+    --ink: #121016;
+    --ink-2: #5c5866;
     --ink-3: #8f8a9b;
-    --paper: #f5f4f8;
+    --paper: #f6f5f1;
     --sheet: #ffffff;
-    --hair: #e4e1ea;
-    --violet: #6a1bf0;
+    --hair: #e5e2dc;
+    --violet: #5e17eb;
+    --violet-ink: #3d0fa0;
+    --lav: #ebe4fd;
     --blue: #1a73ff;
-    --night: #1c1830;
+    --night: #121016;
     --brand-grad: linear-gradient(100deg, #6a1bf0 0%, #1a73ff 100%);
     --font: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --gutter: clamp(20px, 5vw, 56px);
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; background: #f6f5f1; overflow-x: clip; }
+  ::selection { background: #5e17eb; color: #fff; }
   body {
     margin: 0;
     font-family: var(--font);
@@ -47,161 +50,220 @@
 
   /* ---------- Topo ---------- */
   .top {
+    position: relative;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding-top: max(18px, env(safe-area-inset-top));
-    padding-bottom: 18px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: 24px;
   }
-  .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
-  .brand .mark { height: 30px; width: auto; }
-  .brand .word { height: 21px; width: auto; }
+  .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+  .brand .mark { height: 38px; width: auto; }
+  .brand .word { height: 27px; width: auto; }
+  .nav { display: none; gap: 36px; font-size: 16.5px; font-weight: 500; color: var(--ink-2); }
+  .nav a { text-decoration: none; transition: color .15s ease; }
+  .nav a:hover { color: var(--ink); }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
   .btn-restrito {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 16px;
+    padding: 12px 20px;
     border-radius: 999px;
     border: 1px solid var(--hair);
     background: var(--sheet);
-    font-size: 14px;
+    font-size: 15.5px;
     font-weight: 600;
     text-decoration: none;
     color: var(--ink);
-    transition: border-color .15s ease, background-color .15s ease;
+    transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
   }
   .btn-restrito:hover { border-color: var(--ink); }
-  .btn-restrito svg { width: 16px; height: 16px; }
-
-  /* ---------- Abertura ---------- */
-  .hero {
-    display: grid;
-    gap: 44px;
-    padding: 28px 0 64px;
+  .btn-restrito svg { width: 17px; height: 17px; }
+  .pill-cta {
+    display: none;
     align-items: center;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s ease;
+  }
+  .pill-cta:hover { background: var(--violet); }
+  @media (min-width: 900px) {
+    .nav { display: flex; position: absolute; left: 50%; transform: translateX(-50%); }
+    .pill-cta { display: inline-flex; }
+  }
+
+  /* ---------- Abertura: chamada central + vitrine curva de páginas ---------- */
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: clamp(8px, 2.5vh, 36px) 0 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 14px 5px 5px;
+    border-radius: 999px;
+    background: var(--lav);
+    color: var(--violet-ink);
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .badge b {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--violet);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .01em;
   }
   .hero h1 {
-    font-size: clamp(40px, 9.5vw, 76px);
-    line-height: 0.98;
-    letter-spacing: -0.05em;
-    font-weight: 800;
-    margin: 0 0 22px;
-    text-wrap: balance;
+    margin: 22px 0 18px;
+    font-size: clamp(40px, 6.2vw, 88px);
+    line-height: .97;
+    letter-spacing: -0.045em;
+    font-weight: 750;
   }
-  .hero h1 .grad {
-    background: var(--brand-grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+  .hero h1 .ln { display: block; }
+  .hero h1 em { font-style: normal; color: var(--violet); }
   .hero p.lead {
-    font-size: clamp(17px, 2.2vw, 20px);
+    max-width: 35rem;
+    margin: 0 auto;
+    font-size: clamp(16px, 1.45vw, 19.5px);
+    line-height: 1.55;
     color: var(--ink-2);
-    max-width: 38ch;
-    margin: 0 0 28px;
     text-wrap: pretty;
   }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* Anotações à mão */
+  .scribble {
+    position: absolute;
+    font-family: 'Caveat', cursive;
+    font-weight: 600;
+    color: var(--violet);
+    line-height: 1;
+    pointer-events: none;
+    display: none;
+  }
+  .scribble svg { position: absolute; overflow: visible; }
+  .scribble path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .note-right { right: 4%; top: 25%; font-size: 30px; transform: rotate(12deg); text-align: center; }
+  .note-right svg { left: 10px; top: 72px; width: 90px; height: 130px; }
+  .note-slash { left: 9%; top: 33%; }
+  .note-slash svg { width: 46px; height: 36px; position: static; }
+  @media (min-width: 1100px) { .scribble { display: block; } }
+
+  /* Vitrine curva (arrastável) */
+  .reel {
+    --cw: 174px;
+    --ch: 272px;
+    --pitch: 196px;
+    position: relative;
+    align-self: flex-start;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 330px;
+    margin-top: clamp(8px, 2vh, 28px);
+    perspective: 1500px;
+    perspective-origin: 50% 40%;
+    overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .reel.dragging { cursor: grabbing; }
+  .reel .card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--cw);
+    height: var(--ch);
+    margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+    padding: 20px 15px 15px;
+    border-radius: 22px;
+    overflow: hidden;
+    text-align: left;
+    background: var(--bg);
+    color: var(--tx);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06);
+    transform: translateX(calc((var(--i) - 4.5) * var(--pitch)));
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .card .c-logo {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 12px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ac);
+    color: var(--on-ac);
+    font-weight: 800;
+    font-size: 13.5px;
+    letter-spacing: -0.04em;
+  }
+  .card .c-tag { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; font-size: 10px; font-weight: 650; color: var(--ac); }
+  .card .c-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .card .c-name { margin-bottom: 14px; font-size: 22px; font-weight: 780; letter-spacing: -0.045em; line-height: .98; }
+  .card .c-hl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 10px 11px;
+    border-radius: 13px;
+    background: var(--ac);
+    color: var(--on-ac);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .card .c-hl i { flex: none; width: 20px; height: 20px; border-radius: 7px; background: rgba(255, 255, 255, .24); }
+  .card .c-group { overflow: hidden; border-radius: 13px; background: var(--card); border: 1px solid var(--line); }
+  .card .c-row { display: flex; align-items: center; gap: 8px; padding: 9px 11px; font-size: 11px; font-weight: 600; }
+  .card .c-row + .c-row { border-top: 1px solid var(--line); }
+  .card .c-row b { flex: none; width: 12px; height: 12px; border-radius: 4px; border: 1.6px solid var(--ac); }
+
+  .hero-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: clamp(10px, 2vh, 28px) 0 0; }
+  .cta-ring { display: inline-flex; padding: 7px; border-radius: 999px; border: 1.5px dashed color-mix(in srgb, var(--violet) 55%, transparent); }
+  .cta-ring .btn { padding: 16px 28px; font-size: 16px; }
+  .note-cta { right: calc(100% + 18px); top: 2px; font-size: 27px; transform: rotate(-10deg); white-space: nowrap; }
+  .note-cta svg { right: -40px; top: 26px; width: 40px; height: 30px; }
+
+  /* Botões: pílulas */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     padding: 14px 22px;
-    border-radius: 14px;
+    border-radius: 999px;
     font-size: 15.5px;
     font-weight: 650;
     text-decoration: none;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: transform .12s ease, background-color .15s ease, border-color .15s ease;
+    transition: transform .15s ease, background-color .15s ease, border-color .15s ease;
   }
-  .btn:active { transform: scale(0.98); }
+  .btn:active { transform: scale(0.97); }
   .btn-primary { background: var(--ink); color: #fff; }
-  .btn-primary:hover { background: #2a2536; }
+  .btn-primary:hover { background: var(--violet); }
   .btn-ghost { background: transparent; border-color: var(--hair); color: var(--ink); }
   .btn-ghost:hover { border-color: var(--ink); }
-
-  /* Três celulares com marcas diferentes: a mesma página, três lojas */
-  .phones {
-    position: relative;
-    height: 470px;
-    max-width: 520px;
-    width: 100%;
-    margin: 0 auto;
-  }
-  .phone {
-    position: absolute;
-    top: 0;
-    width: 214px;
-    height: 440px;
-    border-radius: 34px;
-    padding: 9px;
-    background: #0e0c14;
-    box-shadow: 0 40px 60px -30px rgba(23, 20, 31, 0.45), 0 14px 24px -16px rgba(23, 20, 31, 0.35);
-  }
-  .phone .screen {
-    position: relative;
-    height: 100%;
-    border-radius: 26px;
-    overflow: hidden;
-    padding: 34px 14px 14px;
-    background: var(--bg);
-    color: var(--tx);
-  }
-  .phone .screen::before {
-    content: "";
-    position: absolute;
-    top: 9px;
-    left: 50%;
-    width: 64px;
-    height: 16px;
-    border-radius: 10px;
-    background: #0e0c14;
-    transform: translateX(-50%);
-  }
-  .phone .logo {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: var(--ac);
-    color: var(--ink-on-ac);
-    font-weight: 800;
-    font-size: 15px;
-    letter-spacing: -0.04em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 12px;
-  }
-  .phone .tag { font-size: 10px; font-weight: 600; color: var(--ac); margin-bottom: 3px; }
-  .phone .name { font-size: 23px; font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; margin-bottom: 8px; }
-  .phone .desc { font-size: 10.5px; opacity: .66; line-height: 1.35; margin-bottom: 14px; }
-  .phone .hl {
-    border-radius: 13px;
-    background: var(--ac);
-    color: var(--ink-on-ac);
-    padding: 11px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .phone .hl i { width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,.22); flex: none; }
-  .phone .group { border-radius: 13px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
-  .phone .row { display: flex; align-items: center; gap: 9px; padding: 10px 12px; font-size: 11.5px; font-weight: 600; }
-  .phone .row + .row { border-top: 1px solid var(--line); }
-  .phone .row b { width: 13px; height: 13px; border-radius: 4px; border: 1.6px solid var(--ac); flex: none; }
-
-  .phone.p1 { left: 0; top: 26px; transform: rotate(-6deg); z-index: 1;
-    --bg: #141414; --tx: #fff; --ac: #f4b442; --ink-on-ac: #1a1307; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.08); }
-  .phone.p2 { left: 50%; transform: translateX(-50%); z-index: 3;
-    --bg: #f3efe7; --tx: #23201a; --ac: #4c6b3c; --ink-on-ac: #fff; --card: #fff; --line: #ebe5da; }
-  .phone.p3 { right: 0; top: 26px; transform: rotate(6deg); z-index: 2;
-    --bg: #fff5f3; --tx: #2a1513; --ac: #d7263d; --ink-on-ac: #fff; --card: #fff; --line: #f5dcd8; }
 
   /* ---------- Blocos ---------- */
   section.block { padding: 64px 0; border-top: 1px solid var(--hair); }
@@ -215,30 +277,64 @@
   }
   .block p.intro { font-size: 17px; color: var(--ink-2); max-width: 52ch; margin: 0 0 36px; }
 
-  .features {
-    display: grid;
-    gap: 0;
-    border: 1px solid var(--hair);
-    border-radius: 22px;
-    background: var(--sheet);
-    overflow: hidden;
+  /* Recursos: lista editorial numerada (título fixo à esquerda no computador) */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
   }
-  .feature { display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; padding: 22px 22px; }
-  .feature + .feature { border-top: 1px solid var(--hair); }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--violet); }
+  .rec-grid { display: grid; gap: 8px; }
+  .features { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .feature {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px 1fr 48px;
+    align-items: center;
+    gap: 18px;
+    padding: 24px 4px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .feature .f-num {
+    align-self: start;
+    padding-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+    color: var(--ink-3);
+    transition: color .25s ease;
+  }
+  .feature h3 { margin: 0 0 4px; font-size: clamp(19px, 2vw, 23px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+  .feature p { margin: 0; max-width: 46ch; font-size: 15px; color: var(--ink-2); }
   .feature .ic {
-    grid-row: span 2;
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
-    background: #f1edfd;
-    color: var(--violet);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    border: 1px solid var(--hair);
+    background: var(--sheet);
+    color: var(--ink);
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .3s cubic-bezier(.22,1,.36,1);
   }
-  .feature .ic svg { width: 21px; height: 21px; }
-  .feature h3 { margin: 0; font-size: 17.5px; letter-spacing: -0.02em; font-weight: 700; }
-  .feature p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .feature .ic svg { width: 20px; height: 20px; }
+  @media (hover: hover) {
+    .feature:hover .f-num { color: var(--violet); }
+    .feature:hover .ic { background: var(--violet); border-color: var(--violet); color: #fff; transform: rotate(-8deg); }
+  }
+  @media (min-width: 900px) {
+    .rec-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 64px; align-items: start; }
+    .rec-head { position: sticky; top: 40px; }
+    .feature { padding: 28px 4px; }
+  }
 
   /* ---------- Como ter a sua (é uma sequência de fato) ---------- */
   .steps-wrap {
@@ -257,7 +353,7 @@
     width: 340px;
     height: 340px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(106, 27, 240, 0.45), transparent 70%);
+    display: none;
     pointer-events: none;
   }
   .steps-wrap h2 { color: #fff; }
@@ -346,7 +442,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #6a1bf0, #1a73ff, #9a5bff);
+    background: var(--violet);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -408,24 +504,15 @@
 
   /* ---------- Telas maiores ---------- */
   @media (min-width: 900px) {
-    .hero { grid-template-columns: 1.05fr 1fr; padding: 56px 0 96px; }
-    .phones { height: 500px; }
-    .features { grid-template-columns: 1fr 1fr; }
-    .feature:nth-child(2) { border-top: none; }
-    .feature:nth-child(even) { border-left: 1px solid var(--hair); }
     .steps { grid-template-columns: repeat(3, 1fr); }
     .steps li { grid-template-columns: 1fr; gap: 14px; padding: 22px; align-content: start; }
     .steps li::before { grid-row: auto; }
     .restrito { grid-template-columns: 1fr auto; padding: 32px 36px; }
   }
   @media (max-width: 520px) {
-    .phones { height: 400px; }
-    .phone { width: 176px; height: 362px; border-radius: 28px; padding: 7px; }
-    .phone .screen { border-radius: 22px; padding: 28px 11px 11px; }
-    .phone .name { font-size: 19px; }
-    .phone .desc { display: none; }
-    .phone .row:nth-child(3) { display: none; }
-    .hero-actions .btn { flex: 1 1 auto; }
+    .top .btn-restrito { padding: 10px 15px; font-size: 14px; }
+    .top .brand .mark { height: 32px; }
+    .top .brand .word { height: 23px; }
   }
 
   /* Celular: cada parte da página ocupa uma tela inteira */
@@ -433,40 +520,30 @@
     html { scroll-snap-type: y proximity; }
     .screen-snap, #recursos, #como-ter, #restrito { scroll-snap-align: start; }
 
-    /* Abertura = topo + chamada + celulares */
+    /* Abertura = topo + chamada + vitrine + botão */
     .first-screen {
       min-height: 100svh;
       display: flex;
       flex-direction: column;
     }
     .first-screen .top { padding-bottom: 6px; }
-    .hero {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 22px;
-      padding: 8px 0 20px;
-    }
-    .hero h1 { font-size: clamp(34px, 10vw, 44px); margin-bottom: 12px; }
-    .hero p.lead { font-size: 15.5px; margin-bottom: 18px; }
-    .hero-actions { flex-wrap: nowrap; }
-    .hero-actions .btn { padding: 13px 14px; font-size: 14.5px; }
-    .phones { height: min(300px, 36svh); max-width: 360px; }
-    .phone { width: 150px; height: 300px; border-radius: 24px; padding: 6px; }
-    .phone .screen { border-radius: 19px; padding: 24px 9px 9px; }
-    .phone .screen::before { top: 6px; width: 46px; height: 12px; }
-    .phone .logo { width: 28px; height: 28px; font-size: 11px; border-radius: 8px; margin-bottom: 8px; }
-    .phone .tag { font-size: 8px; }
-    .phone .name { font-size: 16px; margin-bottom: 8px; }
-    .phone .hl { font-size: 9.5px; padding: 8px; border-radius: 10px; gap: 6px; }
-    .phone .hl i { width: 16px; height: 16px; border-radius: 5px; }
-    .phone .group { border-radius: 10px; }
-    .phone .row { font-size: 9px; padding: 7px 8px; gap: 6px; }
-    .phone .row b { width: 10px; height: 10px; }
-    @media (max-height: 720px) {
-      .phones { display: none; }
-    }
+    .hero { flex: 1; justify-content: center; padding: 6px 0 22px; }
+    .badge { font-size: 12.5px; }
+    .hero h1 { font-size: clamp(36px, 11vw, 52px); margin: 16px 0 12px; }
+    .hero p.lead { font-size: 15.5px; }
+    .reel { --cw: 138px; --ch: 218px; --pitch: 152px; height: min(270px, 34svh); margin-top: 18px; }
+    .reel .card { padding: 15px 11px 11px; border-radius: 17px; }
+    .card .c-logo { width: 28px; height: 28px; font-size: 11px; border-radius: 8px; margin-bottom: 9px; }
+    .card .c-tag { font-size: 8px; }
+    .card .c-name { font-size: 16px; margin-bottom: 10px; }
+    .card .c-hl { font-size: 9px; padding: 7px 8px; border-radius: 10px; gap: 6px; }
+    .card .c-hl i { width: 15px; height: 15px; border-radius: 5px; }
+    .card .c-group { border-radius: 10px; }
+    .card .c-row { font-size: 8.5px; padding: 6.5px 8px; gap: 6px; }
+    .card .c-row b { width: 9px; height: 9px; }
+    .hero-actions { margin-top: 18px; }
+    .cta-ring .btn { padding: 14px 24px; font-size: 15px; }
+    @media (max-height: 640px) { .reel { display: none; } }
 
     /* Área restrita + rodapé = última tela */
     #restrito {
@@ -495,31 +572,17 @@
     .card-brand { margin-top: 14px; padding-top: 12px; }
   }
 
-  /* Celular: "O que a sua página pode ter" também cabe numa tela só */
+  /* Celular: lista de recursos mais compacta */
   @media (max-width: 720px) {
-    #recursos {
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 28px 0;
-    }
-    #recursos h2 { font-size: 30px; margin-bottom: 8px; }
-    #recursos p.intro { font-size: 15px; margin-bottom: 20px; }
-    #recursos .features { grid-template-columns: 1fr 1fr; border-radius: 20px; }
-    #recursos .feature {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 16px 14px;
-      border-top: none;
-    }
-    #recursos .feature:nth-child(n+3) { border-top: 1px solid var(--hair); }
-    #recursos .feature:nth-child(even) { border-left: 1px solid var(--hair); }
-    #recursos .feature .ic { width: 36px; height: 36px; border-radius: 11px; margin-bottom: 4px; }
-    #recursos .feature .ic svg { width: 18px; height: 18px; }
-    #recursos .feature h3 { font-size: 14.5px; line-height: 1.25; }
-    #recursos .feature p { font-size: 13px; line-height: 1.4; }
+    #recursos { padding: 48px 0; }
+    #recursos h2 { font-size: 32px; margin-bottom: 8px; }
+    #recursos p.intro { font-size: 15px; margin-bottom: 22px; }
+    .feature { grid-template-columns: 30px 1fr 40px; gap: 12px; padding: 16px 0; }
+    .feature .f-num { font-size: 12px; padding-top: 2px; }
+    .feature h3 { font-size: 16.5px; margin-bottom: 2px; }
+    .feature p { font-size: 13.5px; line-height: 1.45; }
+    .feature .ic { width: 40px; height: 40px; }
+    .feature .ic svg { width: 17px; height: 17px; }
     #recursos .d-long { display: none; }
     #recursos .d-short { display: inline; }
   }
@@ -577,50 +640,22 @@
 
   /* ================= Animações ================= */
   @media (prefers-reduced-motion: no-preference) {
-    /* Abertura: texto entra em sequência, celulares sobem e depois flutuam */
-    .top { animation: fadeDown .6s cubic-bezier(.16,1,.3,1) both; }
-    .hero h1 .ln { display: inline-block; animation: wordUp .8s cubic-bezier(.16,1,.3,1) both; }
-    .hero h1 .ln:nth-child(2) { animation-delay: .08s; }
-    .hero h1 .ln:nth-child(3) { animation-delay: .16s; }
-    .hero h1 .ln:nth-child(4) { animation-delay: .24s; }
-    .hero h1 .ln:nth-child(5) { animation-delay: .32s; }
-    .hero h1 .ln:nth-child(6) { animation-delay: .40s; }
-    .hero h1 .ln:nth-child(7) { animation-delay: .48s; }
-    .hero h1 .ln:nth-child(8) { animation-delay: .56s; }
-    .hero h1 .ln:nth-child(9) { animation-delay: .64s; }
-    .hero h1 .ln:nth-child(10) { animation-delay: .72s; }
-    .hero h1 .grad {
-      background-image: linear-gradient(100deg, #6a1bf0 0%, #1a73ff 50%, #6a1bf0 100%);
-      background-size: 200% 100%;
-      animation: gradShift 6s ease-in-out infinite alternate;
-    }
-    .hero p.lead { animation: fadeUp .7s .55s cubic-bezier(.16,1,.3,1) both; }
-    .hero-actions { animation: fadeUp .7s .7s cubic-bezier(.16,1,.3,1) both; }
-
-    .phone { animation: rise .9s cubic-bezier(.16,1,.3,1) both; }
-    .phone.p2 { animation-delay: .25s; }
-    .phone.p1 { animation-delay: .4s; }
-    .phone.p3 { animation-delay: .5s; }
-    .phone .screen { animation: floatY 6s ease-in-out infinite; }
-    .phone.p1 .screen { animation-delay: -2s; animation-duration: 7s; }
-    .phone.p3 .screen { animation-delay: -4s; animation-duration: 6.5s; }
-
-    /* Dentro dos celulares: o botão de destaque "pulsa" de leve e as linhas acendem em sequência */
-    .phone .hl { position: relative; overflow: hidden; }
-    .phone .hl::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
-      transform: translateX(-120%);
-      animation: sheen 3.6s ease-in-out infinite;
-    }
-    .phone.p1 .hl::after { animation-delay: 1.2s; }
-    .phone.p3 .hl::after { animation-delay: 2.4s; }
-    .phone .row { animation: rowIn .5s cubic-bezier(.16,1,.3,1) both; }
-    .phone .row:nth-child(1) { animation-delay: .9s; }
-    .phone .row:nth-child(2) { animation-delay: 1s; }
-    .phone .row:nth-child(3) { animation-delay: 1.1s; }
+    /* Abertura: topo → selo → chamada (linha a linha) → texto → vitrine → botão → anotações */
+    .top { animation: fadeDown .7s cubic-bezier(.16,1,.3,1) both; }
+    .badge { animation: popBadge .7s .12s cubic-bezier(.34,1.56,.64,1) both; }
+    .hero h1 .ln { animation: lineIn .9s cubic-bezier(.16,1,.3,1) both; }
+    .hero h1 .ln:nth-child(1) { animation-delay: .22s; }
+    .hero h1 .ln:nth-child(2) { animation-delay: .36s; }
+    .hero p.lead { animation: fadeUp .8s .52s cubic-bezier(.16,1,.3,1) both; }
+    .reel { animation: reelIn 1.1s .62s cubic-bezier(.16,1,.3,1) both; }
+    .cta-ring { animation: popBadge .7s .9s cubic-bezier(.34,1.56,.64,1) both; }
+    .scribble { animation: fadeIn .8s 1.2s ease both; }
+    .scribble .draw { stroke-dasharray: 200; stroke-dashoffset: 200; animation: draw 1.1s 1.3s cubic-bezier(.65,0,.35,1) forwards; }
+    @keyframes lineIn { from { opacity: 0; transform: translateY(.35em); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes popBadge { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+    @keyframes reelIn { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
 
     /* Rolagem: cada bloco aparece quando entra na tela */
     .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
@@ -687,7 +722,6 @@
     .from-store:hover .fs-back svg { transform: translateX(-3px); }
 
     /* Números dos passos com degradê girando */
-    .steps li::before { background-size: 200% 200%; animation: gradSpin 4s ease-in-out infinite alternate; }
     @keyframes gradSpin { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 
     /* Cartões dos passos (computador): sobem um pouco ao passar o mouse */
@@ -784,87 +818,304 @@
     @keyframes noteSheen { 0%, 60% { transform: translateX(-100%); } 90%, 100% { transform: translateX(100%); } }
   }
 
-  /* ===== Recursos: animações automáticas (sem precisar de mouse) ===== */
-  @media (prefers-reduced-motion: no-preference) {
-    .feature { position: relative; }
-    .feature .ic { position: relative; overflow: visible; }
-    .feature .ic svg { transform-origin: 50% 50%; }
+  /* ===== Acabamento das seções (2026-12) ===== */
 
-    /* 1. WhatsApp: balão pula e aparecem os "digitando" */
-    .feature:nth-child(1) .ic svg { animation: bubbleHop 3.2s ease-in-out infinite; }
-    .feature:nth-child(1) .ic::after {
-      content: "";
-      position: absolute;
-      right: -5px; top: -5px;
-      width: 16px; height: 8px;
-      border-radius: 6px;
-      background:
-        radial-gradient(circle, var(--violet) 1.4px, transparent 1.8px) 2px 50% / 4px 4px no-repeat,
-        radial-gradient(circle, var(--violet) 1.4px, transparent 1.8px) 6px 50% / 4px 4px no-repeat,
-        radial-gradient(circle, var(--violet) 1.4px, transparent 1.8px) 10px 50% / 4px 4px no-repeat,
-        #fff;
-      box-shadow: 0 1px 4px rgba(106,27,240,.25);
-      animation: typing 3.2s ease-in-out infinite;
-    }
-    /* 2. Catálogo: livro abre e fecha */
-    .feature:nth-child(2) .ic svg { animation: bookFlip 3.6s ease-in-out infinite; }
-    /* 3. Localização: pino quica com sombra */
-    .feature:nth-child(3) .ic svg { animation: pinDrop 2.4s cubic-bezier(.34,1.56,.64,1) infinite; }
-    .feature:nth-child(3) .ic::after {
-      content: "";
-      position: absolute;
-      bottom: 7px; left: 50%;
-      width: 12px; height: 3px;
-      margin-left: -6px;
-      border-radius: 50%;
-      background: rgba(106,27,240,.3);
-      animation: pinShadow 2.4s cubic-bezier(.34,1.56,.64,1) infinite;
-    }
-    /* 4. Marca: paleta gira e o fundo troca de cor */
-    .feature:nth-child(4) .ic { animation: hueCycle 6s linear infinite; }
-    .feature:nth-child(4) .ic svg { animation: paletteSpin 6s ease-in-out infinite; }
-    /* 5. Estatísticas: barras crescem */
-    .feature:nth-child(5) .ic svg line { transform-box: fill-box; transform-origin: bottom; animation: barGrow 2.4s ease-in-out infinite; }
-    .feature:nth-child(5) .ic svg line:nth-child(2) { animation-delay: .25s; }
-    .feature:nth-child(5) .ic svg line:nth-child(3) { animation-delay: .5s; }
-    /* 6. Rápido: raio pisca com brilho */
-    .feature:nth-child(6) .ic svg { animation: boltFlash 2.2s ease-in-out infinite; }
-    .feature:nth-child(6) .ic::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      box-shadow: 0 0 0 0 rgba(106,27,240,.45);
-      animation: boltRing 2.2s ease-out infinite;
-    }
+  /* Primeira tela: respiro antes da próxima seção; anotação não encosta no botão */
+  .hero { padding-bottom: clamp(36px, 6vh, 72px); }
+  .note-cta { right: calc(100% + 34px); top: 50%; transform: translateY(-50%) rotate(-6deg); }
+  .note-cta svg { right: -32px; top: 6px; width: 28px; height: 22px; }
 
-    /* Destaque que percorre os cartões, um de cada vez */
-    .feature::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(120% 140% at 0% 0%, rgba(106,27,240,.07), transparent 60%);
-      opacity: 0;
-      transition: opacity .6s ease;
+  /* Como ter a sua: tinta quase preta, números grandes, sem degradês */
+  .steps-wrap { background: var(--night); }
+  .steps-wrap h2 { font-size: clamp(32px, 4.6vw, 52px) !important; letter-spacing: -0.045em; }
+  .steps-wrap .eyebrow { color: rgba(255,255,255,.5); }
+  .note {
+    background: rgba(255,255,255,.05) !important;
+    border: 1px solid rgba(255,255,255,.1) !important;
+  }
+  .note::before { background: var(--violet) !important; }
+  .note-ic { background: rgba(94, 23, 235, .28) !important; color: #d9ccff !important; }
+  @media (min-width: 900px) {
+    .steps { gap: 0; border-top: 1px solid rgba(255,255,255,.12); }
+    .steps li {
+      padding: 26px 28px 8px 0 !important;
+      background: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      gap: 10px !important;
     }
-    .feature.is-lit::after { opacity: 1; }
-    .feature.is-lit .ic { background: var(--violet) !important; color: #fff !important; transform: scale(1.08); }
-    .feature.is-lit h3 { color: var(--violet); }
-    .feature h3 { transition: color .4s ease; }
-    .feature .ic { transition: background-color .4s ease, color .4s ease, transform .4s cubic-bezier(.34,1.56,.64,1); }
-    .feature.is-lit:nth-child(1) .ic::after { background-color: #fff; }
+    .steps li + li { padding-left: 28px !important; border-left: 1px solid rgba(255,255,255,.12) !important; }
+    .steps li::before {
+      width: auto !important;
+      height: auto !important;
+      justify-content: flex-start !important;
+      background: none !important;
+      border-radius: 0 !important;
+      font-size: 64px !important;
+      font-weight: 300 !important;
+      letter-spacing: -0.05em;
+      line-height: .9;
+      color: #b9a4ff;
+      transform: none !important;
+    }
+    .steps h3 { font-size: 19px; letter-spacing: -0.025em; }
+    .steps p { font-size: 15px; }
+    @media (hover: hover) {
+      .steps-wrap.in .steps li:hover { transform: none !important; background: none !important; }
+    }
+  }
 
-    @keyframes bubbleHop { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-3px) rotate(-8deg); } 80% { transform: translateY(0) rotate(4deg); } }
-    @keyframes typing { 0%, 15% { opacity: 0; transform: scale(.4); } 25%, 60% { opacity: 1; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(.4); } }
-    @keyframes bookFlip { 0%, 100% { transform: perspective(60px) rotateY(0); } 40%, 60% { transform: perspective(60px) rotateY(180deg); } }
-    @keyframes pinDrop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } 55% { transform: translateY(0); } }
-    @keyframes pinShadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 30% { transform: scaleX(.5); opacity: .4; } 55% { transform: scaleX(1); opacity: 1; } }
-    @keyframes hueCycle { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
-    @keyframes paletteSpin { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-30deg); } }
-    @keyframes barGrow { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.45); } }
-    @keyframes boltFlash { 0%, 70%, 100% { transform: scale(1); opacity: 1; } 76% { transform: scale(1.25); opacity: .6; } 82% { transform: scale(.95); opacity: 1; } }
-    @keyframes boltRing { 0%, 70% { box-shadow: 0 0 0 0 rgba(106,27,240,.45); } 100% { box-shadow: 0 0 0 10px rgba(106,27,240,0); } }
+  /* Já é cliente: mesmo peso visual, botão em pílula */
+  .restrito h2 { font-size: clamp(24px, 2.6vw, 30px); letter-spacing: -0.035em; }
+
+  /* ===== Recursos: cada item é um botão que troca o exemplo no celular ===== */
+  .feature { display: block; padding: 0 !important; }
+  .f-btn {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 44px 1fr 48px;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    padding: 26px 4px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .f-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: -2px; border-radius: 12px; }
+  .feature h3 { transition: color .25s ease; }
+  .feature p { transition: color .25s ease; }
+  .features.has-active .feature:not(.is-active) h3 { color: var(--ink-2); }
+  .features.has-active .feature:not(.is-active) p { color: var(--ink-3); }
+  .feature.is-active .f-num { color: var(--violet); }
+  .feature.is-active .ic { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .feature::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 26px;
+    bottom: 26px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--violet);
+    transform: scaleY(0);
+    transition: transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .feature.is-active::before { transform: scaleY(1); }
+
+  /* Celular de demonstração */
+  .demo { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; scroll-margin: 24px; }
+  .demo-phone {
+    position: relative;
+    width: 252px;
+    height: 512px;
+    padding: 9px;
+    border-radius: 40px;
+    background: #121016;
+    box-shadow: 0 34px 60px -32px rgba(18, 16, 22, .5), 0 12px 22px -16px rgba(18, 16, 22, .3);
+  }
+  .demo-screen { position: relative; height: 100%; overflow: hidden; border-radius: 32px; background: #f7f1e8; }
+  .demo-screen::before {
+    content: "";
+    position: absolute;
+    z-index: 5;
+    top: 9px;
+    left: 50%;
+    width: 72px;
+    height: 20px;
+    border-radius: 12px;
+    background: #121016;
+    transform: translateX(-50%);
+  }
+  .demo-cap { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+  .demo-cap b { color: var(--ink-2); font-weight: 600; }
+
+  .ds {
+    --g-bg: #f7f1e8; --g-ink: #2b1d16; --g-mute: #8a7768; --g-acc: #7a4a2a; --g-card: #fff; --g-line: #efe6da;
+    position: absolute;
+    inset: 0;
+    padding: 40px 14px 14px;
+    background: var(--g-bg);
+    color: var(--g-ink);
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(.985);
+    transition: opacity .4s ease, transform .55s cubic-bezier(.22,1,.36,1), visibility 0s .55s;
+  }
+  .ds.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .4s ease, transform .55s cubic-bezier(.22,1,.36,1), visibility 0s; }
+  .ds svg { display: block; }
+  .ds-label { display: block; margin-bottom: 8px; font-size: 9.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--g-mute); }
+
+  /* 01 WhatsApp */
+  .ds-wa { padding: 0; background: #efe7dc; display: flex; flex-direction: column; }
+  .wa-top { display: flex; align-items: center; gap: 9px; padding: 38px 12px 10px; background: #1f2c33; color: #fff; }
+  .wa-top b { display: block; font-size: 12px; }
+  .wa-top small { font-size: 9.5px; opacity: .7; }
+  .wa-av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e9c79c; color: #2b1d16; font-weight: 800; font-size: 10.5px; }
+  .wa-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 12px; }
+  .wa-day { align-self: center; padding: 3px 9px; border-radius: 6px; background: rgba(255,255,255,.75); font-size: 9px; color: #54656f; }
+  .wa-hint { align-self: center; max-width: 85%; padding: 6px 9px; border-radius: 8px; background: #fff7cc; color: #54656f; font-size: 9px; text-align: center; }
+  .wa-input { display: flex; align-items: flex-end; gap: 7px; padding: 8px 9px 12px; }
+  .wa-field { flex: 1; padding: 9px 11px; border-radius: 18px; background: #fff; font-size: 11px; color: #111b21; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+  .wa-field .caret { display: inline-block; width: 1.5px; height: 12px; margin-left: 1px; vertical-align: -2px; background: #25d366; }
+  .wa-send { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #25d366; color: #fff; }
+  .wa-send svg { width: 15px; height: 15px; }
+  .ds-wa.is-on .wa-field { animation: waPop .6s .25s cubic-bezier(.34,1.56,.64,1) both; }
+  .ds-wa.is-on .caret { animation: blink 1s steps(2) infinite; }
+  @keyframes waPop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 02 Catálogo */
+  .cat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cat-head b { font-size: 17px; font-weight: 780; letter-spacing: -0.04em; }
+  .cat-head span { padding: 3px 8px; border-radius: 999px; background: var(--g-card); border: 1px solid var(--g-line); font-size: 9px; font-weight: 650; color: var(--g-mute); }
+  .cat-tabs { display: flex; gap: 5px; margin-bottom: 10px; }
+  .cat-tabs i { font-style: normal; padding: 5px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 650; background: var(--g-card); border: 1px solid var(--g-line); }
+  .cat-tabs i:first-child { background: var(--g-acc); border-color: var(--g-acc); color: #fff; }
+  .cat-item { display: grid; grid-template-columns: 40px 1fr auto; gap: 9px; align-items: center; padding: 8px; margin-bottom: 6px; border-radius: 13px; background: var(--g-card); border: 1px solid var(--g-line); }
+  .cat-thumb { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .cat-thumb svg { width: 19px; height: 19px; }
+  .cat-item b { display: block; font-size: 11px; }
+  .cat-item small { font-size: 9px; color: var(--g-mute); }
+  .cat-item em { font-style: normal; font-size: 10.5px; font-weight: 700; }
+  .cat-pages { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
+  .cat-pages i { width: 5px; height: 5px; border-radius: 50%; background: var(--g-line); }
+  .cat-pages i:first-child { width: 14px; border-radius: 3px; background: var(--g-acc); }
+  .ds-cat.is-on .cat-item { animation: rowIn .5s cubic-bezier(.22,1,.36,1) both; }
+  .ds-cat.is-on .cat-item:nth-child(4) { animation-delay: .07s; }
+  .ds-cat.is-on .cat-item:nth-child(5) { animation-delay: .14s; }
+  .ds-cat.is-on .cat-item:nth-child(6) { animation-delay: .21s; }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+  /* 03 Local, horário e Pix */
+  .map {
+    position: relative;
+    height: 128px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: 14px;
+    background:
+      linear-gradient(28deg, transparent 46%, #fff 46%, #fff 54%, transparent 54%),
+      linear-gradient(-62deg, transparent 47%, #fff 47%, #fff 52%, transparent 52%),
+      repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,255,255,.7) 34px 37px),
+      repeating-linear-gradient(0deg, transparent 0 30px, rgba(255,255,255,.7) 30px 33px),
+      #e4ecdf;
+    border: 1px solid var(--g-line);
+  }
+  .map .park { position: absolute; left: 14px; bottom: 12px; width: 46px; height: 30px; border-radius: 8px; background: #cfe0c4; }
+  .map .pin { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -30px 0 0 -15px; color: var(--g-acc); }
+  .map .pin svg { width: 30px; height: 30px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.2)); }
+  .ds-loc.is-on .pin { animation: pinIn .7s .2s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes pinIn { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
+  .route { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .route i { font-style: normal; padding: 8px; border-radius: 11px; text-align: center; font-size: 10px; font-weight: 700; background: var(--g-card); border: 1px solid var(--g-line); }
+  .hours { display: flex; align-items: center; gap: 7px; padding: 9px 10px; margin-bottom: 8px; border-radius: 12px; background: var(--g-card); border: 1px solid var(--g-line); font-size: 10.5px; font-weight: 600; }
+  .hours .dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.18); }
+  .hours small { margin-left: auto; font-size: 9.5px; color: var(--g-mute); font-weight: 500; }
+  .pix { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 10px; border-radius: 13px; background: var(--g-acc); color: #fff; }
+  .pix small { font-size: 9px; opacity: .75; }
+  .pix b { grid-column: 1; font-size: 10.5px; }
+  .pix i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; padding: 6px 10px; border-radius: 999px; background: #fff; color: var(--g-acc); font-size: 9.5px; font-weight: 750; }
+
+  /* 04 Marca (as bolinhas trocam a cor da página) */
+  .ds-brand { --b-acc: #7a4a2a; --b-bg: #f7f1e8; --b-ink: #2b1d16; --b-card: #fff; --b-line: #efe6da; background: var(--b-bg); color: var(--b-ink); transition: opacity .4s ease, transform .55s cubic-bezier(.22,1,.36,1), visibility 0s .55s, background-color .35s ease, color .35s ease; }
+  .ds-brand.is-on { transition: opacity .4s ease, transform .55s cubic-bezier(.22,1,.36,1), visibility 0s, background-color .35s ease, color .35s ease; }
+  .br-logo { width: 38px; height: 38px; margin-bottom: 10px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--b-acc); color: #fff; font-weight: 800; font-size: 13px; transition: background-color .35s ease; }
+  .br-name { margin-bottom: 4px; font-size: 21px; font-weight: 780; letter-spacing: -0.045em; line-height: 1; }
+  .br-desc { margin-bottom: 12px; font-size: 10px; opacity: .65; }
+  .br-hl { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; padding: 11px; border-radius: 13px; background: var(--b-acc); color: #fff; font-size: 11px; font-weight: 700; transition: background-color .35s ease; }
+  .br-hl i { width: 20px; height: 20px; border-radius: 7px; background: rgba(255,255,255,.24); }
+  .br-group { overflow: hidden; border-radius: 13px; background: var(--b-card); border: 1px solid var(--b-line); transition: background-color .35s ease, border-color .35s ease; }
+  .br-row { display: flex; align-items: center; gap: 8px; padding: 9px 11px; font-size: 10.5px; font-weight: 600; }
+  .br-row + .br-row { border-top: 1px solid var(--b-line); }
+  .br-row b { width: 12px; height: 12px; border-radius: 4px; border: 1.6px solid var(--b-acc); transition: border-color .35s ease; }
+  .br-picker { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 999px; background: rgba(18,16,22,.86); color: #fff; font-size: 9.5px; font-weight: 600; }
+  .br-picker span { margin-right: auto; }
+  .br-chip { all: unset; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; background: var(--c); box-shadow: 0 0 0 2px rgba(255,255,255,0); transition: box-shadow .2s ease, transform .2s ease; }
+  .br-chip:hover { transform: scale(1.12); }
+  .br-chip[aria-pressed="true"] { box-shadow: 0 0 0 2px #121016, 0 0 0 3.5px #fff; }
+  .br-chip:focus-visible { box-shadow: 0 0 0 2px #121016, 0 0 0 3.5px var(--violet); }
+
+  /* 05 Estatísticas */
+  .st-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+  .st-kpi { padding: 8px 7px; border-radius: 11px; background: var(--g-card); border: 1px solid var(--g-line); }
+  .st-kpi small { display: block; font-size: 8.5px; color: var(--g-mute); }
+  .st-kpi b { font-size: 15px; font-weight: 780; letter-spacing: -0.04em; }
+  .st-chart { padding: 10px; margin-bottom: 8px; border-radius: 13px; background: var(--g-card); border: 1px solid var(--g-line); }
+  .st-chart small { display: block; margin-bottom: 8px; font-size: 9px; color: var(--g-mute); }
+  .st-chart small b { color: var(--g-ink); }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 74px; }
+  .bars i { flex: 1; height: var(--h); border-radius: 5px 5px 3px 3px; background: #eadfd1; transform-origin: bottom; transform: scaleY(.08); transition: transform .7s cubic-bezier(.22,1,.36,1); }
+  .bars i.top { background: var(--g-acc); }
+  .ds-st.is-on .bars i { transform: none; }
+  .ds-st.is-on .bars i:nth-child(2) { transition-delay: .04s; } .ds-st.is-on .bars i:nth-child(3) { transition-delay: .08s; }
+  .ds-st.is-on .bars i:nth-child(4) { transition-delay: .12s; } .ds-st.is-on .bars i:nth-child(5) { transition-delay: .16s; }
+  .ds-st.is-on .bars i:nth-child(6) { transition-delay: .2s; } .ds-st.is-on .bars i:nth-child(7) { transition-delay: .24s; }
+  .days { display: flex; gap: 6px; margin-top: 4px; }
+  .days span { flex: 1; text-align: center; font-size: 8px; color: var(--g-mute); }
+  .st-top { padding: 8px 10px; border-radius: 13px; background: var(--g-card); border: 1px solid var(--g-line); }
+  .st-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 4px 0; font-size: 9.5px; font-weight: 600; }
+  .st-row em { font-style: normal; color: var(--g-mute); }
+  .st-row i { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: #f1e9df; overflow: hidden; }
+  .st-row i::after { content: ""; display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--g-acc); transform-origin: left; transform: scaleX(0); transition: transform .8s .2s cubic-bezier(.22,1,.36,1); }
+  .ds-st.is-on .st-row i::after { transform: none; }
+
+  /* 06 Prévia ao compartilhar */
+  .ds-share { padding: 0; background: #efe7dc; display: flex; flex-direction: column; }
+  .ds-share .wa-body { justify-content: flex-end; }
+  .bubble { align-self: flex-end; width: 82%; padding: 4px; border-radius: 10px 10px 2px 10px; background: #d9fdd3; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+  .og { overflow: hidden; border-radius: 7px; background: #c9f1c2; }
+  .og-img { height: 92px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 10px; background: #2b1d16; color: #f6ebdf; }
+  .og-img i { width: 24px; height: 24px; margin-bottom: auto; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #e9c79c; color: #2b1d16; font-style: normal; font-weight: 800; font-size: 9px; }
+  .og-img b { font-size: 14px; letter-spacing: -0.03em; }
+  .og-txt { padding: 6px 8px 7px; }
+  .og-txt b { display: block; font-size: 10px; color: #111b21; }
+  .og-txt small { font-size: 9px; color: #54656f; }
+  .bubble p { margin: 5px 5px 2px; font-size: 10.5px; color: #111b21; }
+  .bubble time { display: block; text-align: right; margin-right: 5px; font-size: 8.5px; color: #667781; }
+  .ds-share.is-on .bubble { animation: waPop .6s .2s cubic-bezier(.34,1.56,.64,1) both; }
+
+  @media (min-width: 900px) {
+    .rec-head { top: 24px; }
+  }
+  @media (max-width: 720px) {
+    .f-btn { grid-template-columns: 30px 1fr 40px; gap: 12px; padding: 16px 0; }
+    .feature::before { left: -10px; top: 16px; bottom: 16px; }
+    .demo { align-items: center; margin: 4px 0 24px; }
+    .demo-phone { width: 236px; height: 480px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds, .ds.is-on { transition: none !important; }
+    .ds * { animation: none !important; transition: none !important; }
+  }
+
+  /* ===== "Como ter a sua" claro: folha branca, números violeta ===== */
+  .steps-wrap { --night: #ffffff; background: var(--sheet) !important; color: var(--ink); border: 1px solid var(--hair); }
+  .steps-wrap h2 { color: var(--ink) !important; }
+  .steps-wrap p.intro { color: var(--ink-2) !important; }
+  .steps-wrap .eyebrow { color: var(--ink-3) !important; }
+  .steps h3 { color: var(--ink); }
+  .steps p { color: var(--ink-2) !important; }
+  .steps li::before { color: #fff; }
+  .steps li:not(:last-child)::after { background: var(--hair) !important; }
+  .from-store { background: var(--paper) !important; border-color: var(--hair) !important; color: var(--ink) !important; }
+  .from-store:hover { background: #efede8 !important; }
+  .fs-text small { color: var(--ink-3) !important; }
+  .fs-avatar { background: #fff; border: 1px solid var(--hair); color: var(--ink) !important; }
+  .fs-back { background: var(--ink) !important; color: #fff !important; }
+  .note { background: var(--lav) !important; border-color: transparent !important; color: var(--ink-2) !important; }
+  .note-text strong { color: var(--ink) !important; }
+  .note-text span { color: var(--ink-2) !important; }
+  .note-ic { background: #fff !important; color: var(--violet) !important; }
+  .note::after { display: none !important; }
+  .card-brand { border-top-color: var(--hair) !important; }
+  @media (min-width: 900px) {
+    .steps { border-top-color: var(--hair) !important; }
+    .steps li + li { border-left-color: var(--hair) !important; }
+    .steps li::before { color: var(--violet) !important; }
   }
 </style>
 </head>
@@ -878,86 +1129,212 @@
       <img class="mark" src="assets/brand/linksvi-mark.png" alt="">
       <img class="word" src="assets/brand/linksvi-wordmark.png" alt="LinksVi">
     </a>
-    <a class="btn-restrito" href="index.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-      Área restrita
-    </a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#recursos">Recursos</a>
+      <a href="#como-ter">Como ter</a>
+      <a href="#restrito">Já sou cliente</a>
+    </nav>
+    <div class="top-actions">
+      <a class="btn-restrito" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        Área restrita
+      </a>
+      <a class="pill-cta" href="#como-ter">Quero a minha</a>
+    </div>
   </header>
 
     <section class="hero">
-      <div>
-        <h1><span class="ln">Todos</span> <span class="ln">os</span> <span class="ln">links</span> <span class="ln">da</span> <span class="ln">sua</span> <span class="ln">loja</span> <span class="ln">em</span> <span class="ln grad">uma</span> <span class="ln grad">página</span> <span class="ln grad">só.</span></h1>
-        <p class="lead">O LinksVi monta a página que fica na bio do Instagram e do TikTok: WhatsApp, catálogo, localização, Pix e horários, com as cores e a logo da sua marca.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#como-ter">Quero a minha</a>
-          <a class="btn btn-ghost" id="back-to-store" href="#" hidden>Voltar à loja</a>
+      <span class="badge"><b>Bio</b>Para lojas, restaurantes e autônomos</span>
+      <h1><span class="ln">Sua loja inteira</span> <span class="ln">em <em>um link</em> só.</span></h1>
+      <p class="lead">WhatsApp, catálogo, Pix, horários e localização numa página com a cara da sua marca, pronta para a bio do Instagram e do TikTok.</p>
+
+      <div class="scribble note-slash" aria-hidden="true">
+        <svg viewBox="0 0 46 36"><path class="draw" d="M14 4 L4 32"/><path class="draw" d="M30 4 L20 32"/></svg>
+      </div>
+      <div class="scribble note-right" aria-hidden="true">
+        cada loja,<br>do seu jeito
+        <svg viewBox="0 0 90 130"><path class="draw" d="M40 4 C 70 30, 80 70, 30 120"/><path class="draw" d="M30 120 L 48 114 M30 120 L 34 102"/></svg>
+      </div>
+
+      <div class="reel" id="reel" aria-label="Exemplos de páginas feitas com o LinksVi (arraste para o lado)" role="img">
+        <div class="card" style="--i:0;--bg:#141414;--tx:#fff;--ac:#f4b442;--on-ac:#1a1307;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.09)">
+          <div class="c-logo">G22</div><div class="c-tag">Desde 2009</div><div class="c-name">Garagem 22</div>
+          <div class="c-hl"><i></i>Orçamento no WhatsApp</div>
+          <div class="c-group"><div class="c-row"><b></b>Serviços</div><div class="c-row"><b></b>Como chegar</div><div class="c-row"><b></b>Instagram</div></div>
+        </div>
+        <div class="card" style="--i:1;--bg:#f3efe7;--tx:#23201a;--ac:#4c6b3c;--on-ac:#fff;--card:#fff;--line:#ebe5da">
+          <div class="c-logo">FS</div><div class="c-tag">Feito à mão</div><div class="c-name">Ateliê Flor de Sal</div>
+          <div class="c-hl"><i></i>Ver catálogo</div>
+          <div class="c-group"><div class="c-row"><b></b>Comprar na Shopee</div><div class="c-row"><b></b>Pagar com Pix</div><div class="c-row"><b></b>Horários</div></div>
+        </div>
+        <div class="card" style="--i:2;--bg:#fff5f3;--tx:#2a1513;--ac:#d7263d;--on-ac:#fff;--card:#fff;--line:#f5dcd8">
+          <div class="c-logo">SK</div><div class="c-tag"><i></i>Aberto agora</div><div class="c-name">Sushi Kaze</div>
+          <div class="c-hl"><i></i>Pedir no iFood</div>
+          <div class="c-group"><div class="c-row"><b></b>Cardápio</div><div class="c-row"><b></b>Retirar no balcão</div><div class="c-row"><b></b>Cupom de 10%</div></div>
+        </div>
+        <div class="card" style="--i:3;--bg:#16213a;--tx:#f4efe8;--ac:#d08a4e;--on-ac:#1b1209;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1)">
+          <div class="c-logo">NV</div><div class="c-tag">Barbearia</div><div class="c-name">Navalha Fina</div>
+          <div class="c-hl"><i></i>Agendar horário</div>
+          <div class="c-group"><div class="c-row"><b></b>Tabela de preços</div><div class="c-row"><b></b>Pagar com Pix</div><div class="c-row"><b></b>Como chegar</div></div>
+        </div>
+        <div class="card" style="--i:4;--bg:#fdeef2;--tx:#3a1d22;--ac:#7a3b2e;--on-ac:#fff;--card:#fff;--line:#f4d9df">
+          <div class="c-logo">DL</div><div class="c-tag">Confeitaria</div><div class="c-name">Doces da Lúcia</div>
+          <div class="c-hl"><i></i>Encomendar bolo</div>
+          <div class="c-group"><div class="c-row"><b></b>Cardápio de doces</div><div class="c-row"><b></b>Fotos dos bolos</div><div class="c-row"><b></b>Horários</div></div>
+        </div>
+        <div class="card" style="--i:5;--bg:#e9efe6;--tx:#1d2a1f;--ac:#2f5d46;--on-ac:#fff;--card:#fff;--line:#dbe4d7">
+          <div class="c-logo">AR</div><div class="c-tag">Pilates e yoga</div><div class="c-name">Studio Ar</div>
+          <div class="c-hl"><i></i>Aula experimental</div>
+          <div class="c-group"><div class="c-row"><b></b>Planos</div><div class="c-row"><b></b>Grade de horários</div><div class="c-row"><b></b>Localização</div></div>
+        </div>
+        <div class="card" style="--i:6;--bg:#fff7d9;--tx:#1d2340;--ac:#2346c8;--on-ac:#fff;--card:#fff;--line:#f1e6b9">
+          <div class="c-logo">PA</div><div class="c-tag">Pet shop</div><div class="c-name">Pet Amigo</div>
+          <div class="c-hl"><i></i>Banho e tosa</div>
+          <div class="c-group"><div class="c-row"><b></b>Rações e petiscos</div><div class="c-row"><b></b>Falar no WhatsApp</div><div class="c-row"><b></b>Delivery</div></div>
+        </div>
+        <div class="card" style="--i:7;--bg:#2b1d16;--tx:#f6ebdf;--ac:#e9c79c;--on-ac:#2b1d16;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1)">
+          <div class="c-logo">GB</div><div class="c-tag"><i></i>Aberto agora</div><div class="c-name">Café Grão Bom</div>
+          <div class="c-hl"><i></i>Ver cardápio</div>
+          <div class="c-group"><div class="c-row"><b></b>Cafés especiais</div><div class="c-row"><b></b>Como chegar</div><div class="c-row"><b></b>Instagram</div></div>
+        </div>
+        <div class="card" style="--i:8;--bg:#ffffff;--tx:#111827;--ac:#0f62fe;--on-ac:#fff;--card:#f5f7fb;--line:#e6ebf3">
+          <div class="c-logo">OV</div><div class="c-tag">Ótica</div><div class="c-name">Ótica Visão Clara</div>
+          <div class="c-hl"><i></i>Exame de vista</div>
+          <div class="c-group"><div class="c-row"><b></b>Armações</div><div class="c-row"><b></b>Lentes de contato</div><div class="c-row"><b></b>Horários</div></div>
+        </div>
+        <div class="card" style="--i:9;--bg:#173326;--tx:#fdf1f3;--ac:#f39ab0;--on-ac:#2b0d15;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1)">
+          <div class="c-logo">FL</div><div class="c-tag">Floricultura</div><div class="c-name">Flora Viva</div>
+          <div class="c-hl"><i></i>Montar buquê</div>
+          <div class="c-group"><div class="c-row"><b></b>Entrega no dia</div><div class="c-row"><b></b>Pagar com Pix</div><div class="c-row"><b></b>Datas especiais</div></div>
         </div>
       </div>
 
-      <div class="phones" aria-hidden="true">
-        <div class="phone p1"><div class="screen">
-          <div class="logo">G22</div>
-          <div class="tag">Desde 2009</div>
-          <div class="name">Garagem 22</div>
-          <div class="desc">Funilaria e pintura automotiva.</div>
-          <div class="hl"><i></i>Orçamento no WhatsApp</div>
-          <div class="group"><div class="row"><b></b>Serviços</div><div class="row"><b></b>Como chegar</div><div class="row"><b></b>Instagram</div></div>
-        </div></div>
-        <div class="phone p2"><div class="screen">
-          <div class="logo">FS</div>
-          <div class="tag">Feito à mão</div>
-          <div class="name">Ateliê Flor de Sal</div>
-          <div class="desc">Cerâmica e utilidades para casa.</div>
-          <div class="hl"><i></i>Ver catálogo</div>
-          <div class="group"><div class="row"><b></b>Comprar na Shopee</div><div class="row"><b></b>Pagar com Pix</div><div class="row"><b></b>Horários</div></div>
-        </div></div>
-        <div class="phone p3"><div class="screen">
-          <div class="logo">SK</div>
-          <div class="tag">Aberto agora</div>
-          <div class="name">Sushi Kaze</div>
-          <div class="desc">Temakis e combinados.</div>
-          <div class="hl"><i></i>Pedir no iFood</div>
-          <div class="group"><div class="row"><b></b>Cardápio</div><div class="row"><b></b>Retirar no balcão</div><div class="row"><b></b>Cupom de 10%</div></div>
-        </div></div>
+      <div class="hero-actions">
+        <span class="cta-ring"><a class="btn btn-primary" href="#como-ter">Quero a minha</a></span>
+        <a class="btn btn-ghost" id="back-to-store" href="#" hidden>Voltar à loja</a>
+        <div class="scribble note-cta" aria-hidden="true">
+          sem app, só um link
+          <svg viewBox="0 0 40 30"><path class="draw" d="M2 4 C 14 6, 26 14, 34 26"/><path class="draw" d="M34 26 L 24 23 M34 26 L 35 15"/></svg>
+        </div>
       </div>
     </section>
   </div>
 
     <section class="block" id="recursos">
-      <h2 class="reveal">O que a sua página pode ter</h2>
-      <p class="intro reveal">Cada loja escolhe os botões que fazem sentido para o seu negócio e muda o que quiser pelo painel, a qualquer hora.</p>
+      <div class="rec-grid">
+        <div class="rec-head">
+          <span class="eyebrow reveal">Recursos</span>
+          <h2 class="reveal">O que a sua página pode ter</h2>
+          <p class="intro reveal">Cada loja escolhe os botões que fazem sentido para o seu negócio e muda o que quiser pelo painel, a qualquer hora.</p>
+          <div class="demo" id="demo" aria-live="polite">
+            <div class="demo-phone"><div class="demo-screen">
 
-      <div class="features" data-reveal>
-        <div class="feature">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
-          <h3>WhatsApp com mensagem pronta</h3>
-          <p><span class="d-long">O cliente toca e a conversa já abre com o texto que você escolheu.</span><span class="d-short">A conversa já abre com o seu texto.</span></p>
+              <div class="ds ds-wa is-on" data-k="1">
+                <div class="wa-top"><span class="wa-av">GB</span><div><b>Café Grão Bom</b><small>online</small></div></div>
+                <div class="wa-body"><span class="wa-day">Hoje</span><span class="wa-hint">O cliente tocou em "Fazer encomenda" na sua página</span></div>
+                <div class="wa-input"><span class="wa-field">Olá! Vim pelo Instagram e quero encomendar um bolo para sábado.<span class="caret"></span></span><span class="wa-send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></span></div>
+              </div>
+
+              <div class="ds ds-cat" data-k="2">
+                <div class="cat-head"><b>Cardápio</b><span>PDF · 4 páginas</span></div>
+                <div class="cat-tabs"><i>Cafés</i><i>Doces</i><i>Salgados</i></div>
+                <div class="cat-item"><span class="cat-thumb" style="background:#7a4a2a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg></span><span><b>Cappuccino da casa</b><small>Canela e chocolate</small></span><em>R$ 12</em></div>
+                <div class="cat-item"><span class="cat-thumb" style="background:#c0796a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20M12 8V5"/></svg></span><span><b>Bolo de cenoura</b><small>Fatia com cobertura</small></span><em>R$ 14</em></div>
+                <div class="cat-item"><span class="cat-thumb" style="background:#c99a4b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c2-6 14-6 16 0-2 3-14 3-16 0Z"/><path d="M9 11l1 5M15 11l-1 5"/></svg></span><span><b>Croissant</b><small>Manteiga, feito hoje</small></span><em>R$ 9</em></div>
+                <div class="cat-item"><span class="cat-thumb" style="background:#4b5d3a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg></span><span><b>Coado na hora</b><small>Grão do sul de Minas</small></span><em>R$ 8</em></div>
+                <div class="cat-pages"><i></i><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="ds ds-loc" data-k="3">
+                <span class="ds-label">Como chegar</span>
+                <div class="map"><span class="park"></span><span class="pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg></span></div>
+                <div class="route"><i>Abrir no Waze</i><i>Google Maps</i></div>
+                <div class="hours"><span class="dot"></span>Aberto agora<small>fecha às 19h</small></div>
+                <div class="pix"><small>Chave Pix</small><b>cafe.graobom@email.com</b><i>Copiar</i></div>
+              </div>
+
+              <div class="ds ds-brand" data-k="4">
+                <div class="br-logo">GB</div>
+                <div class="br-name">Café Grão Bom</div>
+                <div class="br-desc">Cafés especiais e doces da casa.</div>
+                <div class="br-hl"><i></i>Fazer encomenda</div>
+                <div class="br-group"><div class="br-row"><b></b>Cardápio</div><div class="br-row"><b></b>Como chegar</div><div class="br-row"><b></b>Instagram</div></div>
+                <div class="br-picker"><span>Teste uma cor</span>
+                  <button type="button" class="br-chip" aria-pressed="true" aria-label="Marrom" style="--c:#7a4a2a" data-acc="#7a4a2a" data-bg="#f7f1e8" data-ink="#2b1d16" data-card="#ffffff" data-line="#efe6da"></button>
+                  <button type="button" class="br-chip" aria-pressed="false" aria-label="Verde" style="--c:#2f5d46" data-acc="#2f5d46" data-bg="#e9efe6" data-ink="#1d2a1f" data-card="#ffffff" data-line="#dbe4d7"></button>
+                  <button type="button" class="br-chip" aria-pressed="false" aria-label="Rosa" style="--c:#d7263d" data-acc="#d7263d" data-bg="#fff5f3" data-ink="#2a1513" data-card="#ffffff" data-line="#f5dcd8"></button>
+                  <button type="button" class="br-chip" aria-pressed="false" aria-label="Escuro" style="--c:#f4b442" data-acc="#f4b442" data-bg="#141414" data-ink="#ffffff" data-card="rgba(255,255,255,.06)" data-line="rgba(255,255,255,.1)"></button>
+                </div>
+              </div>
+
+              <div class="ds ds-st" data-k="5">
+                <span class="ds-label">Últimos 7 dias · exemplo</span>
+                <div class="st-kpis"><div class="st-kpi"><small>Visitas</small><b>1.248</b></div><div class="st-kpi"><small>Cliques</small><b>532</b></div><div class="st-kpi"><small>Taxa</small><b>43%</b></div></div>
+                <div class="st-chart"><small>Melhor dia: <b>sábado</b></small>
+                  <div class="bars"><i style="--h:38%"></i><i style="--h:46%"></i><i style="--h:41%"></i><i style="--h:58%"></i><i style="--h:72%"></i><i class="top" style="--h:100%"></i><i style="--h:63%"></i></div>
+                  <div class="days"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div>
+                </div>
+                <div class="st-top">
+                  <div class="st-row">WhatsApp<em>48%</em><i style="--w:48%"></i></div>
+                  <div class="st-row">Cardápio<em>31%</em><i style="--w:31%"></i></div>
+                  <div class="st-row">Como chegar<em>21%</em><i style="--w:21%"></i></div>
+                </div>
+              </div>
+
+              <div class="ds ds-share" data-k="6">
+                <div class="wa-top"><span class="wa-av" style="background:#cdd6dc">AN</span><div><b>Ana</b><small>online</small></div></div>
+                <div class="wa-body">
+                  <span class="wa-day">Hoje</span>
+                  <div class="bubble">
+                    <div class="og"><div class="og-img"><i>GB</i><b>Café Grão Bom</b></div><div class="og-txt"><b>Café Grão Bom · Links</b><small>Cafés especiais e doces da casa.</small></div></div>
+                    <p>Olha esse café que eu te falei!</p><time>10:42</time>
+                  </div>
+                </div>
+                <div class="wa-input"><span class="wa-field" style="color:#8696a0">Mensagem</span><span class="wa-send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></span></div>
+              </div>
+
+            </div></div>
+            <p class="demo-cap" id="demo-cap"><b>Exemplo:</b> toque num recurso para ver no celular</p>
+          </div>
         </div>
-        <div class="feature">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
-          <h3>Catálogo, cardápio e fotos</h3>
-          <p><span class="d-long">PDF que abre dentro da página, carrossel de fotos e vagas de emprego.</span><span class="d-short">PDF na própria página, fotos e vagas.</span></p>
-        </div>
-        <div class="feature">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-          <h3>Localização, horários e Pix</h3>
-          <p><span class="d-long">Rotas no Waze e no Google Maps, aviso de aberto ou fechado e chave Pix com QR Code.</span><span class="d-short">Rotas no mapa, aviso de aberto e Pix.</span></p>
-        </div>
-        <div class="feature">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/></svg></span>
-          <h3>Com a cara da sua marca</h3>
-          <p><span class="d-long">Sua logo, suas cores, foto de fundo e o formato dos botões.</span><span class="d-short">Sua logo, suas cores e foto de fundo.</span></p>
-        </div>
-        <div class="feature">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
-          <h3>Estatísticas de acesso</h3>
-          <p><span class="d-long">Visitas, cliques em cada botão, melhor dia da semana e de onde vêm os visitantes.</span><span class="d-short">Visitas, cliques e de onde vêm.</span></p>
-        </div>
-        <div class="feature">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-          <h3>Abre rápido no celular</h3>
-          <p><span class="d-long">Feita para quem chega pelo link da bio, com prévia bonita ao compartilhar no WhatsApp.</span><span class="d-short">Feita para o link da bio.</span></p>
-        </div>
+        <ol class="features" data-reveal>
+        <li class="feature">
+          <button type="button" class="f-btn" data-k="1" aria-controls="demo" aria-pressed="false">
+          <span class="f-num">01</span>
+          <div><h3>WhatsApp com mensagem pronta</h3><p><span class="d-long">O cliente toca e a conversa já abre com o texto que você escolheu.</span><span class="d-short">A conversa já abre com o seu texto.</span></p></div>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></button>
+        </li>
+        <li class="feature">
+          <button type="button" class="f-btn" data-k="2" aria-controls="demo" aria-pressed="false">
+          <span class="f-num">02</span>
+          <div><h3>Catálogo, cardápio e fotos</h3><p><span class="d-long">PDF que abre dentro da página, carrossel de fotos e vagas de emprego.</span><span class="d-short">PDF na própria página, fotos e vagas.</span></p></div>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span></button>
+        </li>
+        <li class="feature">
+          <button type="button" class="f-btn" data-k="3" aria-controls="demo" aria-pressed="false">
+          <span class="f-num">03</span>
+          <div><h3>Localização, horários e Pix</h3><p><span class="d-long">Rotas no Waze e no Google Maps, aviso de aberto ou fechado e chave Pix com QR Code.</span><span class="d-short">Rotas no mapa, aviso de aberto e Pix.</span></p></div>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span></button>
+        </li>
+        <li class="feature">
+          <button type="button" class="f-btn" data-k="4" aria-controls="demo" aria-pressed="false">
+          <span class="f-num">04</span>
+          <div><h3>Com a cara da sua marca</h3><p><span class="d-long">Sua logo, suas cores, foto de fundo e o formato dos botões.</span><span class="d-short">Sua logo, suas cores e foto de fundo.</span></p></div>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/></svg></span></button>
+        </li>
+        <li class="feature">
+          <button type="button" class="f-btn" data-k="5" aria-controls="demo" aria-pressed="false">
+          <span class="f-num">05</span>
+          <div><h3>Estatísticas de acesso</h3><p><span class="d-long">Visitas, cliques em cada botão, melhor dia da semana e de onde vêm os visitantes.</span><span class="d-short">Visitas, cliques e de onde vêm.</span></p></div>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span></button>
+        </li>
+        <li class="feature">
+          <button type="button" class="f-btn" data-k="6" aria-controls="demo" aria-pressed="false">
+          <span class="f-num">06</span>
+          <div><h3>Abre rápido no celular</h3><p><span class="d-long">Feita para quem chega pelo link da bio, com prévia bonita ao compartilhar no WhatsApp.</span><span class="d-short">Feita para o link da bio.</span></p></div>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></button>
+        </li>
+        </ol>
       </div>
     </section>
 
@@ -975,6 +1352,7 @@
           </span>
         </a>
         <div class="steps-body">
+        <span class="eyebrow">Como funciona</span>
         <h2>Como ter a sua</h2>
         <p class="intro">Cada página é montada sob medida. O primeiro passo é conversar sobre o que a sua loja precisa.</p>
         <ol class="steps" data-reveal>
@@ -998,7 +1376,7 @@
         </div>
         <div class="card-brand" aria-label="LinksVi">
           <img class="mark" src="assets/brand/linksvi-mark.png" alt="">
-          <img class="word" src="assets/brand/linksvi-wordmark-light.png" alt="LinksVi">
+          <img class="word" src="assets/brand/linksvi-wordmark.png" alt="LinksVi">
         </div>
       </div>
     </section>
@@ -1043,22 +1421,113 @@
     els.forEach(function (el) { io.observe(el); });
   })();
 
-  // Destaque automático percorrendo os recursos
+
+  // Vitrine curva: os cartões correm devagar para a esquerda, como o lado de dentro de um cilindro.
+  // Dá para arrastar (mouse ou dedo) e soltar com impulso.
   (function () {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var items = document.querySelectorAll('.features .feature');
-    if (!items.length) return;
-    var i = 0, timer = null;
-    function step() {
-      items.forEach(function (el, k) { el.classList.toggle('is-lit', k === i); });
-      i = (i + 1) % items.length;
+    var reel = document.getElementById('reel');
+    if (!reel) return;
+    var cards = Array.prototype.slice.call(reel.querySelectorAll('.card'));
+    var N = cards.length;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var speed = reduce ? 0 : 38;               // px por segundo
+    var pitch = 214, half = 720, offset = 4.5 * 214, vel = 0;
+    var dragging = false, lastX = 0, lastT = 0, moved = 0, visible = true, raf = 0, prev = 0;
+
+    function measure() {
+      pitch = parseFloat(getComputedStyle(reel).getPropertyValue('--pitch')) || 214;
+      half = Math.max(reel.clientWidth / 2, 1);
     }
-    function start() { if (!timer) { step(); timer = setInterval(step, 1800); } }
-    function stop() { clearInterval(timer); timer = null; items.forEach(function (el) { el.classList.remove('is-lit'); }); }
-    var wrap = document.querySelector('.features');
+    function layout() {
+      var span = N * pitch;
+      for (var i = 0; i < N; i++) {
+        var t = ((i * pitch - offset) % span + span) % span;
+        if (t > span / 2) t -= span;
+        var q = t / half;
+        var d = Math.min(Math.abs(q), 1.5);
+        var x = t * (1 + 0.1 * q * q);         // abre espaço nas bordas
+        var ry = q * 30;                       // a borda de fora vem para frente
+        var s = 1 + 0.14 * d * d;              // cartões das pontas ficam maiores
+        var y = -8 * d * d;
+        cards[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotateY(' + ry.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
+      }
+    }
+    function frame(now) {
+      var dt = Math.min((now - prev) / 1000, 0.05);
+      prev = now;
+      if (!dragging) {
+        if (Math.abs(vel) > 2) { offset += vel * dt; vel *= Math.pow(0.05, dt); } else { vel = 0; }
+        offset += speed * dt;
+      }
+      layout();
+      raf = (visible && !document.hidden) ? requestAnimationFrame(frame) : 0;
+    }
+    function start() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
+
+    reel.addEventListener('pointerdown', function (e) {
+      dragging = true; moved = 0; vel = 0; lastX = e.clientX; lastT = performance.now();
+      reel.classList.add('dragging');
+      try { reel.setPointerCapture(e.pointerId); } catch (err) {}
+      start();
+    });
+    reel.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var now = performance.now(), dx = e.clientX - lastX, dt = Math.max((now - lastT) / 1000, 0.001);
+      offset -= dx; moved += Math.abs(dx);
+      vel = -dx / dt * 0.6 + vel * 0.4;
+      lastX = e.clientX; lastT = now;
+    });
+    function end() { if (!dragging) return; dragging = false; reel.classList.remove('dragging'); if (performance.now() - lastT > 80) vel = 0; }
+    reel.addEventListener('pointerup', end);
+    reel.addEventListener('pointercancel', end);
+
+    window.addEventListener('resize', function () { measure(); layout(); });
+    document.addEventListener('visibilitychange', start);
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { threshold: 0.3 }).observe(wrap);
-    } else { start(); }
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(reel);
+    }
+    measure();
+    layout();
+    start();
+  })();
+
+  // Recursos: tocar num item troca o exemplo no celular
+  (function () {
+    var list = document.querySelector('.features');
+    var demo = document.getElementById('demo');
+    if (!list || !demo) return;
+    var btns = Array.prototype.slice.call(list.querySelectorAll('.f-btn'));
+    var screens = Array.prototype.slice.call(demo.querySelectorAll('.ds'));
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show(k, fromUser) {
+      btns.forEach(function (b) {
+        var on = b.getAttribute('data-k') === String(k);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.parentNode.classList.toggle('is-active', on);
+      });
+      screens.forEach(function (sc) { sc.classList.toggle('is-on', sc.getAttribute('data-k') === String(k)); });
+      list.classList.add('has-active');
+      if (fromUser && window.matchMedia('(max-width: 899px)').matches) {
+        var r = demo.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) demo.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      }
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-k'), true); }); });
+    show(1, false);
+
+    // Bolinhas de cor dentro do exemplo "Com a cara da sua marca"
+    var brand = demo.querySelector('.ds-brand');
+    var chips = Array.prototype.slice.call(demo.querySelectorAll('.br-chip'));
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+        brand.style.setProperty('--b-acc', c.getAttribute('data-acc'));
+        brand.style.setProperty('--b-bg', c.getAttribute('data-bg'));
+        brand.style.setProperty('--b-ink', c.getAttribute('data-ink'));
+        brand.style.setProperty('--b-card', c.getAttribute('data-card'));
+        brand.style.setProperty('--b-line', c.getAttribute('data-line'));
+      });
+    });
   })();
 
   document.getElementById('year').textContent = new Date().getFullYear();

@@ -19,6 +19,7 @@
 
   // ICONS
   const LINK_ICONS = {
+    agenda: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg>`,
     instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none"/></svg>`,
     tiktok: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v10.5a3.5 3.5 0 1 1-3-3.46V3z"/><path d="M14 6.4c1.4 1.6 3 2.2 5 2.2V5c-2 0-3.6-.7-5-1.8"/></svg>`,
     shopee: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>`,
@@ -93,6 +94,19 @@
     } catch (e) {
       return { data: null, error: e };
     }
+  }
+  // Traduz a falha do upload em algo que diga a causa real (antes sempre culpava o bucket).
+  function uploadErrorText(e, what) {
+    const msg = String((e && e.message) || e || '');
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+    if (local && /\((404|405|501)\)|Failed to fetch|NetworkError/i.test(msg))
+      return `No servidor local (Live Server) não dá para enviar ${what}: o envio passa pela Vercel. Teste no site publicado.`;
+    if (/não configurado no servidor/i.test(msg))
+      return `O servidor ainda não tem a chave SUPABASE_SERVICE_ROLE_KEY. Cadastre-a em Vercel → Settings → Environment Variables e faça um novo deploy.`;
+    if (/Senha não informada/i.test(msg)) return `Envio cancelado: a senha não foi informada.`;
+    if (/senha|401|não autorizado|unauthori/i.test(msg))
+      return `A senha não confere. Tente de novo com a senha da loja.`;
+    return `Não foi possível enviar ${what}.` + (msg ? ` Detalhe: ${msg}` : '');
   }
   let storeConfig = {
     logoUrl: "",
@@ -429,11 +443,13 @@
   // (link list) and "Estatísticas" — only one is shown at a time so each
   // screen stays focused; the live phone preview stays visible either way.
   function switchMainTab(tab) {
-    const panels = ['appearance', 'links', 'stats'];
+    const panels = ['agenda', 'appearance', 'links', 'stats'];
+    if (!document.getElementById(`tab-panel-${tab}`)) tab = 'links';
     panels.forEach((t) => {
       const panel = document.getElementById(`tab-panel-${t}`);
       const btn = document.getElementById(`main-tab-btn-${t}`);
       const isTarget = t === tab;
+      if (!panel || !btn) return;
 
       if (isTarget) {
         panel.classList.remove('tab-panel-hidden');
@@ -445,6 +461,9 @@
         }
         if (t === 'stats') {
           loadAnalyticsData();
+        }
+        if (t === 'agenda' && typeof agendaOnShow === 'function') {
+          agendaOnShow();
         }
       } else {
         panel.classList.add('tab-panel-hidden');
@@ -1113,6 +1132,7 @@
           scheduleData: parsed.scheduleData || null,
           socialPosition: parsed.socialPosition || "top",
           socialLinks: parsed.socialLinks || {},
+          booking: parsed.booking || null, // agenda online (profissionais, serviços, horários)
           stats: parsed.stats || { views: 0, clicks: {} }
         };
 
@@ -1256,6 +1276,18 @@
     if (typeof initStoreScheduleContainer === 'function') {
       initStoreScheduleContainer(storeConfig.scheduleData || null);
     }
+  }
+
+  // Endereço público da tela de agendamento da loja ativa
+  function getBookingPublicUrl() {
+    const domain = localStorage.getItem('linksvi_domain') || window.location.origin;
+    const isLocal = domain.includes("127.0.0.1") || domain.includes("localhost") || window.location.hostname.includes("127.0.0.1") || window.location.hostname.includes("localhost");
+    if (!activeStore) return '';
+    if (isLocal) {
+      const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/')) || '';
+      return `${window.location.origin}${basePath}/agendar.html?store=${encodeURIComponent(activeStore)}`;
+    }
+    return `${domain}/${encodeURIComponent(activeStore)}/agendar`;
   }
 
   // CONFIG PUBLIC LINK DISPLAY
@@ -1693,7 +1725,7 @@
       }
     } catch (e) {
       console.error(e);
-      showAlert("Erro no Upload", "Não foi possível enviar a imagem. Verifique se o bucket 'logos' está criado no Supabase e configurado como Público.");
+      showAlert("Erro no Upload", uploadErrorText(e, "a imagem"));
       showToast("Erro no envio do logotipo.", "error");
       // Remove loader and restore previous preview
       previewLogo();
@@ -1752,7 +1784,7 @@
       console.error(e);
       statusLabel.textContent = "Erro no envio";
       statusLabel.style.color = "var(--danger)";
-      showAlert("Erro no Upload", "Não foi possível enviar o PDF. Verifique se o bucket 'logos' está criado no Supabase e configurado como Público.");
+      showAlert("Erro no Upload", uploadErrorText(e, "o PDF"));
       showToast("Erro no envio do PDF.", "error");
     }
   }
@@ -1975,6 +2007,7 @@
   }
 
   function renderLinksList() {
+    if (typeof syncAgendaTab === 'function') setTimeout(syncAgendaTab, 0);
     const container = document.getElementById('links-container');
     const emptyState = document.getElementById('links-empty-state');
     
@@ -2101,19 +2134,10 @@
 
         const ctr = totalViews > 0 ? ((linkClicks / totalViews) * 100).toFixed(1) : '0.0';
 
-        if (linkClicks > 0) {
-          ctrBadgeHTML = `<span class="link-stats-badge" title="${linkClicks.toLocaleString('pt-BR')} cliques registrados (${ctr}% de conversão sobre as visualizações da página)" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); white-space: nowrap;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-            <span>${linkClicks.toLocaleString('pt-BR')} ${linkClicks === 1 ? 'clique' : 'cliques'}</span>
-            <span style="opacity: 0.4;">•</span>
-            <span>CTR ${ctr}%</span>
-          </span>`;
-        } else {
-          ctrBadgeHTML = `<span class="link-stats-badge" title="Nenhum clique registrado ainda neste botão" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; background: rgba(148, 163, 184, 0.12); color: #64748b; white-space: nowrap;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-            <span>0 cliques</span>
-          </span>`;
-        }
+        ctrBadgeHTML = `<div class="lk-stats${linkClicks > 0 ? '' : ' is-zero'}" title="${linkClicks.toLocaleString('pt-BR')} cliques (${ctr}% das visitas da página)">
+            <strong>${linkClicks.toLocaleString('pt-BR')}</strong>
+            <small>${linkClicks === 1 ? 'clique' : 'cliques'}${linkClicks > 0 ? ' · ' + ctr + '%' : ''}</small>
+          </div>`;
       }
 
       if (link.image === 'divisor' || link.type === 'section') {
@@ -2158,32 +2182,37 @@
             ${Array.isArray(link.images) && link.images.length > 0 ? `<span class="link-item-badge" style="background-color: rgba(94, 23, 235, 0.1); color: var(--brand-purple);">${link.images.length} foto${link.images.length > 1 ? 's' : ''} • ${link.displayCount == 3 ? 'Pequeno' : link.displayCount == 2 ? 'Médio' : 'Grande'}</span>` : ''}
           </div>
           ${link.subtitle ? `<div class="link-item-subtitle" style="font-size: 12.5px; color: var(--text-muted); font-weight: 500;">${escapeHtml(link.subtitle)}</div>` : ''}
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 3px;">
-            <div class="link-item-url" style="margin-top: 0;">${urlSubtitle}</div>
-            ${ctrBadgeHTML}
-          </div>
+          <div class="link-item-url">${urlSubtitle}</div>
         </div>
+        ${ctrBadgeHTML}
         <div class="link-item-controls">
           <button class="btn-control toggle-active ${isLinkActive ? '' : 'inactive'}" onclick="toggleLinkActive(${index})" title="${isLinkActive ? 'Desativar Link (Ocultar da página)' : 'Ativar Link (Exibir na página)'}">
             ${isLinkActive 
               ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' 
               : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'}
           </button>
-          <button class="btn-control" onclick="moveLink(${index}, -1)" title="Mover para cima" ${index === 0 ? 'disabled style="opacity:0.2; cursor:not-allowed;"' : ''}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+          <button class="btn-control lk-edit" onclick="openLinkModal(${index})" title="Editar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
           </button>
-          <button class="btn-control" onclick="moveLink(${index}, 1)" title="Mover para baixo" ${index === storeConfig.links.length - 1 ? 'disabled style="opacity:0.2; cursor:not-allowed;"' : ''}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <button class="btn-control" onclick="duplicateLink(${index})" title="Duplicar Link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </button>
-          <button class="btn-control" onclick="openLinkModal(${index})" title="Editar">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-          </button>
-          <button class="btn-control delete" onclick="deleteLink(${index})" title="Deletar">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-          </button>
+          <details class="lk-more">
+            <summary class="btn-control" title="Mais ações" aria-label="Mais ações">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+            </summary>
+            <div class="lk-menu" role="menu">
+              <button type="button" role="menuitem" onclick="this.closest('details').open=false; moveLink(${index}, -1)" ${index === 0 ? 'disabled' : ''}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 15l-6-6-6 6"/></svg>Mover para cima
+              </button>
+              <button type="button" role="menuitem" onclick="this.closest('details').open=false; moveLink(${index}, 1)" ${index === storeConfig.links.length - 1 ? 'disabled' : ''}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>Mover para baixo
+              </button>
+              <button type="button" role="menuitem" onclick="this.closest('details').open=false; duplicateLink(${index})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Duplicar
+              </button>
+              <button type="button" role="menuitem" class="is-danger" onclick="this.closest('details').open=false; deleteLink(${index})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Excluir
+              </button>
+            </div>
+          </details>
         </div>
       `;
       container.appendChild(item);
@@ -2192,6 +2221,12 @@
     updateAdminLinksCount();
     filterAdminLinksList(false);
   }
+
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.lk-more[open]').forEach(function (d) {
+      if (!d.contains(e.target)) d.open = false;
+    });
+  });
 
   function updateAdminLinksCount() {
     const countBadge = document.getElementById('admin-links-count-badge');
@@ -5199,6 +5234,18 @@
     }
   }
 
+  // Balão do ícone: perto das bordas da grade, alinha pela borda para não ser cortado
+  document.addEventListener('mouseover', function (e) {
+    const opt = e.target.closest && e.target.closest('.icon-option');
+    if (!opt) return;
+    const grid = opt.parentElement.getBoundingClientRect();
+    const r = opt.getBoundingClientRect();
+    const half = Math.min(110, ((opt.getAttribute('data-title') || '').length * 5.6 + 16) / 2);
+    const mid = r.left + r.width / 2;
+    opt.classList.toggle('tip-l', mid - half < grid.left);
+    opt.classList.toggle('tip-r', mid - half >= grid.left && mid + half > grid.right);
+  });
+
   function clearIconSearch() {
     const searchInput = document.getElementById('icon-search-input');
     if (searchInput) {
@@ -5237,6 +5284,7 @@
       else if (iconName === 'cupom') labelInput.value = "Cupom de Desconto";
       else if (iconName === 'horario') labelInput.value = "Horários de Atendimento";
       else if (iconName === 'vcard') labelInput.value = "Salvar Contato na Agenda";
+      else if (iconName === 'agenda') labelInput.value = "Agendar Horário";
       else if (iconName === 'vagas') labelInput.value = "Vagas de Emprego";
       else if (iconName === 'shopee') labelInput.value = "Shopee";
       else if (iconName === 'mapa') labelInput.value = "Como Chegar";
@@ -5306,7 +5354,10 @@
     }
 
     // Handle builders and URL readonly status
-    if (iconName === 'whatsapp' || iconName === 'email' || iconName === 'telefone' || iconName === 'pix' || iconName === 'horario' || iconName === 'vcard' || iconName === 'vagas' || iconName === 'cupom' || iconName === 'divisor') {
+    if (iconName === 'agenda') {
+      urlInput.value = getBookingPublicUrl();
+    }
+    if (iconName === 'whatsapp' || iconName === 'email' || iconName === 'telefone' || iconName === 'pix' || iconName === 'horario' || iconName === 'vcard' || iconName === 'agenda' || iconName === 'vagas' || iconName === 'cupom' || iconName === 'divisor') {
       urlInput.setAttribute('readonly', 'true');
       urlInput.style.backgroundColor = 'var(--bg-light)';
       urlInput.style.cursor = 'not-allowed';
@@ -6227,6 +6278,9 @@
       linkData.type = 'horario';
       linkData.scheduleData = getScheduleFromBuilder();
       linkData.url = '#';
+    } else if (selectedIconType === 'agenda') {
+      linkData.type = 'agenda';
+      linkData.url = getBookingPublicUrl();
     } else if (selectedIconType === 'vcard') {
       linkData.type = 'vcard';
       linkData.vcardData = {
