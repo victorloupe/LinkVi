@@ -5564,3 +5564,11 @@ details.lk-more[open] > summary { background: rgba(18, 16, 22, .08) !important; 
   .ag-pro-on { grid-column: 2; grid-row: 2; }
   .ag-pro .ag-pro-val .ag-hour { grid-template-columns: 1fr; }
 }
+
+/* Semana: filtros de situação e profissional */
+.ag-week-tools { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .ag-week-tools { width: 100%; }
+  .ag-week-tools .ag-select { flex: 1; }
+  .ag-week-tools .ag-btn { flex: 1 0 100%; justify-content: center; }
+}

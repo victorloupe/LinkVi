@@ -31,6 +31,7 @@
     view: 'pedidos',
     weekOffset: 0,
     proFilter: 'all',
+    statusFilter: 'ok', // ok = confirmados | wait = aguardando | cancel = cancelados | all = todos
     bookings: [],
     blocks: [],
     loading: false,
@@ -484,14 +485,28 @@
       }).join('')}</div>`;
   }
 
+  const AG_STATUS_FILTER = {
+    ok: { label: 'Confirmados', st: ['confirmado', 'concluido', 'faltou'] },
+    wait: { label: 'Aguardando', st: ['pendente'] },
+    cancel: { label: 'Cancelados', st: ['cancelado', 'recusado'] },
+    all: { label: 'Todos', st: null }
+  };
+  function agWeekSum(n, active) {
+    const f = AG.statusFilter;
+    if (f === 'cancel') return n ? `${n} cancelado(s) ou recusado(s) nesta semana` : 'Nenhum cancelamento nesta semana';
+    if (f === 'wait') return n ? `${n} pedido(s) aguardando aprovação nesta semana` : 'Nenhum pedido aguardando nesta semana';
+    if (f === 'all') return n ? `${n} agendamento(s) nesta semana, de todas as situações` : 'Nenhum agendamento nesta semana';
+    return n ? `${n} horário(s) confirmado(s) nesta semana` : 'Nenhum horário confirmado nesta semana';
+  }
   function agRenderWeek() {
     const wk = agWeekStart(AG.weekOffset), end = agAddDays(wk, 6), today = agToday();
     const pros = agActivePros();
     const multi = pros.length > 1;
     const inWeek = (iso) => { const k = agLocal(iso).key; return k >= wk && k <= end; };
     const byPro = (pid) => AG.proFilter === 'all' || pid === AG.proFilter || pid == null;
-    const bookings = AG.bookings.filter((b) => inWeek(b.starts_at) && byPro(b.pro_id));
-    const blocks = AG.blocks.filter((k) => byPro(k.pro_id));
+    const sf = AG_STATUS_FILTER[AG.statusFilter] || AG_STATUS_FILTER.ok;
+    const bookings = AG.bookings.filter((b) => inWeek(b.starts_at) && byPro(b.pro_id) && (!sf.st || sf.st.indexOf(b.status) >= 0));
+    const blocks = AG.statusFilter === 'cancel' ? [] : AG.blocks.filter((k) => byPro(k.pro_id));
     const active = bookings.filter((b) => b.status === 'pendente' || b.status === 'confirmado').length;
 
     let html = `<div class="ag-week-bar">
@@ -502,11 +517,12 @@
           ${AG.weekOffset !== 0 ? '<button type="button" class="ag-link-btn" data-act="week" data-d="0">Hoje</button>' : ''}
         </div>
         <div class="ag-week-tools">
-          ${multi ? `<select class="ag-select" data-act="pro-filter" aria-label="Filtrar por profissional"><option value="all">Todos</option>${pros.map((p) => `<option value="${agEsc(p.id)}"${AG.proFilter === p.id ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select>` : ''}
+          <select class="ag-select" data-act="status-filter" aria-label="Filtrar por situação">${Object.keys(AG_STATUS_FILTER).map((k) => `<option value="${k}"${AG.statusFilter === k ? ' selected' : ''}>${AG_STATUS_FILTER[k].label}</option>`).join('')}</select>
+          ${multi ? `<select class="ag-select" data-act="pro-filter" aria-label="Filtrar por profissional"><option value="all">Todos os profissionais</option>${pros.map((p) => `<option value="${agEsc(p.id)}"${AG.proFilter === p.id ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select>` : ''}
           <button type="button" class="ag-btn ag-btn--ghost" data-act="block-toggle">${AG.blockForm ? 'Fechar' : 'Bloquear horário'}</button>
         </div>
       </div>
-      <p class="ag-week-sum">${active ? `${active} horário(s) marcado(s) nesta semana` : 'Nenhum horário marcado nesta semana'}${AG.loading ? ' · atualizando…' : ''}</p>`;
+      <p class="ag-week-sum">${agWeekSum(bookings.length, active)}${AG.loading ? ' · atualizando…' : ''}</p>`;
 
     if (AG.blockForm) {
       html += `<form class="ag-block-form" data-act="block-form">
@@ -533,7 +549,7 @@
       const hoursTxt = ivs.length ? ivs.map((iv) => iv[0] + '–' + iv[1]).join(', ') : 'Fechado';
       html += `<div class="ag-day${isToday ? ' is-today' : ''}${past ? ' is-past' : ''}">
         <div class="ag-day-head"><b>${AG_WD_LONG[agDow(key)]}, ${agDay(key)} ${AG_MON[agMon(key)]}</b>${isToday ? '<span class="ag-today">Hoje</span>' : ''}<small>${hoursTxt}</small></div>
-        ${rows.length ? rows.map((r) => r.t === 'b' ? agRowBooking(r.b, multi) : agRowBlock(r.k, r.s, r.e, multi)).join('') : `<div class="ag-day-empty">${ivs.length && !past ? 'Livre' : '—'}</div>`}
+        ${rows.length ? rows.map((r) => r.t === 'b' ? agRowBooking(r.b, multi) : agRowBlock(r.k, r.s, r.e, multi)).join('') : `<div class="ag-day-empty">${ivs.length && !past && (AG.statusFilter === 'ok' || AG.statusFilter === 'all') ? 'Livre' : '—'}</div>`}
       </div>`;
     }
     return html;
@@ -831,6 +847,8 @@
       agSave();
     } else if (t.getAttribute('data-act') === 'pro-filter') {
       AG.proFilter = t.value; agRender();
+    } else if (t.getAttribute('data-act') === 'status-filter') {
+      AG.statusFilter = t.value; agRender();
     }
   }
 
