@@ -152,6 +152,8 @@
   .link-btn { border: 0; background: none; color: #b91c1c; font-weight: 600; font-size: 13.5px; padding: 4px 0; }
 
   .note { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 26px; line-height: 1.45; }
+  .mine-note b { color: var(--ink-2); }
+  .mine-note a { color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
   .center { text-align: center; padding: 60px 8px; color: var(--ink-2); line-height: 1.5; }
   .center h1 { margin-bottom: 10px; }
   .spin { width: 28px; height: 28px; border: 3px solid var(--hair); border-top-color: var(--acc); border-radius: 50%; margin: 0 auto 14px; animation: spin .8s linear infinite; }
@@ -240,7 +242,7 @@
         <input id="mine-phone" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" maxlength="15">
       </label>
       <div id="mine-list"></div>
-      <p class="note">Mostramos só dia, hora e serviço. Para cancelar, use o código que apareceu quando você agendou.</p>
+      <p class="note mine-note"><b>O que é o código?</b> É o número de 4 dígitos que apareceu quando você agendou. Neste aparelho ele já vem preenchido.<br>Perdeu o código? <span id="mine-help">Fale com a loja que ela cancela para você.</span></p>
     </section>
 
     <p class="powered">Feito com <a href="/sobre">LinksVi</a></p>
@@ -700,6 +702,10 @@
       if (mine) {
         var m = mem();
         if (!$('mine-phone').value && m.phone) $('mine-phone').value = maskPhone(m.phone);
+        var wa = store ? storeWhatsapp() : '';
+        $('mine-help').innerHTML = wa
+          ? '<a href="https://wa.me/' + wa + '?text=' + encodeURIComponent('Olá! Preciso cancelar um horário que marquei pela página, mas perdi o código.') + '" target="_blank" rel="noopener">Fale com a loja no WhatsApp</a> que ela cancela para você.'
+          : 'Fale com a loja que ela cancela para você.';
         renderMine();
       }
     };
