@@ -129,27 +129,46 @@
   .actions .cta, .actions .ghost { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .wa { background: #1fa855 !important; color: #fff !important; }
 
-  .appt { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: 56px 1fr; gap: 4px 14px; margin-bottom: 10px; }
-  .appt .date { grid-row: 1 / span 3; background: var(--paper); border-radius: 12px; text-align: center; padding: 8px 0; align-self: start; }
-  .appt .date small { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .appt .date b { font-size: 21px; }
-  .appt .what { font-weight: 700; font-size: 15.5px; }
-  .appt .who { color: var(--muted); font-size: 13.5px; }
-  .appt .who b { color: var(--ink); font-weight: 650; }
   .mine-hello { display: flex; align-items: center; gap: 12px; background: var(--acc-soft); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
   .mine-hello b { display: block; font-size: 16px; color: var(--ink); }
   .mine-hello small { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 1px; line-height: 1.35; }
   .mine-av { width: 38px; height: 38px; border-radius: 50%; background: var(--acc); color: var(--acc-ink); display: grid; place-items: center; font-weight: 800; flex: none; }
-  .appt .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-  .appt .cancel-form { grid-column: 2; display: flex; gap: 8px; margin-top: 8px; }
-  .appt .cancel-form input { width: 92px; font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--hair); letter-spacing: .2em; text-align: center; }
-  .appt .cancel-form input::placeholder { letter-spacing: normal; }
-  .appt .cancel-form button { border: 0; background: #b91c1c; color: #fff; border-radius: 999px; padding: 9px 14px; font-weight: 600; font-size: 13.5px; }
+  /* Cartão de horário (Meus horários) */
+  .appt { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); margin-bottom: 10px; overflow: hidden; }
+  .appt-main { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; padding: 14px 16px; align-items: start; }
+  .appt .date { background: var(--acc-soft); border-radius: 14px; text-align: center; padding: 8px 0 7px; line-height: 1.1; }
+  .appt .date small { display: block; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
+  .appt .date b { display: block; font-size: 23px; margin: 2px 0; }
+  .appt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .appt-time { font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+  .appt-time small { font-weight: 500; font-size: 13px; color: var(--muted); margin-left: 5px; display: inline-block; }
+  .appt-svc { font-weight: 650; font-size: 15px; margin-top: 2px; }
+  .appt-pro { display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-size: 13.5px; margin-top: 6px; }
+  .appt-pro i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 1px solid var(--hair); display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--ink-2); }
+  .appt-pro b { color: var(--ink); font-weight: 650; }
+  .appt.is-off { background: transparent; }
+  .appt.is-off .date { background: var(--paper); }
+  .appt.is-off .appt-time, .appt.is-off .appt-svc { color: var(--muted); }
+  .appt.is-off .appt-time { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .appt-foot { border-top: 1px solid var(--hair); }
+  .appt-cancel { width: 100%; border: 0; background: none; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #b91c1c; font-weight: 650; font-size: 14px; }
+  .appt-cancel svg { width: 16px; height: 16px; }
+  .appt-cancel:hover { background: #fef2f2; }
+  .cancel-box { border-top: 1px solid #fecaca; background: #fef2f2; padding: 14px 16px; }
+  .cancel-box p { margin: 0 0 10px; font-size: 13.5px; color: #7f1d1d; line-height: 1.4; }
+  .cancel-row { display: flex; gap: 8px; }
+  .cancel-row input { width: 96px; flex: none; font: inherit; font-size: 18px; font-weight: 700; padding: 10px 8px; border-radius: 12px; border: 1.5px solid #fecaca; background: #fff; letter-spacing: .25em; text-align: center; color: var(--ink); }
+  .cancel-row input::placeholder { letter-spacing: normal; font-weight: 500; font-size: 15px; }
+  .cancel-row input:focus { outline: none; border-color: #b91c1c; }
+  .cancel-row .yes { flex: 1; border: 0; background: #b91c1c; color: #fff; border-radius: 999px; padding: 10px 14px; font-weight: 700; font-size: 14px; }
+  .cancel-row .yes[disabled] { opacity: .6; }
+  .cancel-err { display: none; color: #b91c1c; font-size: 13px; font-weight: 600; margin-top: 8px; }
+  .cancel-err.on { display: block; }
+  .cancel-back { border: 0; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 600; padding: 10px 0 0; text-decoration: underline; text-underline-offset: 2px; }
   .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
   .pill.pendente { background: #fef3c7; color: #92400e; }
   .pill.confirmado, .pill.concluido { background: #dcfce7; color: #166534; }
   .pill.recusado, .pill.cancelado, .pill.faltou { background: #f1f1f1; color: #777; }
-  .link-btn { border: 0; background: none; color: #b91c1c; font-weight: 600; font-size: 13.5px; padding: 4px 0; }
 
   .note { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 26px; line-height: 1.45; }
   .mine-note b { color: var(--ink-2); }
@@ -664,12 +683,30 @@
           ? '<div class="mine-hello"><span class="mine-av">' + esc(first.charAt(0).toUpperCase()) + '</span><div><b>Olá, ' + esc(first) + '!</b><small>Estes são os seus horários. Não é você? Confira o telefone.</small></div></div>'
           : '';
         box.innerHTML = hello + rows.map(function (a) {
-          var w = fromInstant(Date.parse(a.starts_at)), canCancel = (a.status === 'pendente' || a.status === 'confirmado') && Date.parse(a.starts_at) > Date.now();
-          return '<div class="appt" data-id="' + esc(a.id) + '"><div class="date"><small>' + WD[dow(w.key)] + '</small><b>' + dayNum(w.key) + '</b><small>' + MON[monIdx(w.key)] + '</small></div>' +
-            '<div class="what">' + hm(w.m) + ' · ' + esc(a.service_name) + '</div><div class="who">' + (a.customer_name && a.customer_name !== first ? '<b>' + esc(a.customer_name) + '</b> · ' : '') + 'com ' + esc(a.pro_name) + '</div>' +
-            '<div class="row"><span class="pill ' + esc(a.status) + '">' + (STATUS_TXT[a.status] || esc(a.status)) + '</span>' +
-            (canCancel ? '<button class="link-btn" data-act="ask">Cancelar</button>' : '') + '</div>' +
-            (canCancel ? '<div class="cancel-form" hidden><input inputmode="numeric" maxlength="4" placeholder="Código" aria-label="Código de 4 dígitos" value="' + esc(codes[a.id] || '') + '"><button data-act="cancel">Cancelar horário</button></div>' : '') +
+          var w = fromInstant(Date.parse(a.starts_at)), we = a.ends_at ? fromInstant(Date.parse(a.ends_at)) : null;
+          var canCancel = (a.status === 'pendente' || a.status === 'confirmado') && Date.parse(a.starts_at) > Date.now();
+          var off = a.status === 'cancelado' || a.status === 'recusado' || a.status === 'faltou';
+          var code = codes[a.id] || '';
+          var other = a.customer_name && a.customer_name !== first ? '<b>' + esc(a.customer_name) + '</b> · ' : '';
+          return '<div class="appt' + (off ? ' is-off' : '') + '" data-id="' + esc(a.id) + '">' +
+            '<div class="appt-main">' +
+              '<div class="date"><small>' + WD[dow(w.key)] + '</small><b>' + dayNum(w.key) + '</b><small>' + MON[monIdx(w.key)] + '</small></div>' +
+              '<div>' +
+                '<div class="appt-top"><span class="appt-time">' + hm(w.m) + (we && !isNaN(we.m) ? '<small>até ' + hm(we.m) + '</small>' : '') + '</span>' +
+                  '<span class="pill ' + esc(a.status) + '">' + (STATUS_TXT[a.status] || esc(a.status)) + '</span></div>' +
+                '<div class="appt-svc">' + esc(a.service_name) + '</div>' +
+                '<div class="appt-pro"><i>' + esc(String(a.pro_name || '?').charAt(0).toUpperCase()) + '</i><span>' + other + 'com ' + esc(a.pro_name) + '</span></div>' +
+              '</div>' +
+            '</div>' +
+            (canCancel
+              ? '<div class="appt-foot"><button class="appt-cancel" data-act="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar horário</button></div>' +
+                '<div class="cancel-box" hidden>' +
+                  '<p>' + (code ? 'Tem certeza? O código deste agendamento já está preenchido.' : 'Digite o código de 4 dígitos que apareceu quando você agendou.') + '</p>' +
+                  '<div class="cancel-row"><input inputmode="numeric" maxlength="4" placeholder="Código" aria-label="Código de 4 dígitos" value="' + esc(code) + '"><button class="yes" data-act="cancel">Sim, cancelar</button></div>' +
+                  '<div class="cancel-err" role="alert"></div>' +
+                  '<button class="cancel-back" data-act="back">Voltar, não quero cancelar</button>' +
+                '</div>'
+              : '') +
             '</div>';
         }).join('');
       }).catch(function () { box.innerHTML = '<div class="empty">Não foi possível buscar agora. Tente de novo.</div>'; });
@@ -678,18 +715,31 @@
   $('mine-phone').addEventListener('input', function () { this.value = maskPhone(this.value); renderMine(); });
   $('mine-list').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    var card = b.closest('.appt'), form = card.querySelector('.cancel-form');
-    if (b.getAttribute('data-act') === 'ask') { form.hidden = !form.hidden; if (!form.hidden) form.querySelector('input').focus(); return; }
-    if (b.getAttribute('data-act') === 'cancel') {
-      var code = form.querySelector('input').value.trim();
-      if (code.length !== 4) { form.querySelector('input').focus(); return; }
+    var card = b.closest('.appt'); if (!card) return;
+    var foot = card.querySelector('.appt-foot'), box = card.querySelector('.cancel-box');
+    var act = b.getAttribute('data-act');
+    if (act === 'ask' || act === 'back') {
+      var open = act === 'ask';
+      foot.hidden = open; box.hidden = !open;
+      if (open) { var inp = box.querySelector('input'); if (!inp.value) inp.focus(); else box.querySelector('.yes').focus(); }
+      return;
+    }
+    if (act === 'cancel') {
+      var input = box.querySelector('input'), err = box.querySelector('.cancel-err');
+      var code = digits(input.value);
+      var fail = function (msg) { err.textContent = msg; err.classList.add('on'); b.disabled = false; b.textContent = 'Sim, cancelar'; };
+      err.classList.remove('on');
+      if (code.length !== 4) { fail('O código tem 4 números.'); input.focus(); return; }
       b.disabled = true; b.textContent = 'Cancelando…';
       rpc('booking_cancel', { p_store_id: STORE, p_id: card.getAttribute('data-id'), p_phone: digits($('mine-phone').value), p_code: code })
         .then(function (ok) {
           if (ok) { busyCache = {}; renderMine(); }
-          else { b.disabled = false; b.textContent = 'Cancelar horário'; alert('Código não confere.'); }
-        }).catch(function () { b.disabled = false; b.textContent = 'Cancelar horário'; alert('Não foi possível cancelar agora.'); });
+          else { fail('Código não confere. Confira e tente de novo.'); input.select(); }
+        }).catch(function () { fail('Não foi possível cancelar agora. Tente de novo.'); });
     }
+  });
+  $('mine-list').addEventListener('input', function (e) {
+    if (e.target.matches('.cancel-row input')) e.target.value = digits(e.target.value).slice(0, 4);
   });
 
   // ---- Abas ----
