@@ -136,6 +136,10 @@
   .appt .what { font-weight: 700; font-size: 15.5px; }
   .appt .who { color: var(--muted); font-size: 13.5px; }
   .appt .who b { color: var(--ink); font-weight: 650; }
+  .mine-hello { display: flex; align-items: center; gap: 12px; background: var(--acc-soft); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+  .mine-hello b { display: block; font-size: 16px; color: var(--ink); }
+  .mine-hello small { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 1px; line-height: 1.35; }
+  .mine-av { width: 38px; height: 38px; border-radius: 50%; background: var(--acc); color: var(--acc-ink); display: grid; place-items: center; font-weight: 800; flex: none; }
   .appt .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
   .appt .cancel-form { grid-column: 2; display: flex; gap: 8px; margin-top: 8px; }
   .appt .cancel-form input { width: 92px; font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--hair); letter-spacing: .2em; text-align: center; }
@@ -644,14 +648,23 @@
     if (ph.length < 10) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="empty"><div class="spin"></div>Buscando…</div>';
     mineTimer = setTimeout(function () {
-      rpc('booking_mine', { p_store_id: STORE, p_phone: ph }).then(function (rows) {
+      // Busca os horários e, junto, o nome de quem usa esse telefone (para o cliente conferir que é ele)
+      Promise.all([
+        rpc('booking_mine', { p_store_id: STORE, p_phone: ph }),
+        rpc('booking_lookup', { p_store_id: STORE, p_phone: ph }).catch(function () { return null; })
+      ]).then(function (res) {
+        var rows = res[0], first = typeof res[1] === 'string' ? res[1].trim() : '';
         if (digits($('mine-phone').value) !== ph) return;
         if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Nenhum horário marcado com este telefone.</div>'; return; }
         var codes = mem().codes || {};
-        box.innerHTML = rows.map(function (a) {
+        if (!first) first = (rows[0] && rows[0].customer_name) || '';
+        var hello = first
+          ? '<div class="mine-hello"><span class="mine-av">' + esc(first.charAt(0).toUpperCase()) + '</span><div><b>Olá, ' + esc(first) + '!</b><small>Estes são os seus horários. Não é você? Confira o telefone.</small></div></div>'
+          : '';
+        box.innerHTML = hello + rows.map(function (a) {
           var w = fromInstant(Date.parse(a.starts_at)), canCancel = (a.status === 'pendente' || a.status === 'confirmado') && Date.parse(a.starts_at) > Date.now();
           return '<div class="appt" data-id="' + esc(a.id) + '"><div class="date"><small>' + WD[dow(w.key)] + '</small><b>' + dayNum(w.key) + '</b><small>' + MON[monIdx(w.key)] + '</small></div>' +
-            '<div class="what">' + hm(w.m) + ' · ' + esc(a.service_name) + '</div><div class="who">' + (a.customer_name ? '<b>' + esc(a.customer_name) + '</b> · ' : '') + 'com ' + esc(a.pro_name) + '</div>' +
+            '<div class="what">' + hm(w.m) + ' · ' + esc(a.service_name) + '</div><div class="who">' + (a.customer_name && a.customer_name !== first ? '<b>' + esc(a.customer_name) + '</b> · ' : '') + 'com ' + esc(a.pro_name) + '</div>' +
             '<div class="row"><span class="pill ' + esc(a.status) + '">' + (STATUS_TXT[a.status] || esc(a.status)) + '</span>' +
             (canCancel ? '<button class="link-btn" data-act="ask">Cancelar</button>' : '') + '</div>' +
             (canCancel ? '<div class="cancel-form" hidden><input inputmode="numeric" maxlength="4" placeholder="Código" aria-label="Código de 4 dígitos" value="' + esc(codes[a.id] || '') + '"><button data-act="cancel">Cancelar horário</button></div>' : '') +
