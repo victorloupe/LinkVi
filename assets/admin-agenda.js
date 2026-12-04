@@ -669,10 +669,12 @@
         <h3>Regras</h3>
         <div class="ag-rules">
           <label><span>Horários a cada</span>${sel(c.step || 30, [[15, '15 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 hora']], 'data-cfg="step"')}</label>
-          <label><span>Antecedência mínima</span>${sel(c.minNoticeMin != null ? c.minNoticeMin : 120, [[0, 'Nenhuma'], [30, '30 min'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas'], [720, '12 horas'], [1440, '1 dia'], [2880, '2 dias']], 'data-cfg="minNoticeMin"')}</label>
+          <label><span>Antecedência para agendar</span>${sel(c.minNoticeMin != null ? c.minNoticeMin : 120, [[0, 'Nenhuma'], [30, '30 min'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas'], [720, '12 horas'], [1440, '1 dia'], [2880, '2 dias']], 'data-cfg="minNoticeMin"')}</label>
+          <label><span>Cliente pode cancelar até</span>${sel(c.cancelMinMin || 0, [[0, 'A hora marcada'], [30, '30 min antes'], [60, '1 hora antes'], [120, '2 horas antes'], [240, '4 horas antes'], [720, '12 horas antes'], [1440, '1 dia antes'], [2880, '2 dias antes']], 'data-cfg="cancelMinMin"')}</label>
           <label><span>Agendar até</span>${sel(c.maxWeeks || 4, [[1, '1 semana'], [2, '2 semanas'], [3, '3 semanas'], [4, '4 semanas'], [6, '6 semanas'], [8, '8 semanas']], 'data-cfg="maxWeeks"')}</label>
           <label><span>WhatsApp que recebe os avisos</span><input class="ag-input" data-cfg="whatsapp" inputmode="tel" value="${agEsc(c.whatsapp || '')}" placeholder="${agEsc((storeConfig.socialLinks || {}).whatsapp || '(11) 90000-0000')}"></label>
         </div>
+        <p class="ag-hint"><b>Antecedência para agendar:</b> com 2 horas, às 14:00 o primeiro horário livre é 16:00. <b>Cancelar até:</b> depois desse prazo o cliente não cancela mais pela página e precisa falar com a loja; você continua podendo cancelar pelo painel.</p>
         <p class="ag-hint">Depois de pedir, o cliente pode tocar em "Avisar a loja no WhatsApp" com a mensagem pronta. Se o campo ficar vazio, usamos o WhatsApp das redes sociais da loja.</p>
       </div>
       <p class="ag-saved">As alterações são salvas sozinhas.</p>`;

@@ -5572,3 +5572,5 @@ details.lk-more[open] > summary { background: rgba(18, 16, 22, .08) !important; 
   .ag-week-tools .ag-select { flex: 1; }
   .ag-week-tools .ag-btn { flex: 1 0 100%; justify-content: center; }
 }
+
+.ag-hint b { color: var(--ag-ink2); font-weight: 650; }

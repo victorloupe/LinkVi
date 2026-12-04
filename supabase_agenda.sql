@@ -282,16 +282,30 @@ language plpgsql
 security definer
 set search_path = public, extensions
 as $$
-declare v_n int;
+declare
+  v_n int;
+  v_limit int;
+  v_starts timestamptz;
 begin
-  update public.bookings b
-     set status = 'cancelado', updated_at = now()
+  -- Prazo da loja: o cliente só cancela pela página até X minutos antes (0 = até a hora marcada).
+  select greatest(coalesce((s.config -> 'booking' ->> 'cancelMinMin')::int, 0), 0)
+    into v_limit from public.stores s where s.id = p_store_id;
+
+  select b.starts_at into v_starts
+    from public.bookings b
    where b.id = p_id
      and b.store_id = p_store_id
      and b.customer_phone = regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')
      and b.code = trim(coalesce(p_code, ''))
-     and b.status in ('pendente','confirmado')
-     and b.starts_at > now();
+     and b.status in ('pendente','confirmado');
+  if v_starts is null then return false; end if;
+  if v_starts <= now() + make_interval(mins => coalesce(v_limit, 0)) then
+    raise exception 'prazo_cancelamento';
+  end if;
+
+  update public.bookings b
+     set status = 'cancelado', updated_at = now()
+   where b.id = p_id and b.store_id = p_store_id and b.status in ('pendente','confirmado');
   get diagnostics v_n = row_count;
   return v_n > 0;
 end;

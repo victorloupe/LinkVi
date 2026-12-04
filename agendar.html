@@ -164,6 +164,8 @@
   .cancel-row .yes[disabled] { opacity: .6; }
   .cancel-err { display: none; color: #b91c1c; font-size: 13px; font-weight: 600; margin-top: 8px; }
   .cancel-err.on { display: block; }
+  .appt-late { border-top: 1px solid var(--hair); padding: 11px 16px; font-size: 13px; color: var(--ink-2); line-height: 1.4; text-align: center; }
+  .appt-late a { color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
   .cancel-back { border: 0; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 600; padding: 10px 0 0; text-decoration: underline; text-underline-offset: 2px; }
   .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
   .pill.pendente { background: #fef3c7; color: #92400e; }
@@ -663,6 +665,20 @@
   // ---- Meus horários ----
   var mineTimer = null;
   var STATUS_TXT = { pendente: 'Aguardando a loja', confirmado: 'Confirmado', recusado: 'Recusado pela loja', cancelado: 'Cancelado', faltou: 'Não compareceu', concluido: 'Concluído' };
+  // Prazo para cancelar pela página (minutos antes do horário; 0 = até a hora marcada)
+  function cancelLimitMin() { return Math.max(0, +((cfg && cfg.cancelMinMin) || 0)); }
+  function limitTxt(m) {
+    if (m >= 1440 && m % 1440 === 0) return m / 1440 === 1 ? '1 dia' : (m / 1440) + ' dias';
+    if (m >= 60 && m % 60 === 0) return m / 60 === 1 ? '1 hora' : (m / 60) + ' horas';
+    return m + ' min';
+  }
+  function lateCancelHtml() {
+    var wa = storeWhatsapp();
+    var talk = wa
+      ? '<a href="https://wa.me/' + wa + '?text=' + encodeURIComponent('Olá! Preciso cancelar um horário que marquei pela página.') + '" target="_blank" rel="noopener">Fale com a loja no WhatsApp</a>'
+      : 'Fale com a loja';
+    return 'Dá para cancelar pela página até ' + limitTxt(cancelLimitMin()) + ' antes. ' + talk + ' se não puder ir.';
+  }
   function renderMine() {
     var ph = digits($('mine-phone').value), box = $('mine-list');
     clearTimeout(mineTimer);
@@ -684,7 +700,9 @@
           : '';
         box.innerHTML = hello + rows.map(function (a) {
           var w = fromInstant(Date.parse(a.starts_at)), we = a.ends_at ? fromInstant(Date.parse(a.ends_at)) : null;
-          var canCancel = (a.status === 'pendente' || a.status === 'confirmado') && Date.parse(a.starts_at) > Date.now();
+          var activeSt = (a.status === 'pendente' || a.status === 'confirmado') && Date.parse(a.starts_at) > Date.now();
+          var canCancel = activeSt && Date.parse(a.starts_at) - cancelLimitMin() * 60000 > Date.now();
+          var lateCancel = activeSt && !canCancel;
           var off = a.status === 'cancelado' || a.status === 'recusado' || a.status === 'faltou';
           var code = codes[a.id] || '';
           var other = a.customer_name && a.customer_name !== first ? '<b>' + esc(a.customer_name) + '</b> · ' : '';
@@ -707,6 +725,7 @@
                   '<button class="cancel-back" data-act="back">Voltar, não quero cancelar</button>' +
                 '</div>'
               : '') +
+            (lateCancel ? '<div class="appt-late">' + lateCancelHtml() + '</div>' : '') +
             '</div>';
         }).join('');
       }).catch(function () { box.innerHTML = '<div class="empty">Não foi possível buscar agora. Tente de novo.</div>'; });
@@ -735,7 +754,10 @@
         .then(function (ok) {
           if (ok) { busyCache = {}; renderMine(); }
           else { fail('Código não confere. Confira e tente de novo.'); input.select(); }
-        }).catch(function () { fail('Não foi possível cancelar agora. Tente de novo.'); });
+        }).catch(function (er) {
+          if (/prazo_cancelamento/.test(er && er.message)) { box.hidden = true; foot.outerHTML = '<div class="appt-late">' + lateCancelHtml() + '</div>'; return; }
+          fail('Não foi possível cancelar agora. Tente de novo.');
+        });
     }
   });
   $('mine-list').addEventListener('input', function (e) {
