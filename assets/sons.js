@@ -5,6 +5,9 @@
 //   LinksViSom.aprovado()    → "ti-ding" curto subindo: horário aprovado
 //   LinksViSom.atendido()    → "toc" macio: marcado como atendido
 //   LinksViSom.cancelado()   → duas notas descendo, baixinho: recusado/cancelado/faltou
+//   LinksViSom.desfeito()    → "blup" descendo: desfez recebimento / removeu bloqueio
+//   LinksViSom.salvo()       → "tic-tic" leve: salvou, bloqueou horário
+//   LinksViSom.copiado()     → "tic" curtinho: copiou código ou link
 //   LinksViSom.status(s)     → escolhe o som certo pela nova situação do horário
 // O navegador só deixa tocar depois do primeiro toque na página: o som é
 // destravado sozinho no primeiro toque/tecla.
@@ -90,6 +93,23 @@
         [523, 0.00, 0.22, 0.20, 'sine'],        // C5
         [392, 0.12, 0.40, 0.20, 'sine']         // G4
       ]);
+    },
+    desfeito: function () {
+      buzz(40);
+      return play([
+        [784, 0.00, 0.16, 0.20, 'triangle'],    // G5
+        [587, 0.08, 0.32, 0.20, 'triangle']     // D5
+      ]);
+    },
+    salvo: function () {
+      buzz(20);
+      return play([
+        [1175, 0.00, 0.12, 0.20, 'sine'],       // D6
+        [1760, 0.07, 0.30, 0.22, 'sine']        // A6
+      ]);
+    },
+    copiado: function () {
+      return play([[2349, 0.00, 0.09, 0.14, 'sine']]);   // D7
     },
     status: function (st) {
       if (st === 'confirmado') return this.aprovado();
