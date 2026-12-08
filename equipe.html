@@ -269,7 +269,7 @@
 <div class="sheet-bg" id="sheet" hidden></div>
 
 <script src="/assets/pix.js?v=20261208a"></script>
-<script src="/assets/sons.js?v=20261208a"></script>
+<script src="/assets/sons.js?v=20261208b"></script>
 <script>
 (function () {
   'use strict';
@@ -386,6 +386,7 @@
       if (b) b.status = status;
       S.acted[id] = status; S.open = null;
       toast(status === 'confirmado' ? 'Horário aprovado.' : 'Atualizado.');
+      if (window.LinksViSom) LinksViSom.status(status);
       render();
     }).catch(function (e) {
       if (e.code === 'sessao_invalida') return sessionLost();
