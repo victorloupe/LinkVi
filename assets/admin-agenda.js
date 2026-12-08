@@ -163,7 +163,7 @@
     const btn = document.getElementById('main-tab-btn-agenda');
     if (!btn) return;
     if (AG.store !== activeStore) {
-      AG.store = activeStore; AG.bookings = []; AG.blocks = []; AG.loadedKey = ''; AG.pendingCount = 0; AG.seenPend = null; AG.acted = {}; AG.error = null; AG.staff = null; AG.staffErr = null; AG.staffEdit = null;
+      AG.store = activeStore; AG.bookings = []; AG.blocks = []; AG.loadedKey = ''; AG.pendingCount = 0; AG.seenPend = null; AG.liveIds = null; AG.acted = {}; AG.error = null; AG.staff = null; AG.staffErr = null; AG.staffEdit = null;
       AG.pays = []; AG.payOff = false; AG.proSet = null; AG.rep = { period: 'month', pro: 'all', bookings: [], pays: [], loaded: false, loading: false, key: '' };
       if (AG.payModal) agClosePay();
       agBadge();
@@ -254,6 +254,16 @@
           }
         } else if (!AG.seenPend) AG.seenPend = new Set();
         pend.forEach((x) => AG.seenPend.add(x.id));
+        // Horário que estava de pé e foi cancelado fora deste painel (cliente pela página ou profissional)
+        if (AG.liveIds && quiet && sameWeek) {
+          const gone = AG.bookings.filter((x) => x.status === 'cancelado' && AG.liveIds.has(x.id) && AG.acted[x.id] !== 'cancelado');
+          if (gone.length) {
+            const g = gone[0], w = agLocal(g.starts_at);
+            showToast(gone.length > 1 ? gone.length + ' horários foram cancelados.' : String(g.customer_name || 'Cliente').trim().split(' ')[0] + ' cancelou ' + AG_WD_LONG[agDow(w.key)].toLowerCase() + ' às ' + agHm(w.m) + '.', 'error');
+            if (window.LinksViSom) LinksViSom.cancelado();
+          }
+        }
+        AG.liveIds = new Set(AG.bookings.filter((x) => (x.status === 'pendente' || x.status === 'confirmado') && Date.parse(x.starts_at) > Date.now()).map((x) => x.id));
       }
     } catch (e) {
       AG.error = 'Sem conexão com o servidor.';
@@ -357,6 +367,8 @@
 
   // ---------------------------------------------------------------- render
   const AG_ICON = {
+    snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    sndOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>',
     wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>',
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
@@ -453,6 +465,9 @@
             <span class="ag-link-url" title="${agEsc(url)}">${agEsc(url.replace(/^https?:\/\//, ''))}</span>
             <button type="button" class="ag-icon-btn" data-act="copy-url" title="Copiar link da agenda" aria-label="Copiar link da agenda">${AG_ICON.copy}</button>
             <a class="ag-icon-btn" href="${agEsc(url)}" target="_blank" rel="noopener" title="Abrir a tela de agendamento" aria-label="Abrir a tela de agendamento">${AG_ICON.open}</a>
+            ${window.LinksViSom ? (LinksViSom.ligado()
+              ? `<button type="button" class="ag-icon-btn" data-act="sound" title="Sons ligados: toque para desligar" aria-label="Desligar sons" aria-pressed="true">${AG_ICON.snd}</button>`
+              : `<button type="button" class="ag-icon-btn is-muted" data-act="sound" title="Sons desligados: toque para ligar" aria-label="Ligar sons" aria-pressed="false">${AG_ICON.sndOff}</button>`) : ''}
           </div>
         </div>
         <div class="ag-seg" role="tablist" aria-label="Seções da agenda">
@@ -1087,6 +1102,12 @@
     const act = t.getAttribute('data-act');
     if (act === 'copy-url') {
       navigator.clipboard.writeText(getBookingPublicUrl()).then(() => showToast('Link da agenda copiado!')).catch(() => showToast('Não foi possível copiar.', 'error'));
+    } else if (act === 'sound') {
+      const on = !LinksViSom.ligado();
+      LinksViSom.ligar(on);
+      agRender();
+      showToast(on ? 'Sons ligados.' : 'Sons desligados. Os avisos continuam aparecendo na tela.');
+      if (on) LinksViSom.aprovado();
     } else if (act === 'reload') {
       AG.error = null; AG.loadedKey = ''; agLoad(false);
     } else if (act === 'week') {

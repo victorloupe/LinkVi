@@ -5648,3 +5648,5 @@ details.lk-more[open] > summary { background: rgba(18, 16, 22, .08) !important; 
 .ag-bar i::before { content: ''; display: block; height: 100%; width: var(--w); background: var(--ag-brand); border-radius: inherit; }
 .ag-rep-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ag-rep-tools .ag-select { flex: 1 1 150px; max-width: 240px; }
+
+.ag-icon-btn.is-muted { color: #b91c1c; }
