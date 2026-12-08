@@ -1018,7 +1018,7 @@
       html += `<h4 class="ag-rep-h">Recebimentos <span>${d.pays.length}</span></h4><div class="ag-rep-list">${d.pays.slice().sort((a, b) => Date.parse(d.byId[b.booking_id].starts_at) - Date.parse(d.byId[a.booking_id].starts_at)).map((p) => {
         const b = d.byId[p.booking_id], w = agLocal(b.starts_at);
         return `<div class="ag-row"><span class="ag-row-time">${agDay(w.key)} ${AG_MON[agMon(w.key)]}<small>${agHm(w.m)}</small></span>
-          <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)} · ${agEsc(b.pro_name)} · ${AG_METHODS[p.method] || agEsc(p.method)}${p.note ? ' · ' + agEsc(p.note) : ''}${p.created_by === 'pro' ? ' · lançado por ' + agEsc(String(b.pro_name).split(' ')[0]) : ''}</small></div>
+          <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)} · ${agEsc(b.pro_name)} · ${AG_METHODS[p.method] || agEsc(p.method)}${p.note ? ' · ' + agEsc(p.note) : ''}${p.created_by === 'pro' ? ' · lançado por ' + agEsc(String(b.pro_name).split(' ')[0]) : ''}${b.status === 'cancelado' || b.status === 'recusado' ? ' · <span class="ag-rep-warn">horário cancelado</span>' : ''}</small></div>
           <span class="ag-rep-val">${agMoney(p.amount)}</span><span></span>
           <button type="button" class="ag-icon-btn" data-act="rep-undo" data-pid="${agEsc(p.id)}" title="Desfazer recebimento" aria-label="Desfazer recebimento">${AG_ICON.x}</button></div>`;
       }).join('')}</div>`;
