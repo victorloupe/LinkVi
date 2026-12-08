@@ -167,6 +167,48 @@
   .sug .known { background: var(--acc-soft); border: 1.5px solid color-mix(in srgb, var(--acc) 35%, transparent); border-radius: 12px; padding: 9px 12px; font-size: 13.5px; color: var(--ink-2); }
   .sug .known b { color: var(--ink); }
   .bform .hint { grid-column: 1 / -1; margin: -2px 0 0; font-size: 12.5px; color: var(--muted); }
+  /* Horários livres no Agendar */
+  .slots { grid-column: 1 / -1; margin-top: -2px; }
+  .slots-t { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .slots-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; max-height: 148px; overflow-y: auto; }
+  .slot { font: inherit; font-size: 14px; font-weight: 650; padding: 8px 0; border-radius: 10px; border: 1.5px solid var(--hair); background: var(--paper); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slot[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+  .slots-n { margin: 0; font-size: 12.5px; color: var(--muted); }
+  /* Lembrete de amanhã */
+  .remind { width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid color-mix(in srgb, #1fa855 40%, var(--hair)); border-radius: var(--r); padding: 10px 12px; margin: 10px 0 2px; cursor: pointer; }
+  .remind > svg { width: 38px; height: 38px; padding: 9px; border-radius: 12px; background: #e8f7ee; color: #1fa855; }
+  .remind b { display: block; font-size: 14.5px; }
+  .remind small { display: block; font-size: 12.5px; color: var(--muted); }
+  .remind i { font-style: normal; font-size: 13px; font-weight: 700; color: #fff; background: #1fa855; padding: 7px 12px; border-radius: 999px; }
+  .remind.done i { background: var(--paper); color: #15803d; border: 1px solid var(--hair); }
+  .rem-li { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 11px 0; border-top: 1px solid var(--hair); }
+  .rem-li .rem-t { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .rem-li b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rem-li small { display: block; font-size: 12.5px; color: var(--muted); }
+  .rem-li .btn { flex: none; padding: 8px 12px; font-size: 13px; }
+  .rem-li .btn.sent { background: var(--paper); color: #15803d; border: 1.5px solid var(--hair); }
+  /* Ficha do cliente */
+  .clp .cl .cl-nm, .miss-li .cl-nm { grid-column: 1; grid-row: 1; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 3px; }
+  .fstats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin: 12px 0 10px; }
+  .fstats div { background: var(--paper); border-radius: 12px; padding: 9px 4px; text-align: center; min-width: 0; }
+  .fstats b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fstats small { font-size: 11.5px; color: var(--muted); }
+  .fstats .bad b { color: #b91c1c; }
+  .fnext { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); background: var(--acc-soft); border-radius: 12px; padding: 9px 12px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .fnote { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .fnote textarea { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; color: var(--ink); resize: vertical; min-height: 68px; }
+  .fnote-acts { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; }
+  .fnote-acts .btn { flex: none; padding: 8px 14px; font-size: 13.5px; }
+  .fnote-acts small { color: var(--muted); font-size: 12px; }
+  .fh { margin: 14px 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .fh-li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--hair); font-size: 14px; }
+  .fh-li small { grid-column: 1; color: var(--muted); font-size: 12.5px; }
+  .fh-li .pill { grid-column: 2; grid-row: 1 / span 2; }
+  /* Clientes sumidos */
+  .miss-li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hair); }
+  .miss-li small { grid-column: 1; color: var(--muted); font-size: 12.5px; }
+  .miss-li .btn { grid-column: 2; grid-row: 1 / span 2; flex: none; padding: 8px 12px; font-size: 13px; }
   .bform .hint.warn { color: #b45309; font-weight: 600; }
 
   .empty { text-align: center; color: var(--muted); padding: 34px 16px; border: 1.5px dashed var(--hair); border-radius: var(--r); font-size: 14.5px; line-height: 1.45; }
@@ -471,12 +513,15 @@
     var wk = weekStart(S.weekOffset);
     var from = new Date(instant(wk, 0)).toISOString(), to = new Date(instant(addDays(wk, 7), 0)).toISOString();
     if (!quiet) { S.loading = true; render(); }
+    // Amanhã fora da semana aberta (ex.: hoje é domingo): busca à parte para o lembrete
+    var tk = addDays(todayKey(), 1), needT = S.weekOffset === 0 && (tk < wk || tk > addDays(wk, 6));
     return Promise.all([
       rpc('booking_staff_list', { p_store_id: STORE, p_token: me.token, p_from: from, p_to: to }),
       rpc('booking_staff_blocks', { p_store_id: STORE, p_token: me.token, p_from: from, p_to: to }),
-      loadPays(from, to)
+      loadPays(from, to),
+      needT ? rpc('booking_staff_list', { p_store_id: STORE, p_token: me.token, p_from: new Date(instant(tk, 0)).toISOString(), p_to: new Date(instant(tk, 1440)).toISOString() }).catch(function () { return null; }) : null
     ]).then(function (r) {
-      S.bookings = r[0] || []; S.blocks = r[1] || []; S.pays = r[2] || []; S.loaded = true;
+      S.bookings = r[0] || []; S.blocks = r[1] || []; S.pays = r[2] || []; S.tmr = r[3] || null; S.loaded = true;
       checkNew();
     }).catch(function (e) {
       if (e.code === 'sessao_invalida') return sessionLost();
@@ -512,6 +557,7 @@
     var when = niceDate(w.key) + ' às ' + hm(w.m), shop = (store.config || {}).title || 'a loja';
     var msg = 'Olá, ' + first + '! ';
     if (kind === 'confirmado') msg += 'Aqui é ' + me.name + ', da ' + shop + '. Seu horário de ' + b.service_name + ' está confirmado para ' + when + '. Até lá!';
+    else if (kind === 'lembrete') msg += 'Aqui é ' + me.name + ', da ' + shop + '. Passando para lembrar do seu horário de ' + b.service_name + ' amanhã, às ' + hm(w.m) + '. Se não puder vir, me avise por aqui. Até amanhã!';
     else if (kind === 'recusado' || kind === 'cancelado') msg += 'Aqui é ' + me.name + ', da ' + shop + '. Não vou conseguir te atender em ' + when + '. Quer marcar outro horário?';
     else msg += 'Aqui é ' + me.name + ', da ' + shop + ', sobre seu horário de ' + when + ': ';
     return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msg);
@@ -527,7 +573,7 @@
     $('req-count').hidden = !pend; $('req-count').textContent = pend;
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === S.tab); });
     if (!S.loaded) { $('view').innerHTML = '<div class="empty"><div class="spin"></div>Carregando sua agenda…</div>'; return; }
-    if (S.tab === 'rep') { $('view').innerHTML = renderReport(); drawPixForm(); return; }
+    if (S.tab === 'rep') { $('view').innerHTML = renderReport(); drawPixForm(); drawMissing(); return; }
     $('view').innerHTML = S.tab === 'req' ? renderReq() : renderWeek();
   }
   function renderReq() {
@@ -581,11 +627,12 @@
       }).join('') + '</select></label>' +
       '<label><span>Dia</span><input type="date" name="day" value="' + today + '" min="' + addDays(today, -7) + '" required></label>' +
       '<label><span>Hora</span><input type="time" name="time" value="' + hm(Math.min(m, 1425)) + '" step="300" required></label>' +
+      '<div class="slots" id="nform-slots"></div>' +
       '<p class="hint" id="nform-hint">Entra já confirmado na sua agenda.</p>' +
       '<button class="btn btn-ok wide" type="submit">Agendar</button></form>';
   }
   function openNew(ph, nm) {
-    CL.auto = '';
+    CL.auto = ''; SL.key = ''; SL.cache = {};
     var box = $('nsheet');
     box.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ns-t">' +
       '<button class="sh-x" data-act="nf-close" aria-label="Fechar">&times;</button>' +
@@ -613,8 +660,13 @@
       '<button class="btn btn-ok wide" type="submit">Bloquear</button></form></div>';
     box.hidden = false; document.body.style.overflow = 'hidden';
   }
-  function closeNew() { var box = $('nsheet'); box.hidden = true; box.innerHTML = ''; if (!SH) document.body.style.overflow = ''; }
+  function closeNew() {
+    var box = $('nsheet'), wasRem = !!box.querySelector('#rm-t'); box.hidden = true; box.innerHTML = ''; CARD = null;
+    if (!SH) document.body.style.overflow = '';
+    if (wasRem && S.tab === 'week') render();
+  }
   function nformCheck(f) {
+    drawSlots(f);
     var hint = $('nform-hint'); if (!hint || !f.day.value || !f.time.value) return;
     var sv = myServices().filter(function (x) { return x.id === f.svc.value; })[0] || {};
     var s = toMin(f.time.value), e = s + (+sv.minutes || 30);
@@ -623,6 +675,188 @@
     hint.className = 'hint' + (clash || !inside ? ' warn' : '');
     hint.textContent = clash ? 'Já tem cliente nesse horário.' : !inside ? 'Fora do seu horário de atendimento. Dá para agendar mesmo assim.' : 'Entra já confirmado na sua agenda.';
   }
+  // ---- horários livres no Agendar: toca no horário e ele vai para o campo Hora ----
+  var SL = { cache: {}, key: '', seq: 0 };
+  function busyFrom(bk, bl) {
+    return (bk || []).filter(function (b) { return b.status === 'pendente' || b.status === 'confirmado'; })
+      .map(function (b) { return { s: Date.parse(b.starts_at), e: Date.parse(b.ends_at) }; })
+      .concat((bl || []).map(function (k) { return { s: Date.parse(k.starts_at), e: Date.parse(k.ends_at) }; }));
+  }
+  function dayBusy(day) {
+    var wk = weekStart(S.weekOffset);
+    if (S.loaded && day >= wk && day <= addDays(wk, 6)) return Promise.resolve(busyFrom(S.bookings, S.blocks));
+    if (SL.cache[day]) return Promise.resolve(SL.cache[day]);
+    var a = { p_store_id: STORE, p_token: me.token, p_from: new Date(instant(day, 0)).toISOString(), p_to: new Date(instant(day, 1440)).toISOString() };
+    return Promise.all([rpc('booking_staff_list', a), rpc('booking_staff_blocks', a)])
+      .then(function (r) { return (SL.cache[day] = busyFrom(r[0], r[1])); });
+  }
+  function freeTimes(day, dur, busy) {
+    var out = [], step = Math.max(5, +cfg.step || 30), now = Date.now();
+    hoursFor(day).forEach(function (iv) {
+      var a = toMin(iv[0]), z = iv[1] === '00:00' || iv[1] === '24:00' ? 1440 : toMin(iv[1]);
+      for (var m = a; m + dur <= z; m += step) {
+        var st = instant(day, m), en = st + dur * 60000;
+        if (st < now) continue;
+        if (!busy.some(function (b) { return b.s < en && b.e > st; })) out.push(m);
+      }
+    });
+    return out;
+  }
+  function markSlot(f) {
+    var m = toMin(f.time.value);
+    Array.prototype.forEach.call(document.querySelectorAll('#nform-slots .slot'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-m') === m)); });
+  }
+  function drawSlots(f) {
+    var box = $('nform-slots'); if (!box) return;
+    var day = f.day.value, sv = myServices().filter(function (x) { return x.id === f.svc.value; })[0] || {}, dur = +sv.minutes || 30;
+    var key = day + '|' + dur;
+    if (key === SL.key) { markSlot(f); return; }
+    SL.key = key; var seq = ++SL.seq;
+    if (!day) { box.innerHTML = ''; return; }
+    if (day < todayKey()) { box.innerHTML = '<p class="slots-n">Dia que já passou: digite a hora do atendimento.</p>'; return; }
+    if (!hoursFor(day).length) { box.innerHTML = '<p class="slots-n">Você não atende nesse dia. Para um encaixe, digite a hora.</p>'; return; }
+    box.innerHTML = '<p class="slots-n">Buscando horários livres…</p>';
+    dayBusy(day).then(function (busy) {
+      if (seq !== SL.seq || !$('nform-slots')) return;
+      var list = freeTimes(day, dur, busy);
+      box.innerHTML = list.length
+        ? '<span class="slots-t">Horários livres · toque para escolher</span><div class="slots-g">' + list.map(function (m) {
+            return '<button type="button" class="slot" data-act="slot" data-m="' + m + '" aria-pressed="false">' + hm(m) + '</button>';
+          }).join('') + '</div>'
+        : '<p class="slots-n">Sem horário livre nesse dia. Dá para digitar a hora mesmo assim.</p>';
+      markSlot(f);
+    }).catch(function (e) {
+      if (e.code === 'sessao_invalida') return sessionLost();
+      if (seq === SL.seq) { SL.key = ''; box.innerHTML = ''; }
+    });
+  }
+
+  // ---- lembrete de amanhã: lista dos confirmados com o WhatsApp pronto ----
+  function remMap() {
+    var m = {}; try { m = JSON.parse(localStorage.getItem('lv_lemb_' + STORE) || '{}') || {}; } catch (e) {}
+    return m;
+  }
+  function remMark(id) {
+    var m = remMap(), lim = Date.now() - 3 * 864e5; m[id] = Date.now();
+    Object.keys(m).forEach(function (k) { if (m[k] < lim) delete m[k]; });
+    try { localStorage.setItem('lv_lemb_' + STORE, JSON.stringify(m)); } catch (e) {}
+  }
+  function tmrList() {
+    var tk = addDays(todayKey(), 1);
+    return (S.tmr || S.bookings).filter(function (b) { return b.status === 'confirmado' && local(b.starts_at).key === tk; })
+      .sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); });
+  }
+  function remindHtml() {
+    if (S.weekOffset !== 0) return '';
+    var list = tmrList(); if (!list.length) return '';
+    var m = remMap(), sent = list.filter(function (b) { return m[b.id]; }).length, all = sent === list.length;
+    return '<button class="remind' + (all ? ' done' : '') + '" data-act="rem">' + ICON.wa +
+      '<span><b>Lembrete de amanhã</b><small>' + list.length + (list.length > 1 ? ' clientes' : ' cliente') + (sent ? ' · ' + sent + (sent > 1 ? ' avisados' : ' avisado') : ' · avise pelo WhatsApp') + '</small></span>' +
+      '<i>' + (all ? 'Enviados' : 'Enviar') + '</i></button>';
+  }
+  function openRemind() {
+    var list = tmrList(), m = remMap(), tk = addDays(todayKey(), 1), box = $('nsheet');
+    box.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t">' +
+      '<button class="sh-x" data-act="nf-close" aria-label="Fechar">&times;</button>' +
+      '<h2 id="rm-t">Lembrete de amanhã</h2><p class="sh-sub">' + esc(niceDate(tk)) + '. Toque em Enviar: o WhatsApp abre com a mensagem pronta.</p>' +
+      (list.length ? list.map(function (b) {
+        var w = local(b.starts_at), ok = digits(b.customer_phone).length >= 10, sent = !!m[b.id];
+        return '<div class="rem-li"><span class="rem-t">' + hm(w.m) + '</span><span><b>' + esc(b.customer_name) + '</b><small>' + esc(b.service_name) + '</small></span>' +
+          (ok ? '<a class="btn btn-wa' + (sent ? ' sent' : '') + '" data-act="rem-send" data-id="' + esc(b.id) + '" href="' + esc(waLink(b, 'lembrete')) + '" target="_blank" rel="noopener">' + (sent ? 'Enviado ✓' : ICON.wa + 'Enviar') + '</a>' : '<small>sem WhatsApp</small>') + '</div>';
+      }).join('') : '<p class="muted">Nenhum horário confirmado para amanhã.</p>') + '</div>';
+    box.hidden = false; document.body.style.overflow = 'hidden';
+  }
+
+  // ---- ficha do cliente ----
+  var CARD = null;
+  var ST_LABEL = { pendente: 'Aguardando', confirmado: 'Confirmado', concluido: 'Atendido', faltou: 'Faltou', cancelado: 'Cancelado', recusado: 'Recusado' };
+  function openCard(ph, nm) {
+    CARD = { ph: ph, nm: nm, data: null, err: false, dirty: false };
+    var box = $('nsheet');
+    box.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fc-t" id="card-box"></div>';
+    box.hidden = false; document.body.style.overflow = 'hidden';
+    drawCard();
+    rpc('booking_staff_client_card', { p_store_id: STORE, p_token: me.token, p_phone: ph }).then(function (c) {
+      if (!CARD || CARD.ph !== ph) return; CARD.data = c || {}; drawCard();
+    }).catch(function (e) {
+      if (e.code === 'sessao_invalida') return sessionLost();
+      if (!CARD || CARD.ph !== ph) return; CARD.err = missingFn(e) ? 'setup' : 'net'; drawCard();
+    });
+  }
+  function drawCard() {
+    var box = $('card-box'); if (!box || !CARD) return;
+    var c = CARD.data, d = digits(CARD.ph), wa = d.length === 10 || d.length === 11 ? '55' + d : d;
+    var h = '<button class="sh-x" data-act="nf-close" aria-label="Fechar">&times;</button>' +
+      '<h2 id="fc-t">' + esc((c && c.name) || CARD.nm || 'Cliente') + '</h2><p class="sh-sub">' + esc(maskPhone(d.length > 11 ? d.slice(-11) : d)) +
+      (c && c.first_at ? ' · cliente desde ' + MON[monIdx(local(c.first_at).key)] + '/' + local(c.first_at).key.slice(0, 4) : '') + '</p>';
+    if (CARD.err) { box.innerHTML = h + '<p class="muted">' + (CARD.err === 'setup' ? 'A ficha ainda não foi ativada pela loja (supabase_agenda.sql).' : 'Sem conexão. Tente de novo.') + '</p>'; return; }
+    if (!c) { box.innerHTML = h + '<div class="empty" style="border:0"><div class="spin"></div>Abrindo a ficha…</div>'; return; }
+    h += '<div class="fstats"><div><b>' + (c.visits || 0) + '</b><small>' + (c.visits === 1 ? 'visita' : 'visitas') + '</small></div>' +
+      '<div><b>' + money(+c.spent || 0) + '</b><small>gastou</small></div>' +
+      '<div' + (c.faltas ? ' class="bad"' : '') + '><b>' + (c.faltas || 0) + '</b><small>' + (c.faltas === 1 ? 'falta' : 'faltas') + '</small></div>' +
+      '<div><b>' + (c.cancels || 0) + '</b><small>' + (c.cancels === 1 ? 'cancelou' : 'cancelou') + '</small></div></div>';
+    if (c.next_at) { var n = local(c.next_at); h += '<p class="fnext">Próximo horário: <b>' + esc(niceDate(n.key)) + ' às ' + hm(n.m) + '</b></p>'; }
+    h += '<div class="facts">' + (d.length >= 10 ? '<a class="btn btn-wa" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + ICON.wa + 'WhatsApp</a>' : '') +
+      '<button class="btn btn-ok" data-act="cl-book" data-ph="' + esc(CARD.ph) + '" data-nm="' + esc((c && c.name) || CARD.nm) + '">Agendar</button></div>';
+    h += '<label class="fnote"><span>Observações · a loja toda vê</span><textarea id="card-note" maxlength="500" rows="3" placeholder="Ex.: prefere máquina 2, alergia a lâmina, gosta de café">' + esc(c.note || '') + '</textarea></label>' +
+      '<div class="fnote-acts"><button class="btn btn-ghost" data-act="card-save">Salvar observação</button><small id="card-st"></small></div>';
+    var hist = c.history || [];
+    h += '<h3 class="fh">Histórico com você</h3>' + (hist.length ? hist.map(function (x) {
+      var w = local(x.starts_at);
+      return '<div class="fh-li"><span>' + esc(x.service_name) + (+x.paid ? ' · ' + money(+x.paid) : '') + '</span>' +
+        '<span class="pill ' + esc(x.status) + '">' + (ST_LABEL[x.status] || esc(x.status)) + '</span>' +
+        '<small>' + WD[dow(w.key)] + ' ' + dayNum(w.key) + ' ' + MON[monIdx(w.key)] + ' ' + w.key.slice(0, 4) + ' · ' + hm(w.m) + '</small></div>';
+    }).join('') : '<p class="muted">Nenhum horário com você ainda.</p>');
+    box.innerHTML = h;
+  }
+  function saveCardNote(btn) {
+    var ta = $('card-note'); if (!ta || !CARD) return;
+    btn.disabled = true; var st = $('card-st'); if (st) st.textContent = 'Salvando…';
+    rpc('booking_staff_client_note', { p_store_id: STORE, p_token: me.token, p_phone: CARD.ph, p_note: ta.value }).then(function () {
+      if (CARD && CARD.data) CARD.data.note = ta.value.trim();
+      if ($('card-st')) $('card-st').textContent = 'Salvo.';
+      if (window.LinksViSom) LinksViSom.salvo();
+    }).catch(function (e) {
+      if (e.code === 'sessao_invalida') return sessionLost();
+      if ($('card-st')) $('card-st').textContent = '';
+      toast('Não foi possível salvar.');
+    }).then(function () { btn.disabled = false; });
+  }
+
+  // ---- clientes sumidos (no relatório) ----
+  var MISS = { list: null, off: false, loading: false, at: 0, all: false };
+  function loadMissing() {
+    if (MISS.loading) return; MISS.loading = true;
+    rpc('booking_staff_missing', { p_store_id: STORE, p_token: me.token, p_days: 30 }).then(function (l) {
+      MISS.list = l || []; MISS.at = Date.now();
+    }).catch(function (e) {
+      if (e.code === 'sessao_invalida') return sessionLost();
+      if (missingFn(e)) MISS.off = true; else MISS.list = MISS.list || [];
+      MISS.at = Date.now();
+    }).then(function () { MISS.loading = false; drawMissing(); });
+  }
+  function missLink(c) {
+    var d = digits(c.phone), first = String(c.name || '').trim().split(' ')[0], shop = (store.config || {}).title || 'a loja';
+    var msg = 'Olá, ' + first + '! Aqui é ' + me.name + ', da ' + shop + '. Faz um tempinho que você não aparece por aqui. Quer marcar seu próximo ' + (c.last_service || 'horário') + '? É só me responder.';
+    return 'https://wa.me/' + (d.length === 10 || d.length === 11 ? '55' + d : d) + '?text=' + encodeURIComponent(msg);
+  }
+  function drawMissing() {
+    var box = $('miss-sec'); if (!box || MISS.off) { if (box) box.hidden = true; return; }
+    if (!MISS.loading && (!MISS.list || Date.now() - MISS.at > 5 * 60000)) loadMissing();
+    if (!MISS.list) { box.innerHTML = '<h3>Clientes sumidos</h3><p class="muted">Procurando…</p>'; return; }
+    var l = MISS.list;
+    if (!l.length) { box.innerHTML = '<h3>Clientes sumidos</h3><p class="muted">Ninguém sumido: todo mundo que você atendeu voltou nos últimos 30 dias ou já tem horário marcado.</p>'; return; }
+    var shown = MISS.all ? l : l.slice(0, 5);
+    box.innerHTML = '<h3>Clientes sumidos<small>' + l.length + '</small></h3><p class="muted" style="margin:0 0 4px">Atendidos por você, sem voltar há mais de 30 dias e sem horário marcado.</p>' +
+      shown.map(function (c) {
+        var w = local(c.last_at), days = Math.floor((Date.now() - Date.parse(c.last_at)) / 864e5);
+        return '<div class="miss-li"><button class="cl-nm" data-act="cl-card" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '">' + esc(c.name) + '</button>' +
+          (digits(c.phone).length >= 10 ? '<a class="btn btn-wa" href="' + esc(missLink(c)) + '" target="_blank" rel="noopener">' + ICON.wa + 'Chamar</a>' : '<span></span>') +
+          '<small>há ' + days + ' dias · ' + dayNum(w.key) + ' ' + MON[monIdx(w.key)] + ' · ' + esc(c.last_service || '') + ' · ' + c.visits + (c.visits === 1 ? ' visita' : ' visitas') + '</small></div>';
+      }).join('') +
+      (l.length > 5 ? '<div class="acts" style="margin-top:8px"><button class="btn btn-ghost" data-act="miss-all">' + (MISS.all ? 'Mostrar menos' : 'Ver todos (' + l.length + ')') + '</button></div>' : '');
+  }
+
   var NEW_ERR = {
     horario_ocupado: 'Já tem cliente nesse horário.',
     horario_bloqueado: 'Esse horário está bloqueado. Remova o bloqueio antes.',
@@ -672,7 +906,7 @@
   function clPerPage() { return window.matchMedia('(max-width: 640px)').matches ? 5 : 10; }
   function clientsHtml() {
     var h = '<div class="clp"><input class="input" id="cl-q" type="search" placeholder="Buscar por nome ou telefone" value="' + esc(CLL.q) + '" autocomplete="off">';
-    if (CLL.off) return h + '<p class="cl-n">A lista de clientes ainda não foi ativada pela loja (supabase_agenda_clientes.sql).</p></div>';
+    if (CLL.off) return h + '<p class="cl-n">A lista de clientes ainda não foi ativada pela loja (supabase_agenda.sql).</p></div>';
     if (!CLL.list) return h + '<p class="cl-n">Carregando clientes…</p></div>';
     if (!CLL.list.length) return h + '<p class="cl-n">' + (CLL.q ? 'Nenhum cliente encontrado.' : 'Os clientes aparecem aqui depois do primeiro agendamento.') + '</p></div>';
     h += '<p class="cl-n">' + (CLL.q ? CLL.list.length + ' encontrado' + (CLL.list.length > 1 ? 's' : '') : CLL.list.length + (CLL.list.length >= 500 ? '+' : '') + ' cliente' + (CLL.list.length > 1 ? 's' : '') + ', os mais recentes primeiro') + '</p><div class="cl-list">';
@@ -680,7 +914,7 @@
     CLL.page = Math.min(CLL.page, pages - 1);
     h += CLL.list.slice(CLL.page * per, CLL.page * per + per).map(function (c) {
       var d = digits(c.phone), wa = d.length === 10 || d.length === 11 ? '55' + d : d;
-      return '<div class="cl"><b>' + esc(c.name) + '</b>' +
+      return '<div class="cl"><button class="cl-nm" data-act="cl-card" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '" title="Abrir ficha">' + esc(c.name) + '</button>' +
         '<a class="btn btn-ico" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener" aria-label="WhatsApp de ' + esc(c.name) + '">' + ICON.wa + '</a>' +
         '<button class="btn btn-ok" data-act="cl-book" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '">Agendar</button>' +
         '<small>' + esc(maskPhone(d.length > 11 ? d.slice(-11) : d)) + ' · ' + esc(clientWhen(c)) + '</small></div>';
@@ -725,7 +959,7 @@
       }).catch(function (err) {
         btn.disabled = false;
         if (err.code === 'sessao_invalida') return sessionLost();
-        toast(missingFn(err) ? 'A loja ainda precisa ativar isso no painel (supabase_agenda_encaixe.sql).' : NEW_ERR[err.code] || 'Não foi possível agendar.');
+        toast(missingFn(err) ? 'A loja ainda precisa ativar isso no painel (supabase_agenda.sql).' : NEW_ERR[err.code] || 'Não foi possível agendar.');
       });
   }
   function renderWeek() {
@@ -739,7 +973,7 @@
     var html = '<div class="week-nav"><button class="round" data-act="wk" data-d="-1" aria-label="Semana anterior">' + ICON.l + '</button>' +
       '<span class="wk-t"><b>' + dayNum(wk) + ' ' + MON[monIdx(wk)] + ' – ' + dayNum(end) + ' ' + MON[monIdx(end)] + (S.loading ? ' …' : '') + '</b>' +
       (S.weekOffset ? '<button class="wk-back" data-act="wk" data-d="0">voltar para esta semana</button>' : '') + '</span>' +
-      '<button class="round" data-act="wk" data-d="1" aria-label="Próxima semana">' + ICON.r + '</button></div>' + tools;
+      '<button class="round" data-act="wk" data-d="1" aria-label="Próxima semana">' + ICON.r + '</button></div>' + remindHtml() + tools;
     var inWeek = S.bookings.filter(function (b) { var k = local(b.starts_at).key; return k >= wk && k <= end; });
     var match = function (f, b) { return !FILTERS[f].st || FILTERS[f].st.indexOf(b.status) >= 0; };
     var shown = inWeek.filter(function (b) { return match(S.filter, b); });
@@ -1036,7 +1270,7 @@
     } else if (!open.length) {
       html += '<div class="empty"><b>Nada recebido ' + (R.period === 'today' ? 'hoje' : R.period === 'week' ? 'nesta semana' : R.period === 'last' ? 'no mês passado' : 'neste mês') + '</b>Na aba Agenda, toque num atendimento e em <b style="display:inline;font-size:inherit">Receber</b> para anotar o pagamento.</div>';
     }
-    html += '<div class="sec" id="pix-sec"></div>';
+    html += '<div class="sec" id="miss-sec"></div><div class="sec" id="pix-sec"></div>';
     return html;
   }
   // "Minha chave PIX" (no fim do relatório)
@@ -1144,6 +1378,20 @@
       nf.name.value = CL.auto = t.getAttribute('data-nm');
       $('nform-sug').innerHTML = '<div class="known"><b>Já é cliente</b> · ' + esc(t.getAttribute('data-when') || '') + '</div>';
       nformCheck(nf);
+    } else if (act === 'slot') {
+      var sf = $('nform'); if (!sf) return;
+      sf.time.value = hm(+t.getAttribute('data-m')); nformCheck(sf);
+    } else if (act === 'rem') {
+      openRemind();
+    } else if (act === 'rem-send') {
+      remMark(t.getAttribute('data-id')); t.classList.add('sent'); t.textContent = 'Enviado ✓';
+      if (window.LinksViSom) LinksViSom.copiado();
+    } else if (act === 'cl-card') {
+      openCard(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
+    } else if (act === 'card-save') {
+      saveCardNote(t);
+    } else if (act === 'miss-all') {
+      MISS.all = !MISS.all; drawMissing();
     } else if (act === 'nf') {
       openNew();
     } else if (act === 'nf-close') {
@@ -1248,7 +1496,7 @@
     var tok = me && me.token;
     saveSession(null); me = null; S.loaded = false; S.bookings = []; S.blocks = []; S.pays = []; S.pix = null; S.pixMeta = null; S.pct = 0; updateBadge(0); $('ntf').hidden = true;
     closeSheet(); R.loaded = false; R.key = ''; R.bookings = []; R.pays = []; R.pixForm = false;
-    if (tok) rpc('booking_staff_logout', { p_store_id: STORE, p_token: tok }).catch(function () {});
+    if (tok) pushOff(tok).then(function () { return rpc('booking_staff_logout', { p_store_id: STORE, p_token: tok }); }).catch(function () {});
     showLogin();
   }
 
@@ -1350,6 +1598,7 @@
       btn.disabled = false; $('ntf').hidden = true;
       if (p === 'granted') {
         toast('Pronto! Você vai ser avisado de novos pedidos.');
+        pushOn();
         if (window.LinksViSom) LinksViSom.novoPedido();
         navigator.serviceWorker.ready.then(function (reg) {
           reg.showNotification('Avisos ativados', { body: 'É assim que os novos pedidos vão aparecer.', tag: 'lv-booking-' + STORE, icon: '/assets/pwa/agenda-192.png' });
@@ -1363,8 +1612,52 @@
   });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', function (e) {
-      if (e.data && e.data.type === 'lv-open-requests' && me) { S.tab = 'req'; render(); load(true); }
+      var t = e.data && e.data.type; if (!me) return;
+      if (t === 'lv-open-requests') { S.tab = 'req'; S.clOpen = false; render(); load(true); }
+      else if (t === 'lv-open-week') { S.tab = 'week'; S.clOpen = false; S.weekOffset = 0; render(); load(true); }
+      else if (t === 'lv-refresh' && !S.loading) load(true);
     });
+  }
+  // ---- avisos com o app fechado (push) ----
+  // Com os avisos permitidos, o celular se inscreve no serviço de push do navegador e
+  // guarda o endereço no banco. A página de agendamento chama /api/push quando chega
+  // pedido ou cancelamento, e o aviso aparece mesmo com a agenda fechada.
+  var canPush = canNotify && 'PushManager' in window && location.protocol === 'https:';
+  function keyBytes(k) {
+    var b = atob(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4)), out = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+    return out;
+  }
+  function sameKey(sub, k) {
+    try { var a = new Uint8Array(sub.options.applicationServerKey), b = keyBytes(k); return a.length === b.length && a.every(function (v, i) { return v === b[i]; }); } catch (e) { return true; }
+  }
+  function pushOn() {
+    if (!canPush || !me || Notification.permission !== 'granted') return Promise.resolve(false);
+    var tok = me.token;
+    return Promise.all([
+      fetch('/api/push', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }),
+      navigator.serviceWorker.ready
+    ]).then(function (r) {
+      var key = r[0] && r[0].key, reg = r[1];
+      if (!key) return false; // servidor ainda sem as chaves VAPID: segue só com os avisos com o app aberto
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub && sameKey(sub, key)) return sub;
+        return (sub ? sub.unsubscribe() : Promise.resolve()).then(function () {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
+        });
+      }).then(function (sub) {
+        var j = sub.toJSON(), k = j.keys || {};
+        return rpc('booking_staff_push_sub', { p_store_id: STORE, p_token: tok, p_endpoint: j.endpoint, p_p256dh: k.p256dh, p_auth: k.auth });
+      });
+    }).catch(function () { return false; });
+  }
+  function pushOff(tok) {
+    if (!canPush) return Promise.resolve();
+    return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return;
+      var ep = sub.endpoint;
+      return rpc('booking_staff_push_unsub', { p_store_id: STORE, p_token: tok, p_endpoint: ep }).catch(function () {}).then(function () { return sub.unsubscribe(); });
+    }).catch(function () {});
   }
 
   var poll = null;
@@ -1372,7 +1665,7 @@
     showOnly('app');
     $('who').textContent = 'Agenda de ' + me.name;
     S.loaded = false; render(); load(false); loadSettings();
-    showInstall(); showNtf();
+    showInstall(); showNtf(); pushOn();
     clearInterval(poll);
     poll = setInterval(function () { if (me && !S.loading) load(true); }, 45000);
   }

@@ -48,10 +48,13 @@
     store: null,
     pollTimer: null,
     pays: [],           // recebimentos dos atendimentos da semana carregada
-    payOff: false,      // true = supabase_agenda_pagamentos.sql ainda não rodou
+    payOff: false,      // true = parte de recebimentos do supabase_agenda.sql ainda não rodou
     proSet: null,       // pro_id -> { pix_key, pix_key_type, pix_name, pix_city, commission_pct }
     payModal: null,     // janela "Receber" aberta
-    rep: { period: 'month', pro: 'all', bookings: [], pays: [], loaded: false, loading: false, key: '' }
+    rep: { period: 'month', pro: 'all', bookings: [], pays: [], loaded: false, loading: false, key: '' },
+    tmr: null,          // horários de amanhã, quando amanhã cai fora da semana aberta (lembrete)
+    miss: { list: null, off: false, loading: false, at: 0, all: false }, // clientes sumidos
+    card: null          // ficha do cliente aberta
   };
 
   // ---------------------------------------------------------------- datas (fuso da loja)
@@ -227,11 +230,15 @@
     const key = activeStore + '|' + wk;
     if (!quiet) { AG.loading = true; if (AG.loadedKey !== key) agRender(); }
     try {
-      const [b, k, pays] = await Promise.all([
+      // Amanhã fora da semana aberta (ex.: hoje é domingo): busca à parte para o lembrete
+      const tk = agAddDays(agToday(), 1), needT = AG.weekOffset === 0 && (tk < wk || tk > agAddDays(wk, 6));
+      const [b, k, pays, tm] = await Promise.all([
         supabaseClient.rpc('booking_admin_list', { p_store_id: activeStore, p_password: pwd, p_from: from, p_to: to }),
         supabaseClient.rpc('booking_admin_blocks', { p_store_id: activeStore, p_password: pwd, p_from: from, p_to: to }),
-        agLoadPays(pwd, from, to).catch(() => null)
+        agLoadPays(pwd, from, to).catch(() => null),
+        needT ? supabaseClient.rpc('booking_admin_list', { p_store_id: activeStore, p_password: pwd, p_from: new Date(agInstant(tk, 0)).toISOString(), p_to: new Date(agInstant(tk, 1440)).toISOString() }).catch(() => null) : null
       ]);
+      AG.tmr = tm && !tm.error ? (tm.data || []) : null;
       const err = b.error || k.error;
       if (err) {
         AG.error = agErrText(err);
@@ -363,6 +370,7 @@
     let msg = `Olá, ${first}! `;
     if (kind === 'confirmado') msg += `Seu horário de ${b.service_name}${pro} está confirmado para ${when}. Até lá! — ${shop}`;
     else if (kind === 'recusado') msg += `Infelizmente não conseguimos atender ${b.service_name} em ${when}. Que tal escolher outro horário? ${getBookingPublicUrl()}`;
+    else if (kind === 'lembrete') msg += `Passando para lembrar do seu horário de ${b.service_name}${pro} amanhã, às ${agHm(w.m)}. Se não puder vir, é só avisar por aqui. Até amanhã! — ${shop}`;
     else if (kind === 'cancelado') msg += `Precisamos cancelar seu horário de ${b.service_name} em ${when}. Desculpe! Escolha outro horário aqui: ${getBookingPublicUrl()}`;
     else msg += `Sobre seu horário de ${b.service_name} em ${when}: `;
     return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`;
@@ -494,7 +502,7 @@
     if (AG.error) {
       return `<div class="ag-empty">${AG_ICON.inbox}<b>Não foi possível carregar</b><p>${agEsc(AG.error)}</p><button type="button" class="ag-btn" data-act="reload">Tentar de novo</button></div>`;
     }
-    if (AG.view === 'relatorio') return agRenderReport();
+    if (AG.view === 'relatorio') { setTimeout(agDrawMissing, 0); return agRenderReport(); }
     if (AG.loading && !AG.loadedKey) return `<div class="ag-empty"><span class="ag-spin"></span><p>Carregando agenda…</p></div>`;
     return AG.view === 'pedidos' ? agRenderRequests() : agRenderWeek();
   }
@@ -566,6 +574,7 @@
         </div>`;
     // Clientes abertos: só a lista, sem a agenda da semana
     if (AG.clOpen) return acts + agClientsHtml();
+    const rem = agRemindHtml();
     let html = `<div class="ag-week-bar">
         <div class="ag-week-nav">
           <button type="button" class="ag-icon-btn" data-act="week" data-d="-1" aria-label="Semana anterior">${AG_ICON.left}</button>
@@ -579,6 +588,7 @@
         </div>
         ${acts}
       </div>
+      ${rem}
       <p class="ag-week-sum">${agWeekSum(bookings.length, active)}${AG.loading ? ' · atualizando…' : ''}</p>`;
 
 
@@ -633,7 +643,7 @@
     </div>`;
   }
 
-  // ---------------------------------------------------------------- recebimentos (ver supabase_agenda_pagamentos.sql)
+  // ---------------------------------------------------------------- recebimentos (ver supabase_agenda.sql)
   const AG_METHODS = { pix: 'PIX', dinheiro: 'Dinheiro', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
   const AG_PERIODS = { today: 'Hoje', week: 'Esta semana', month: 'Este mês', last: 'Mês passado' };
   const AG_PAY_ERR = {
@@ -657,7 +667,7 @@
     const code = Object.keys(AG_PAY_ERR).find((k) => msg.includes(k));
     const t = agErrText(error);
     if (t === 'senha') currentUserPasswordCache = null;
-    return code ? AG_PAY_ERR[code] : t === 'senha' ? 'Senha incorreta.' : t === 'setup' ? 'Rode o supabase_agenda_pagamentos.sql no Supabase primeiro.' : 'Não foi possível salvar agora.';
+    return code ? AG_PAY_ERR[code] : t === 'senha' ? 'Senha incorreta.' : t === 'setup' ? 'Rode o supabase_agenda.sql no Supabase primeiro.' : 'Não foi possível salvar agora.';
   }
   function agPriceOf(b) {
     if (b.price != null && b.price !== '') return +b.price || 0;
@@ -762,6 +772,7 @@
       close();
       const ok = await agSetStatus(id, 'cancelado');
       if (!ok) { agRender(); return; }
+      agPushPro(id, 'cancelado');
       if (undo) {
         const pwd = currentUserPasswordCache || await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha:');
         let fail = !pwd;
@@ -879,7 +890,7 @@
 
   // ---- PIX e comissão no cartão do profissional (Configurar)
   function agProPayBlock(p) {
-    if (AG.payOff) return '<p class="ag-muted">Para usar recebimentos e comissão, rode o <code>supabase_agenda_pagamentos.sql</code> no Supabase.</p>';
+    if (AG.payOff) return '<p class="ag-muted">Para usar recebimentos e comissão, rode o <code>supabase_agenda.sql</code> no Supabase.</p>';
     if (!AG.proSet) return '<p class="ag-muted">Carregando…</p>';
     const ps = AG.proSet[p.id] || {};
     const type = ps.pix_key_type || 'telefone';
@@ -984,7 +995,7 @@
           <button type="button" class="ag-btn ag-btn--ghost" data-act="rep-csv"${R.loaded ? '' : ' disabled'}>Baixar planilha</button>
           ${R.loading && R.loaded ? '<small class="ag-muted">atualizando…</small>' : ''}
       </div>`;
-    if (AG.payOff) return html + `<div class="ag-empty">${AG_ICON.lock}<b>Falta ativar os recebimentos no banco de dados</b><p>Abra o Supabase → SQL Editor, cole o conteúdo do arquivo <code>supabase_agenda_pagamentos.sql</code> e clique em Run. Depois volte aqui e atualize.</p><button type="button" class="ag-btn" data-act="rep-reload">Já rodei, atualizar</button></div>`;
+    if (AG.payOff) return html + `<div class="ag-empty">${AG_ICON.lock}<b>Falta ativar os recebimentos no banco de dados</b><p>Abra o Supabase → SQL Editor, cole o conteúdo do arquivo <code>supabase_agenda.sql</code> e clique em Run. Depois volte aqui e atualize.</p><button type="button" class="ag-btn" data-act="rep-reload">Já rodei, atualizar</button></div>`;
     if (!R.loaded) return html + '<div class="ag-empty"><span class="ag-spin"></span><p>Montando o relatório…</p></div>';
     const d = agReportData();
     const store = d.got - d.comm;
@@ -1028,6 +1039,7 @@
     if (pros.length && AG.proSet && !pros.some((p) => AG.proSet[p.id] && +AG.proSet[p.id].commission_pct > 0)) {
       html += '<p class="ag-hint">Para calcular comissões, defina a % de cada profissional em Configurar → Profissionais → Recebimentos.</p>';
     }
+    html += '<div data-miss></div>';
     return html;
   }
   function agReportCsv() {
@@ -1209,6 +1221,12 @@
       agDeleteClient(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
     } else if (act === 'cl-book') {
       agOpenNew(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
+    } else if (act === 'cl-card') {
+      agOpenCard(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
+    } else if (act === 'rem-open') {
+      agOpenRemind();
+    } else if (act === 'miss-all') {
+      AG.miss.all = !AG.miss.all; agDrawMissing();
     } else if (act === 'unblock') {
       const id = t.getAttribute('data-id');
       showConfirm('Remover bloqueio?', 'O horário volta a ficar disponível para os clientes.', 'Remover', 'Voltar').then(async (yes) => {
@@ -1420,13 +1438,14 @@
       <label><span>Serviço</span><select name="svc" class="ag-select">${agSvcOptions(pro0)}</select></label>
       <label><span>Dia</span><input type="date" name="day" class="ag-input" required value="${today}" min="${agAddDays(today, -7)}"></label>
       <label><span>Hora</span><input type="time" name="time" class="ag-input" required value="${agHm(nowM)}" step="300"></label>
+      <div class="ag-slots ag-wide" data-new-slots></div>
       <p class="ag-hint-line" data-new-hint>Entra já confirmado na agenda.</p>
       <button type="submit" class="ag-btn">Agendar</button>
     </form>`;
   }
   function agOpenNew(ph, nm) {
     agCloseNew();
-    AG_CL.auto = '';
+    AG_CL.auto = ''; AG_SL.key = ''; AG_SL.cache = {};
     const pros = agCfg().pros, today = agToday();
     const el = document.createElement('div');
     el.className = 'ag-modal'; el.id = 'ag-new-modal';
@@ -1472,7 +1491,7 @@
     const { error } = await supabaseClient.rpc('booking_admin_delete_client', { p_store_id: activeStore, p_password: pwd, p_phone: ph });
     if (error) {
       const msg = error.message || '';
-      showToast(/tem_horario/.test(msg) ? nm.split(' ')[0] + ' tem horário marcado. Cancele o horário antes de excluir.' : agErrText(error) === 'setup' ? 'Rode o supabase_agenda_clientes.sql de novo no Supabase.' : agErrText(error) === 'senha' ? 'Senha incorreta.' : 'Não foi possível excluir.', 'error');
+      showToast(/tem_horario/.test(msg) ? nm.split(' ')[0] + ' tem horário marcado. Cancele o horário antes de excluir.' : agErrText(error) === 'setup' ? 'Rode o supabase_agenda.sql no Supabase.' : agErrText(error) === 'senha' ? 'Senha incorreta.' : 'Não foi possível excluir.', 'error');
       return;
     }
     showToast(nm.split(' ')[0] + ' excluído do cadastro.');
@@ -1483,13 +1502,20 @@
   }
   function agCloseNew() {
     const el = document.getElementById('ag-new-modal'); if (!el) return;
-    el.remove(); if (!document.getElementById('ag-pay-modal')) document.body.style.overflow = '';
+    const wasRem = !!el.querySelector('#ag-rem-t');
+    el.remove(); AG.card = null; if (!document.getElementById('ag-pay-modal')) document.body.style.overflow = '';
+    if (wasRem && AG.view === 'semana') agRenderKeepScroll();
   }
   document.addEventListener('click', (e) => {
     const el = document.getElementById('ag-new-modal'); if (!el || !el.contains(e.target)) return;
     if (e.target === el) return agCloseNew();
     const t = e.target.closest('[data-new],[data-act="cl-pick"]'); if (!t) return;
-    if (t.getAttribute('data-new') === 'close') return agCloseNew();
+    const nv = t.getAttribute('data-new');
+    if (nv === 'close') return agCloseNew();
+    if (nv === 'slot') { const sf = t.closest('form'); sf.time.value = agHm(+t.getAttribute('data-m')); agNewCheck(sf); return; }
+    if (nv === 'rem-send') { agRemMark(t.getAttribute('data-id')); t.classList.add('is-sent'); t.textContent = 'Enviado ✓'; if (window.LinksViSom) LinksViSom.copiado(); return; }
+    if (nv === 'card-save') { agSaveCardNote(t); return; }
+    if (nv === 'card-book') { agOpenNew(t.getAttribute('data-ph'), t.getAttribute('data-nm')); return; }
     const f = t.closest('form'); if (!f) return;
     f.phone.value = agFmtPhone(t.getAttribute('data-ph'));
     f.name.value = AG_CL.auto = t.getAttribute('data-nm');
@@ -1502,7 +1528,7 @@
   function agClientsHtml() {
     const C = AG.cl;
     let h = `<div class="ag-clp"><input class="ag-input" data-cl-q type="search" placeholder="Buscar por nome ou telefone" value="${agEsc(C.q)}" autocomplete="off">`;
-    if (C.off) return h + '<p class="ag-muted">Para ver os clientes, rode o supabase_agenda_clientes.sql no Supabase.</p></div>';
+    if (C.off) return h + '<p class="ag-muted">Para ver os clientes, rode o supabase_agenda.sql no Supabase.</p></div>';
     if (!C.list) return h + '<p class="ag-muted">Carregando clientes…</p></div>';
     if (!C.list.length) return h + `<p class="ag-muted">${C.q ? 'Nenhum cliente encontrado.' : 'Os clientes aparecem aqui depois do primeiro agendamento.'}</p></div>`;
     h += `<p class="ag-muted">${C.q ? C.list.length + ' encontrado' + (C.list.length > 1 ? 's' : '') : C.list.length + (C.list.length >= 500 ? '+' : '') + ' cliente' + (C.list.length > 1 ? 's' : '') + ', os mais recentes primeiro'}</p>`;
@@ -1510,7 +1536,7 @@
     C.page = Math.min(C.page || 0, pages - 1);
     h += C.list.slice(C.page * per, C.page * per + per).map((c) => {
       const d = String(c.phone).replace(/\D/g, ''), wa = d.length === 10 || d.length === 11 ? '55' + d : d;
-      return `<div class="ag-cl"><div class="ag-cl-main"><b>${agEsc(c.name)}</b><small>${agEsc(agFmtPhone(d))} · ${agEsc(agClientWhen(c))}</small></div>
+      return `<div class="ag-cl"><div class="ag-cl-main"><button type="button" class="ag-cl-nm" data-act="cl-card" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}" title="Abrir ficha">${agEsc(c.name)}</button><small>${agEsc(agFmtPhone(d))} · ${agEsc(agClientWhen(c))}</small></div>
         <a class="ag-icon-btn ag-wa" href="https://wa.me/${agEsc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp de ${agEsc(c.name)}">${AG_ICON.wa}</a>
         <button type="button" class="ag-btn ag-btn--sm" data-act="cl-book" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}">Agendar</button>
         <button type="button" class="ag-icon-btn ag-cl-del" data-act="cl-del" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}" title="Excluir cliente" aria-label="Excluir ${agEsc(c.name)}">${AG_ICON.trash}</button></div>`;
@@ -1537,6 +1563,7 @@
   });
 
   function agNewCheck(f) {
+    agDrawSlots(f);
     const hint = f.querySelector('[data-new-hint]'); if (!hint || !f.day.value || !f.time.value) return;
     const proId = f.pro.value, sv = agSvcsOf(proId).find((x) => x.id === f.svc.value) || {};
     const s = agToMin(f.time.value), e = s + (+sv.minutes || 30);
@@ -1597,6 +1624,183 @@
     if (e.target.name === 'pro') f.svc.innerHTML = agSvcOptions(f.pro.value);
     agNewCheck(f);
   });
+  // Avisa o celular do profissional mesmo com a "Minha agenda" fechada (ver api/push.js)
+  function agPushPro(id, kind) {
+    if (location.protocol === 'file:') return;
+    try { fetch('/api/push', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, kind }) }).catch(() => {}); } catch (e) {}
+  }
+
+  // ---- horários livres no Agendar: toca no horário e ele vai para o campo Hora ----
+  const AG_SL = { cache: {}, key: '', seq: 0 };
+  async function agDayData(day) {
+    const wk = agWeekStart(AG.weekOffset);
+    if (AG.loadedKey === activeStore + '|' + wk && day >= wk && day <= agAddDays(wk, 6)) return { b: AG.bookings, k: AG.blocks };
+    if (AG_SL.cache[day]) return AG_SL.cache[day];
+    const pwd = currentUserPasswordCache; if (!pwd) throw new Error('senha');
+    const a = { p_store_id: activeStore, p_password: pwd, p_from: new Date(agInstant(day, 0)).toISOString(), p_to: new Date(agInstant(day, 1440)).toISOString() };
+    const [b, k] = await Promise.all([supabaseClient.rpc('booking_admin_list', a), supabaseClient.rpc('booking_admin_blocks', a)]);
+    if (b.error || k.error) throw new Error('x');
+    return (AG_SL.cache[day] = { b: b.data || [], k: k.data || [] });
+  }
+  function agMarkSlot(f) {
+    const m = agToMin(f.time.value);
+    f.querySelectorAll('[data-new="slot"]').forEach((b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-m') === m)));
+  }
+  async function agDrawSlots(f) {
+    const box = f.querySelector('[data-new-slots]'); if (!box) return;
+    const day = f.day.value, proId = f.pro.value, sv = agSvcsOf(proId).find((x) => x.id === f.svc.value) || {}, dur = +sv.minutes || 30;
+    const key = day + '|' + proId + '|' + dur;
+    if (key === AG_SL.key) { agMarkSlot(f); return; }
+    AG_SL.key = key; const seq = ++AG_SL.seq;
+    const p = agCfg().pros.find((x) => x.id === proId);
+    const ivs = day ? ((p && p.hours && typeof p.hours === 'object' ? p.hours : agCfg().hours)[String(agDow(day))] || []) : [];
+    if (!day) { box.innerHTML = ''; return; }
+    if (day < agToday()) { box.innerHTML = '<p class="ag-slots-n">Dia que já passou: digite a hora do atendimento.</p>'; return; }
+    if (!ivs.length) { box.innerHTML = '<p class="ag-slots-n">Não atende nesse dia. Para um encaixe, digite a hora.</p>'; return; }
+    box.innerHTML = '<p class="ag-slots-n">Buscando horários livres…</p>';
+    let data;
+    try { data = await agDayData(day); } catch (e) { if (seq === AG_SL.seq) { AG_SL.key = ''; box.innerHTML = ''; } return; }
+    if (seq !== AG_SL.seq || !box.isConnected) return;
+    const busy = data.b.filter((b) => b.pro_id === proId && (b.status === 'pendente' || b.status === 'confirmado')).map((b) => ({ s: Date.parse(b.starts_at), e: Date.parse(b.ends_at) }))
+      .concat(data.k.filter((k) => k.pro_id == null || k.pro_id === proId).map((k) => ({ s: Date.parse(k.starts_at), e: Date.parse(k.ends_at) })));
+    const step = Math.max(5, +agCfg().step || 30), now = Date.now(), list = [];
+    ivs.forEach((iv) => {
+      const a = agToMin(iv[0]), z = iv[1] === '00:00' || iv[1] === '24:00' ? 1440 : agToMin(iv[1]);
+      for (let m = a; m + dur <= z; m += step) {
+        const st = agInstant(day, m), en = st + dur * 60000;
+        if (st >= now && !busy.some((b) => b.s < en && b.e > st)) list.push(m);
+      }
+    });
+    box.innerHTML = list.length
+      ? `<span class="ag-slots-t">Horários livres · toque para escolher</span><div class="ag-slots-g">${list.map((m) => `<button type="button" class="ag-slot" data-new="slot" data-m="${m}" aria-pressed="false">${agHm(m)}</button>`).join('')}</div>`
+      : '<p class="ag-slots-n">Sem horário livre nesse dia. Dá para digitar a hora mesmo assim.</p>';
+    agMarkSlot(f);
+  }
+
+  // ---- lembrete de amanhã ----
+  function agRemMap() { try { return JSON.parse(localStorage.getItem('lv_lemb_' + activeStore) || '{}') || {}; } catch (e) { return {}; } }
+  function agRemMark(id) {
+    const m = agRemMap(), lim = Date.now() - 3 * 864e5; m[id] = Date.now();
+    Object.keys(m).forEach((k) => { if (m[k] < lim) delete m[k]; });
+    try { localStorage.setItem('lv_lemb_' + activeStore, JSON.stringify(m)); } catch (e) {}
+  }
+  function agTmrList() {
+    const tk = agAddDays(agToday(), 1);
+    return (AG.tmr || AG.bookings).filter((b) => b.status === 'confirmado' && agLocal(b.starts_at).key === tk && (AG.proFilter === 'all' || b.pro_id === AG.proFilter))
+      .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  }
+  function agRemindHtml() {
+    if (AG.weekOffset !== 0) return '';
+    const list = agTmrList(); if (!list.length) return '';
+    const m = agRemMap(), sent = list.filter((b) => m[b.id]).length, all = sent === list.length;
+    return `<button type="button" class="ag-remind${all ? ' is-done' : ''}" data-act="rem-open">${AG_ICON.wa}<span><b>Lembrete de amanhã</b><small>${list.length} cliente${list.length > 1 ? 's' : ''}${sent ? ' · ' + sent + (sent > 1 ? ' avisados' : ' avisado') : ' · avise pelo WhatsApp'}</small></span><i>${all ? 'Enviados' : 'Enviar'}</i></button>`;
+  }
+  function agOpenRemind() {
+    agCloseNew();
+    const list = agTmrList(), m = agRemMap(), tk = agAddDays(agToday(), 1), multi = agCfg().pros.length > 1;
+    const el = document.createElement('div');
+    el.className = 'ag-modal'; el.id = 'ag-new-modal';
+    el.innerHTML = `<div class="ag-modal-card" role="dialog" aria-modal="true" aria-labelledby="ag-rem-t">
+      <button type="button" class="ag-icon-btn ag-modal-x" data-new="close" aria-label="Fechar">${AG_ICON.x}</button>
+      <h3 id="ag-rem-t">Lembrete de amanhã</h3>
+      <p class="ag-modal-sub">${agEsc(agNiceDate(tk))}. Toque em Enviar: o WhatsApp abre com a mensagem pronta.</p>
+      ${list.length ? list.map((b) => {
+        const w = agLocal(b.starts_at), ok = agDigits(b.customer_phone).length >= 10, sent = !!m[b.id];
+        return `<div class="ag-rem-li"><span class="ag-rem-t">${agHm(w.m)}</span><span class="ag-rem-m"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)}${multi ? ' · ' + agEsc(b.pro_name) : ''}</small></span>
+          ${ok ? `<a class="ag-btn ag-btn--sm ag-btn--wa${sent ? ' is-sent' : ''}" data-new="rem-send" data-id="${agEsc(b.id)}" href="${agEsc(agWaToCustomer(b, 'lembrete'))}" target="_blank" rel="noopener">${sent ? 'Enviado ✓' : 'Enviar'}</a>` : '<small class="ag-muted">sem WhatsApp</small>'}</div>`;
+      }).join('') : '<p class="ag-muted">Nenhum horário confirmado para amanhã.</p>'}
+    </div>`;
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  }
+
+  // ---- ficha do cliente ----
+  async function agOpenCard(ph, nm) {
+    agCloseNew();
+    AG.card = { ph, nm, data: null, err: null };
+    const el = document.createElement('div');
+    el.className = 'ag-modal'; el.id = 'ag-new-modal';
+    el.innerHTML = '<div class="ag-modal-card ag-card" role="dialog" aria-modal="true" aria-labelledby="ag-card-t" data-card></div>';
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    agDrawCard();
+    const pwd = currentUserPasswordCache || await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para ver a ficha:');
+    if (!pwd) { agCloseNew(); return; }
+    const { data, error } = await supabaseClient.rpc('booking_admin_client_card', { p_store_id: activeStore, p_password: pwd, p_phone: ph });
+    if (!AG.card || AG.card.ph !== ph) return;
+    if (error) { AG.card.err = agErrText(error); if (AG.card.err === 'senha') currentUserPasswordCache = null; } else AG.card.data = data || {};
+    agDrawCard();
+  }
+  function agDrawCard() {
+    const box = document.querySelector('#ag-new-modal [data-card]'); if (!box || !AG.card) return;
+    const C = AG.card, c = C.data, d = agDigits(C.ph), wa = d.length === 10 || d.length === 11 ? '55' + d : d;
+    const since = c && c.first_at ? agLocal(c.first_at).key : null;
+    let h = `<button type="button" class="ag-icon-btn ag-modal-x" data-new="close" aria-label="Fechar">${AG_ICON.x}</button>
+      <h3 id="ag-card-t">${agEsc((c && c.name) || C.nm || 'Cliente')}</h3>
+      <p class="ag-modal-sub">${agEsc(agFmtPhone(d))}${since ? ' · cliente desde ' + AG_MON[agMon(since)] + '/' + since.slice(0, 4) : ''}</p>`;
+    if (C.err) { box.innerHTML = h + `<p class="ag-muted">${C.err === 'setup' ? 'Para ver a ficha, rode o supabase_agenda.sql no Supabase.' : C.err === 'senha' ? 'Senha incorreta.' : 'Não foi possível abrir a ficha agora.'}</p>`; return; }
+    if (!c) { box.innerHTML = h + '<div class="ag-empty" style="border:0"><span class="ag-spin"></span><p>Abrindo a ficha…</p></div>'; return; }
+    h += `<div class="ag-fstats"><div><b>${c.visits || 0}</b><small>${c.visits === 1 ? 'visita' : 'visitas'}</small></div><div><b>${agMoney(+c.spent || 0)}</b><small>gastou</small></div>
+      <div${c.faltas ? ' class="is-bad"' : ''}><b>${c.faltas || 0}</b><small>${c.faltas === 1 ? 'falta' : 'faltas'}</small></div><div><b>${c.cancels || 0}</b><small>cancelou</small></div></div>`;
+    if (c.next_at) { const n = agLocal(c.next_at); h += `<p class="ag-fnext">Próximo horário: <b>${agEsc(agNiceDate(n.key))} às ${agHm(n.m)}</b></p>`; }
+    h += `<div class="ag-facts">${d.length >= 10 ? `<a class="ag-btn ag-btn--wa" href="https://wa.me/${agEsc(wa)}" target="_blank" rel="noopener">${AG_ICON.wa}WhatsApp</a>` : ''}<button type="button" class="ag-btn" data-new="card-book" data-ph="${agEsc(C.ph)}" data-nm="${agEsc((c && c.name) || C.nm)}">Agendar</button></div>
+      <label class="ag-fnote"><span>Observações · a equipe toda vê</span><textarea class="ag-input" data-card-note maxlength="500" rows="3" placeholder="Ex.: prefere máquina 2, alergia a lâmina, gosta de café">${agEsc(c.note || '')}</textarea></label>
+      <div class="ag-fnote-acts"><button type="button" class="ag-btn ag-btn--ghost ag-btn--sm" data-new="card-save">Salvar observação</button><small data-card-st></small></div>`;
+    const hist = c.history || [], multi = agCfg().pros.length > 1;
+    h += `<h4 class="ag-rep-h">Histórico <span>${hist.length >= 30 ? 'últimos 30' : hist.length}</span></h4>` + (hist.length ? hist.map((x) => {
+      const w = agLocal(x.starts_at), st = AG_STATUS[x.status] || { txt: x.status, cls: '' };
+      return `<div class="ag-fh"><span>${agEsc(x.service_name)}${multi ? ' · ' + agEsc(x.pro_name) : ''}${+x.paid ? ' · ' + agMoney(+x.paid) : ''}</span><span class="ag-pill is-${st.cls}">${st.txt}</span>
+        <small>${AG_WD[agDow(w.key)]} ${agDay(w.key)} ${AG_MON[agMon(w.key)]} ${w.key.slice(0, 4)} · ${agHm(w.m)}</small></div>`;
+    }).join('') : '<p class="ag-muted">Nenhum horário ainda.</p>');
+    box.innerHTML = h;
+  }
+  async function agSaveCardNote(btn) {
+    const ta = document.querySelector('#ag-new-modal [data-card-note]'), st = document.querySelector('#ag-new-modal [data-card-st]');
+    if (!ta || !AG.card) return;
+    const pwd = currentUserPasswordCache || await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha:'); if (!pwd) return;
+    btn.disabled = true; if (st) st.textContent = 'Salvando…';
+    const { error } = await supabaseClient.rpc('booking_admin_client_note', { p_store_id: activeStore, p_password: pwd, p_phone: AG.card.ph, p_note: ta.value });
+    btn.disabled = false;
+    if (error) { if (st) st.textContent = ''; showToast('Não foi possível salvar.', 'error'); return; }
+    if (AG.card.data) AG.card.data.note = ta.value.trim();
+    if (st) st.textContent = 'Salvo.';
+    if (window.LinksViSom) LinksViSom.salvo();
+  }
+
+  // ---- clientes sumidos (no relatório) ----
+  async function agLoadMissing() {
+    const M = AG.miss; if (M.loading) return; M.loading = true;
+    const pwd = currentUserPasswordCache;
+    if (!pwd) { M.loading = false; return; }
+    const { data, error } = await supabaseClient.rpc('booking_admin_missing', { p_store_id: activeStore, p_password: pwd, p_days: 30 });
+    M.loading = false; M.at = Date.now();
+    if (error) { if (agErrText(error) === 'setup') M.off = true; else M.list = M.list || []; } else M.list = data || [];
+    agDrawMissing();
+  }
+  function agMissLink(c) {
+    const d = agDigits(c.phone), first = String(c.name || '').trim().split(' ')[0], shop = storeConfig.title || 'a loja';
+    const msg = `Olá, ${first}! Aqui é da ${shop}. Faz um tempinho que você não aparece por aqui. Quer marcar seu próximo ${c.last_service || 'horário'}? É só escolher o horário: ${getBookingPublicUrl()}`;
+    return `https://wa.me/${d.length === 10 || d.length === 11 ? '55' + d : d}?text=${encodeURIComponent(msg)}`;
+  }
+  function agDrawMissing() {
+    const box = document.querySelector('#agenda-root [data-miss]'); const M = AG.miss;
+    if (!box || M.off) return;
+    if (!M.loading && (!M.list || Date.now() - M.at > 5 * 60000)) agLoadMissing();
+    if (!M.list) { box.innerHTML = '<h4 class="ag-rep-h">Clientes sumidos</h4><p class="ag-muted">Procurando…</p>'; return; }
+    const pro = AG.rep.pro, pros = agCfg().pros, multi = pros.length > 1;
+    const l = M.list.filter((c) => pro === 'all' || c.last_pro === pro);
+    let h = `<h4 class="ag-rep-h">Clientes sumidos <span>${l.length}</span></h4><p class="ag-muted" style="margin:-2px 0 8px">Sem voltar há mais de 30 dias e sem horário marcado. Chame pelo WhatsApp com o link de agendar.</p>`;
+    if (!l.length) { box.innerHTML = h + '<p class="ag-muted">Ninguém sumido por enquanto.</p>'; return; }
+    const shown = M.all ? l : l.slice(0, 8);
+    h += '<div class="ag-rep-list">' + shown.map((c) => {
+      const w = agLocal(c.last_at), days = Math.floor((Date.now() - Date.parse(c.last_at)) / 864e5);
+      const pn = multi ? (pros.find((p) => p.id === c.last_pro) || {}).name : '';
+      return `<div class="ag-miss"><div class="ag-cl-main"><button type="button" class="ag-cl-nm" data-act="cl-card" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}">${agEsc(c.name)}</button>
+        <small>há ${days} dias · ${agDay(w.key)} ${AG_MON[agMon(w.key)]} · ${agEsc(c.last_service || '')}${pn ? ' com ' + agEsc(pn) : ''} · ${c.visits} visita${c.visits === 1 ? '' : 's'}</small></div>
+        ${agDigits(c.phone).length >= 10 ? `<a class="ag-btn ag-btn--sm ag-btn--wa" href="${agEsc(agMissLink(c))}" target="_blank" rel="noopener">${AG_ICON.wa}Chamar</a>` : ''}</div>`;
+    }).join('') + '</div>';
+    if (l.length > 8) h += `<button type="button" class="ag-btn ag-btn--ghost ag-btn--sm" data-act="miss-all" style="margin-top:8px">${M.all ? 'Mostrar menos' : 'Ver todos (' + l.length + ')'}</button>`;
+    box.innerHTML = h;
+  }
+
   const AG_NEW_ERR = {
     horario_ocupado: 'Já tem cliente nesse horário.',
     horario_bloqueado: 'Esse horário está bloqueado. Remova o bloqueio antes.',
@@ -1613,7 +1817,7 @@
     const day = f.day.value, s = agToMin(f.time.value); if (!day || !(s >= 0)) return;
     const pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para agendar:'); if (!pwd) return;
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
-    const { error } = await supabaseClient.rpc('booking_admin_create', {
+    const { data: newId, error } = await supabaseClient.rpc('booking_admin_create', {
       p_store_id: activeStore, p_password: pwd, p_pro_id: f.pro.value, p_service_id: f.svc.value,
       p_starts_at: new Date(agInstant(day, s)).toISOString(), p_name: name, p_phone: ph
     });
@@ -1621,10 +1825,11 @@
     if (error) {
       const t = agErrText(error), code = Object.keys(AG_NEW_ERR).find((k) => (error.message || '').indexOf(k) >= 0);
       if (t === 'senha') currentUserPasswordCache = null;
-      showToast(t === 'setup' ? 'Rode o supabase_agenda_encaixe.sql no Supabase primeiro.' : t === 'senha' ? 'Senha incorreta.' : code ? AG_NEW_ERR[code] : 'Não foi possível agendar.', 'error');
+      showToast(t === 'setup' ? 'Rode o supabase_agenda.sql no Supabase primeiro.' : t === 'senha' ? 'Senha incorreta.' : code ? AG_NEW_ERR[code] : 'Não foi possível agendar.', 'error');
       return;
     }
     showToast(name.split(' ')[0] + ' agendado ' + agNiceDate(day) + ' às ' + agHm(s) + '.');
+    if (newId) agPushPro(newId, 'novo');
     if (window.LinksViSom) LinksViSom.aprovado();
     agCloseNew();
     AG.weekOffset = Math.floor((Date.parse(day + 'T12:00:00Z') - Date.parse(agWeekStart(0) + 'T12:00:00Z')) / (7 * 864e5));

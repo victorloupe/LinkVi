@@ -623,6 +623,13 @@
   $('next').onclick = function () { if (state.step < 3) go(state.step + 1); else confirmBooking(); };
   $('back-step').onclick = function () { go(state.step - 1); };
 
+  // Avisa o celular do profissional mesmo com a agenda dele fechada (ver api/push.js).
+  // Se falhar, nada muda para o cliente: a agenda do profissional também confere sozinha.
+  function pushPro(id, kind) {
+    if (location.protocol === 'file:') return;
+    try { fetch('/api/push', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, kind: kind }) }).catch(function () {}); } catch (e) {}
+  }
+
   // ---- Confirmar ----
   var sending = false, last = null;
   function confirmBooking() {
@@ -636,7 +643,7 @@
       var r = rows && rows[0]; if (!r) throw new Error('sem_resposta');
       last = { id: r.id, code: r.code, phone: phone, name: name, date: state.date, m: state.time, svc: r.service_name, pro: r.pro_name, min: +svcById(state.svc).minutes || 30 };
       var m = mem(); m.phone = phone; m.name = name; m.codes = m.codes || {}; m.codes[r.id] = r.code; saveMem(m);
-      busyCache = {};
+      busyCache = {}; pushPro(r.id, 'novo');
       $('done-txt').innerHTML = '<b>' + esc(last.svc) + '</b>' + (activePros().length > 1 ? ' com ' + esc(last.pro) : '') + ', ' + niceDate(last.date) + ' às ' + hm(last.m) +
         '.<br>' + esc((store.config || {}).title || 'A loja') + ' vai confirmar e te avisar pelo WhatsApp.';
       $('code').innerHTML = String(r.code).split('').map(function (c) { return '<i>' + esc(c) + '</i>'; }).join('');
@@ -767,7 +774,7 @@
       b.disabled = true; b.textContent = 'Cancelando…';
       rpc('booking_cancel', { p_store_id: STORE, p_id: card.getAttribute('data-id'), p_phone: digits($('mine-phone').value), p_code: code })
         .then(function (ok) {
-          if (ok) { busyCache = {}; renderMine(); }
+          if (ok) { busyCache = {}; pushPro(card.getAttribute('data-id'), 'cancelado'); renderMine(); }
           else { fail('Código não confere. Confira e tente de novo.'); input.select(); }
         }).catch(function (er) {
           if (/prazo_cancelamento/.test(er && er.message)) { box.hidden = true; foot.outerHTML = '<div class="appt-late">' + lateCancelHtml() + '</div>'; return; }
