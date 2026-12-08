@@ -163,7 +163,7 @@
     const btn = document.getElementById('main-tab-btn-agenda');
     if (!btn) return;
     if (AG.store !== activeStore) {
-      AG.store = activeStore; AG.bookings = []; AG.blocks = []; AG.loadedKey = ''; AG.pendingCount = 0; AG.acted = {}; AG.error = null; AG.staff = null; AG.staffErr = null; AG.staffEdit = null;
+      AG.store = activeStore; AG.bookings = []; AG.blocks = []; AG.loadedKey = ''; AG.pendingCount = 0; AG.seenPend = null; AG.acted = {}; AG.error = null; AG.staff = null; AG.staffErr = null; AG.staffEdit = null;
       AG.pays = []; AG.payOff = false; AG.proSet = null; AG.rep = { period: 'month', pro: 'all', bookings: [], pays: [], loaded: false, loading: false, key: '' };
       if (AG.payModal) agClosePay();
       agBadge();
@@ -240,9 +240,20 @@
         AG.bookings = b.data || [];
         AG.blocks = k.data || [];
         if (pays) AG.pays = pays;
+        const sameWeek = AG.loadedKey === key;
         AG.loadedKey = key;
-        AG.pendingCount = AG.bookings.filter((x) => x.status === 'pendente' && Date.parse(x.starts_at) > Date.now()).length;
+        const pend = AG.bookings.filter((x) => x.status === 'pendente' && Date.parse(x.starts_at) > Date.now());
+        AG.pendingCount = pend.length;
         agBadge();
+        // Pedido novo desde a última atualização: som próprio do LinksVi
+        if (AG.seenPend && quiet && sameWeek) {
+          const fresh = pend.filter((x) => !AG.seenPend.has(x.id));
+          if (fresh.length) {
+            showToast(fresh.length > 1 ? fresh.length + ' novos pedidos de horário!' : 'Novo pedido de ' + String(fresh[0].customer_name || 'cliente').trim().split(' ')[0] + '!');
+            if (window.LinksViSom) LinksViSom.novoPedido();
+          }
+        } else if (!AG.seenPend) AG.seenPend = new Set();
+        pend.forEach((x) => AG.seenPend.add(x.id));
       }
     } catch (e) {
       AG.error = 'Sem conexão com o servidor.';
@@ -589,7 +600,7 @@
     const off = st.cls === 'off';
     return `<div class="ag-row${off ? ' is-off' : ''}">
       <span class="ag-row-time">${agHm(s.m)}<small>${agHm(e.m)}</small></span>
-      <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)}${multi ? ' · ' + agEsc(b.pro_name) : ''} · ${agEsc(agPhoneFmt(b.customer_phone))}</small></div>
+      <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)}${multi ? ' · ' + agEsc(b.pro_name) : ''}</small><small>${agEsc(agPhoneFmt(b.customer_phone))}</small></div>
       <span class="ag-row-st"><span class="ag-pill is-${st.cls}">${st.txt}</span>${agPayTag(b)}</span>
       <a class="ag-icon-btn ag-wa" href="${agEsc(agWaToCustomer(b, AG.acted[b.id] || 'duvida'))}" target="_blank" rel="noopener" title="WhatsApp do cliente" aria-label="WhatsApp do cliente">${AG_ICON.wa}</a>
       ${menu ? `<details class="lk-more ag-more"><summary class="ag-icon-btn" aria-label="Mais ações">${AG_ICON.more}</summary><div class="lk-menu">${menu}</div></details>` : '<span></span>'}
@@ -748,6 +759,7 @@
     AG.pays.push({ id: data, booking_id: b.id, pro_id: b.pro_id, amount: M.amount, method: M.method, note: M.note, commission_pct: pct, created_by: 'dono', paid_at: new Date().toISOString() });
     if (complete && b.status === 'confirmado') b.status = 'concluido';
     showToast(agMoney(M.amount) + ' recebido.');
+    if (window.LinksViSom) LinksViSom.pagamento();
     agClosePay(); agRender();
     agLoad(true); if (AG.rep.loaded) agLoadReport(true);
   }
