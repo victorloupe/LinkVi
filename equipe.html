@@ -142,6 +142,9 @@
   .bform .check { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; }
   .bform input[type="date"], .bform input[type="time"], .bform input[type="text"] { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; width: 100%; color: var(--ink); }
   .bform input:disabled { opacity: .45; }
+  .bform select, .bform input[type="tel"] { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; width: 100%; color: var(--ink); }
+  .bform .hint { grid-column: 1 / -1; margin: -2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .bform .hint.warn { color: #b45309; font-weight: 600; }
 
   .empty { text-align: center; color: var(--muted); padding: 34px 16px; border: 1.5px dashed var(--hair); border-radius: var(--r); font-size: 14.5px; line-height: 1.45; }
   .empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
@@ -435,7 +438,7 @@
   }
 
   // ---- dados ----
-  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], pays: [], loaded: false, loading: false, acted: {}, blockForm: false, open: null,
+  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], pays: [], loaded: false, loading: false, acted: {}, blockForm: false, newForm: false, open: null,
             pix: null, pct: 0, payOff: false };
   function sessionLost() { saveSession(null); me = null; showLogin('Sua sessão terminou. Entre de novo.'); }
   function load(quiet) {
@@ -532,12 +535,70 @@
     if (f === 'all') return n ? n + (n > 1 ? ' agendamentos' : ' agendamento') + ' nesta semana, de todas as situações' : 'Nenhum agendamento nesta semana';
     return n ? n + (n > 1 ? ' horários confirmados' : ' horário confirmado') + ' nesta semana' : 'Nenhum horário confirmado nesta semana';
   }
+  // ---- agendar pelo profissional (cliente pediu pelo WhatsApp, ligou ou chegou na hora) ----
+  function myServices() {
+    var p = myPro(), ids = (p && p.services) || [];
+    return (cfg.services || []).filter(function (x) { return ids.indexOf(x.id) >= 0; });
+  }
+  function newFormHtml(today) {
+    var svcs = myServices();
+    if (!svcs.length) return '<div class="bform"><p class="hint wide" style="margin:0">Você ainda não tem serviços na agenda. Peça para a loja marcar seus serviços no painel.</p></div>';
+    var now = new Date(Date.now() + 15 * 60000), m = Math.ceil((local(now.toISOString()).m) / 15) * 15;
+    return '<form class="bform" id="nform" autocomplete="off">' +
+      '<label class="wide"><span>Nome do cliente</span><input type="text" name="name" maxlength="80" required placeholder="Ex.: João Silva"></label>' +
+      '<label class="wide"><span>WhatsApp (opcional)</span><input type="tel" name="phone" inputmode="tel" placeholder="(00) 00000-0000"></label>' +
+      '<label class="wide"><span>Serviço</span><select name="svc">' + svcs.map(function (x) {
+        return '<option value="' + esc(x.id) + '">' + esc(x.name) + ' · ' + (+x.minutes || 30) + ' min' + (+x.price ? ' · ' + money(+x.price) : '') + '</option>';
+      }).join('') + '</select></label>' +
+      '<label><span>Dia</span><input type="date" name="day" value="' + today + '" min="' + addDays(today, -7) + '" required></label>' +
+      '<label><span>Hora</span><input type="time" name="time" value="' + hm(Math.min(m, 1425)) + '" step="300" required></label>' +
+      '<p class="hint" id="nform-hint">Entra já confirmado na sua agenda.</p>' +
+      '<button class="btn btn-ok wide" type="submit">Agendar</button></form>';
+  }
+  function nformCheck(f) {
+    var hint = $('nform-hint'); if (!hint || !f.day.value || !f.time.value) return;
+    var sv = myServices().filter(function (x) { return x.id === f.svc.value; })[0] || {};
+    var s = toMin(f.time.value), e = s + (+sv.minutes || 30);
+    var ivs = hoursFor(f.day.value), inside = ivs.some(function (iv) { return toMin(iv[0]) <= s && (iv[1] === '24:00' || iv[1] === '00:00' ? 1440 : toMin(iv[1])) >= e; });
+    var clash = S.bookings.some(function (b) { return (b.status === 'pendente' || b.status === 'confirmado') && Date.parse(b.starts_at) < instant(f.day.value, e) && Date.parse(b.ends_at) > instant(f.day.value, s); });
+    hint.className = 'hint' + (clash || !inside ? ' warn' : '');
+    hint.textContent = clash ? 'Já tem cliente nesse horário.' : !inside ? 'Fora do seu horário de atendimento. Dá para agendar mesmo assim.' : 'Entra já confirmado na sua agenda.';
+  }
+  var NEW_ERR = {
+    horario_ocupado: 'Já tem cliente nesse horário.',
+    horario_bloqueado: 'Esse horário está bloqueado. Remova o bloqueio antes.',
+    dados_invalidos: 'Confira o nome e o WhatsApp do cliente.',
+    fora_do_prazo: 'Só dá para agendar a partir de 7 dias atrás.',
+    servico_invalido: 'Esse serviço não existe mais. Atualize a página.',
+    profissional_invalido: 'Seu cadastro não está mais na agenda da loja.'
+  };
+  function submitNew(f) {
+    var name = f.name.value.trim(), ph = digits(f.phone.value);
+    if (name.length < 2) { toast('Digite o nome do cliente.'); f.name.focus(); return; }
+    if (ph && (ph.length < 10 || ph.length > 11)) { toast('WhatsApp com DDD, ex.: (11) 91234-5678.'); f.phone.focus(); return; }
+    var day = f.day.value, s = toMin(f.time.value);
+    if (!day || !(s >= 0)) return;
+    var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    rpc('booking_staff_create', { p_store_id: STORE, p_token: me.token, p_service_id: f.svc.value, p_starts_at: new Date(instant(day, s)).toISOString(), p_name: name, p_phone: ph })
+      .then(function () {
+        toast(name.split(' ')[0] + ' agendado ' + niceDate(day) + ' às ' + hm(s) + '.');
+        if (window.LinksViSom) LinksViSom.aprovado();
+        S.newForm = false; S.filter = 'ok';
+        S.weekOffset = Math.floor((Date.parse(day + 'T12:00:00Z') - Date.parse(weekStart(0) + 'T12:00:00Z')) / (7 * 864e5));
+        load(false);
+      }).catch(function (err) {
+        btn.disabled = false;
+        if (err.code === 'sessao_invalida') return sessionLost();
+        toast(missingFn(err) ? 'A loja ainda precisa ativar isso no painel (supabase_agenda_encaixe.sql).' : NEW_ERR[err.code] || 'Não foi possível agendar.');
+      });
+  }
   function renderWeek() {
     var wk = weekStart(S.weekOffset), end = addDays(wk, 6), today = todayKey();
     var html = '<div class="week-nav"><button class="round" data-act="wk" data-d="-1" aria-label="Semana anterior">' + ICON.l + '</button>' +
       '<b>' + dayNum(wk) + ' ' + MON[monIdx(wk)] + ' – ' + dayNum(end) + ' ' + MON[monIdx(end)] + (S.loading ? ' …' : '') + '</b>' +
       '<button class="round" data-act="wk" data-d="1" aria-label="Próxima semana">' + ICON.r + '</button></div>' +
       '<div class="tools">' + (S.weekOffset ? '<button class="btn btn-ghost" data-act="wk" data-d="0">Esta semana</button>' : '') +
+      '<button class="btn btn-ok" data-act="nf">' + (S.newForm ? 'Fechar' : '+ Agendar cliente') + '</button>' +
       '<button class="btn btn-ghost" data-act="bf">' + (S.blockForm ? 'Fechar' : 'Bloquear horário') + '</button></div>';
     var inWeek = S.bookings.filter(function (b) { var k = local(b.starts_at).key; return k >= wk && k <= end; });
     var match = function (f, b) { return !FILTERS[f].st || FILTERS[f].st.indexOf(b.status) >= 0; };
@@ -548,6 +609,7 @@
       return '<button class="chip" data-act="flt" data-f="' + f + '" aria-pressed="' + (S.filter === f) + '">' + FILTERS[f].label + '<i>' + n + '</i>' + '</button>';
     }).join('') + '</div>' +
       '<p class="sum">' + weekSum(shown.length) + '</p>';
+    if (S.newForm) html += newFormHtml(today);
     if (S.blockForm) {
       html += '<form class="bform" id="bform"><label class="wide"><span>Dia</span><input type="date" name="day" value="' + today + '" min="' + today + '" required></label>' +
         '<label class="check wide"><input type="checkbox" name="allday"> Dia inteiro (folga)</label>' +
@@ -581,7 +643,7 @@
     else if (b.status === 'faltou' || b.status === 'concluido') acts = btn('confirmado', 'Voltar para confirmado');
     else if (future) acts = btn('confirmado', 'Reativar e confirmar');
     if (canReceive(b)) acts = '<button class="btn btn-ok" data-act="pay" data-id="' + id + '">' + (dueOf(b) > 0 || !priceOf(b) ? 'Receber' : 'Recebimentos') + '</button>' + acts;
-    acts += '<a class="btn btn-wa" href="' + esc(waLink(b, S.acted[b.id] || 'duvida')) + '" target="_blank" rel="noopener">' + ICON.wa + 'WhatsApp</a>';
+    if (digits(b.customer_phone).length >= 10) acts += '<a class="btn btn-wa" href="' + esc(waLink(b, S.acted[b.id] || 'duvida')) + '" target="_blank" rel="noopener">' + ICON.wa + 'WhatsApp</a>';
     var open = S.open === b.id;
     return '<div class="row st-' + esc(b.status) + (off ? ' off' : '') + (open ? ' open' : '') + '" data-act="toggle" data-id="' + id + '" role="button" tabindex="0" aria-expanded="' + open + '">' +
       '<span class="row-t">' + hm(s.m) + '<small>até ' + hm(e.m) + '</small></span>' +
@@ -936,7 +998,10 @@
     } else if (act === 'flt') {
       S.filter = t.getAttribute('data-f'); S.open = null; render();
     } else if (act === 'bf') {
-      S.blockForm = !S.blockForm; render();
+      S.blockForm = !S.blockForm; S.newForm = false; render();
+    } else if (act === 'nf') {
+      S.newForm = !S.newForm; S.blockForm = false; render();
+      if (S.newForm) { var nn = document.querySelector('#nform [name="name"]'); if (nn) nn.focus(); }
     } else if (act === 'unblock') {
       var bid = t.getAttribute('data-id');
       ask('Remover bloqueio?', 'O horário volta a ficar disponível para os clientes.', 'Remover').then(function (yes) {
@@ -960,11 +1025,20 @@
     if (e.key === 'Escape' && SH) { closeSheet(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.row[data-act="toggle"]')) { e.preventDefault(); e.target.click(); }
   });
+  document.addEventListener('input', function (e) {
+    var f = e.target.form;
+    if (f && f.id === 'nform') {
+      if (e.target.name === 'phone') e.target.value = maskPhone(e.target.value);
+      nformCheck(f);
+    }
+  });
   document.addEventListener('change', function (e) {
+    if (e.target.form && e.target.form.id === 'nform') nformCheck(e.target.form);
     if (e.target.name === 'allday' && e.target.form) { e.target.form.from.disabled = e.target.form.to.disabled = e.target.checked; }
   });
   document.addEventListener('submit', function (e) {
     if (e.target.id === 'pixform') { e.preventDefault(); savePix(e.target); return; }
+    if (e.target.id === 'nform') { e.preventDefault(); submitNew(e.target); return; }
     if (e.target.id !== 'bform') return;
     e.preventDefault();
     var f = e.target, day = f.day.value, all = f.allday.checked;

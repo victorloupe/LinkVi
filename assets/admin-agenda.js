@@ -44,6 +44,7 @@
     staffErr: null,
     staffEdit: null,    // pro_id com o formulário de acesso aberto
     blockForm: false,
+    newForm: false,
     store: null,
     pollTimer: null,
     pays: [],           // recebimentos dos atendimentos da semana carregada
@@ -565,11 +566,13 @@
         <div class="ag-week-tools">
           <select class="ag-select" data-act="status-filter" aria-label="Filtrar por situação">${Object.keys(AG_STATUS_FILTER).map((k) => `<option value="${k}"${AG.statusFilter === k ? ' selected' : ''}>${AG_STATUS_FILTER[k].label}</option>`).join('')}</select>
           ${multi ? `<select class="ag-select" data-act="pro-filter" aria-label="Filtrar por profissional"><option value="all">Todos os profissionais</option>${pros.map((p) => `<option value="${agEsc(p.id)}"${AG.proFilter === p.id ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select>` : ''}
+          <button type="button" class="ag-btn" data-act="new-toggle">${AG.newForm ? 'Fechar' : '+ Agendar cliente'}</button>
           <button type="button" class="ag-btn ag-btn--ghost" data-act="block-toggle">${AG.blockForm ? 'Fechar' : 'Bloquear horário'}</button>
         </div>
       </div>
       <p class="ag-week-sum">${agWeekSum(bookings.length, active)}${AG.loading ? ' · atualizando…' : ''}</p>`;
 
+    if (AG.newForm) html += agNewFormHtml(today, pros);
     if (AG.blockForm) {
       html += `<form class="ag-block-form" data-act="block-form">
         <label><span>Profissional</span><select name="pro" class="ag-select"><option value="">Todos (loja fechada)</option>${pros.map((p) => `<option value="${agEsc(p.id)}">${agEsc(p.name)}</option>`).join('')}</select></label>
@@ -618,7 +621,7 @@
       <span class="ag-row-time">${agHm(s.m)}<small>${agHm(e.m)}</small></span>
       <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)}${multi ? ' · ' + agEsc(b.pro_name) : ''}</small><small>${agEsc(agPhoneFmt(b.customer_phone))}</small></div>
       <span class="ag-row-st"><span class="ag-pill is-${st.cls}">${st.txt}</span>${agPayTag(b)}</span>
-      <a class="ag-icon-btn ag-wa" href="${agEsc(agWaToCustomer(b, AG.acted[b.id] || 'duvida'))}" target="_blank" rel="noopener" title="WhatsApp do cliente" aria-label="WhatsApp do cliente">${AG_ICON.wa}</a>
+      ${String(b.customer_phone || '').replace(/\D/g, '').length >= 10 ? `<a class="ag-icon-btn ag-wa" href="${agEsc(agWaToCustomer(b, AG.acted[b.id] || 'duvida'))}" target="_blank" rel="noopener" title="WhatsApp do cliente" aria-label="WhatsApp do cliente">${AG_ICON.wa}</a>` : '<span></span>'}
       ${menu ? `<details class="lk-more ag-more"><summary class="ag-icon-btn" aria-label="Mais ações">${AG_ICON.more}</summary><div class="lk-menu">${menu}</div></details>` : '<span></span>'}
     </div>`;
   }
@@ -1196,7 +1199,10 @@
     } else if (act === 'rep-reload') {
       AG.payOff = false; AG.rep.key = ''; AG.proSet = null; agLoadReport(false);
     } else if (act === 'block-toggle') {
-      AG.blockForm = !AG.blockForm; agRender();
+      AG.blockForm = !AG.blockForm; AG.newForm = false; agRender();
+    } else if (act === 'new-toggle') {
+      AG.newForm = !AG.newForm; AG.blockForm = false; agRender();
+      const nn = document.querySelector('form[data-act="new-form"] [name="name"]'); if (nn) nn.focus();
     } else if (act === 'unblock') {
       const id = t.getAttribute('data-id');
       showConfirm('Remover bloqueio?', 'O horário volta a ficar disponível para os clientes.', 'Remover', 'Voltar').then(async (yes) => {
@@ -1385,10 +1391,97 @@
     agRenderKeepScroll();
   }
 
+  // ---- agendar pelo painel (cliente pediu pelo WhatsApp, ligou ou chegou na hora) ----
+  function agSvcsOf(proId) {
+    const p = agCfg().pros.find((x) => x.id === proId), ids = (p && p.services) || [];
+    return agCfg().services.filter((x) => ids.indexOf(x.id) >= 0);
+  }
+  function agSvcOptions(proId) {
+    const list = agSvcsOf(proId);
+    return list.length ? list.map((x) => `<option value="${agEsc(x.id)}">${agEsc(x.name)} · ${+x.minutes || 30} min${+x.price ? ' · ' + agMoney(+x.price) : ''}</option>`).join('')
+      : '<option value="">Sem serviços marcados</option>';
+  }
+  function agNewFormHtml(today, pros) {
+    const act = pros.filter((p) => p.active !== false);
+    if (!act.length) return '<p class="ag-muted">Cadastre um profissional em Configurar para agendar.</p>';
+    const pro0 = AG.proFilter !== 'all' && act.some((p) => p.id === AG.proFilter) ? AG.proFilter : act[0].id;
+    const nowM = Math.min(1425, Math.ceil(agLocal(new Date(Date.now() + 15 * 60000).toISOString()).m / 15) * 15);
+    return `<form class="ag-block-form" data-act="new-form" autocomplete="off">
+      <label class="ag-wide"><span>Nome do cliente</span><input name="name" class="ag-input" maxlength="80" required placeholder="Ex.: João Silva"></label>
+      <label><span>WhatsApp (opcional)</span><input name="phone" type="tel" inputmode="tel" class="ag-input" placeholder="(00) 00000-0000"></label>
+      ${act.length > 1 ? `<label><span>Profissional</span><select name="pro" class="ag-select">${act.map((p) => `<option value="${agEsc(p.id)}"${p.id === pro0 ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="pro" value="${agEsc(pro0)}">`}
+      <label><span>Serviço</span><select name="svc" class="ag-select">${agSvcOptions(pro0)}</select></label>
+      <label><span>Dia</span><input type="date" name="day" class="ag-input" required value="${today}" min="${agAddDays(today, -7)}"></label>
+      <label><span>Hora</span><input type="time" name="time" class="ag-input" required value="${agHm(nowM)}" step="300"></label>
+      <p class="ag-hint-line" data-new-hint>Entra já confirmado na agenda.</p>
+      <button type="submit" class="ag-btn">Agendar</button>
+    </form>`;
+  }
+  function agNewCheck(f) {
+    const hint = f.querySelector('[data-new-hint]'); if (!hint || !f.day.value || !f.time.value) return;
+    const proId = f.pro.value, sv = agSvcsOf(proId).find((x) => x.id === f.svc.value) || {};
+    const s = agToMin(f.time.value), e = s + (+sv.minutes || 30);
+    const p = agCfg().pros.find((x) => x.id === proId);
+    const ivs = ((p && p.hours && typeof p.hours === 'object' ? p.hours : agCfg().hours)[String(agDow(f.day.value))] || []);
+    const inside = ivs.some((iv) => agToMin(iv[0]) <= s && (iv[1] === '24:00' || iv[1] === '00:00' ? 1440 : agToMin(iv[1])) >= e);
+    const clash = AG.bookings.some((b) => b.pro_id === proId && (b.status === 'pendente' || b.status === 'confirmado') && Date.parse(b.starts_at) < agInstant(f.day.value, e) && Date.parse(b.ends_at) > agInstant(f.day.value, s));
+    hint.classList.toggle('is-warn', clash || !inside);
+    hint.textContent = clash ? 'Já tem cliente nesse horário.' : !inside ? 'Fora do horário de atendimento. Dá para agendar mesmo assim.' : 'Entra já confirmado na agenda.';
+  }
+  document.addEventListener('input', (e) => {
+    const f = e.target.form; if (!f || !f.matches('form[data-act="new-form"]')) return;
+    if (e.target.name === 'phone') {
+      const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+      e.target.value = d.length <= 2 ? (d ? '(' + d : '') : d.length <= 6 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : d.length <= 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6) : '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    }
+    agNewCheck(f);
+  });
+  document.addEventListener('change', (e) => {
+    const f = e.target.form; if (!f || !f.matches('form[data-act="new-form"]')) return;
+    if (e.target.name === 'pro') f.svc.innerHTML = agSvcOptions(f.pro.value);
+    agNewCheck(f);
+  });
+  const AG_NEW_ERR = {
+    horario_ocupado: 'Já tem cliente nesse horário.',
+    horario_bloqueado: 'Esse horário está bloqueado. Remova o bloqueio antes.',
+    dados_invalidos: 'Confira o nome e o WhatsApp do cliente.',
+    fora_do_prazo: 'Só dá para agendar a partir de 7 dias atrás.',
+    servico_invalido: 'Escolha um serviço.',
+    profissional_invalido: 'Escolha um profissional.'
+  };
+  async function agOnNewSubmit(f) {
+    const name = f.name.value.trim(), ph = f.phone.value.replace(/\D/g, '');
+    if (name.length < 2) { showToast('Digite o nome do cliente.', 'error'); f.name.focus(); return; }
+    if (ph && (ph.length < 10 || ph.length > 11)) { showToast('WhatsApp com DDD, ex.: (11) 91234-5678.', 'error'); f.phone.focus(); return; }
+    if (!f.svc.value) { showToast('Esse profissional não tem serviços. Marque em Configurar.', 'error'); return; }
+    const day = f.day.value, s = agToMin(f.time.value); if (!day || !(s >= 0)) return;
+    const pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para agendar:'); if (!pwd) return;
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    const { error } = await supabaseClient.rpc('booking_admin_create', {
+      p_store_id: activeStore, p_password: pwd, p_pro_id: f.pro.value, p_service_id: f.svc.value,
+      p_starts_at: new Date(agInstant(day, s)).toISOString(), p_name: name, p_phone: ph
+    });
+    btn.disabled = false;
+    if (error) {
+      const t = agErrText(error), code = Object.keys(AG_NEW_ERR).find((k) => (error.message || '').indexOf(k) >= 0);
+      if (t === 'senha') currentUserPasswordCache = null;
+      showToast(t === 'setup' ? 'Rode o supabase_agenda_encaixe.sql no Supabase primeiro.' : t === 'senha' ? 'Senha incorreta.' : code ? AG_NEW_ERR[code] : 'Não foi possível agendar.', 'error');
+      return;
+    }
+    showToast(name.split(' ')[0] + ' agendado ' + agNiceDate(day) + ' às ' + agHm(s) + '.');
+    if (window.LinksViSom) LinksViSom.aprovado();
+    AG.newForm = false;
+    AG.weekOffset = Math.floor((Date.parse(day + 'T12:00:00Z') - Date.parse(agWeekStart(0) + 'T12:00:00Z')) / (7 * 864e5));
+    if (AG.statusFilter !== 'ok' && AG.statusFilter !== 'all') AG.statusFilter = 'ok';
+    AG.loadedKey = '';
+    agLoad(false);
+  }
+
   async function agOnSubmit(e) {
     const f = e.target;
     if (f.matches && f.matches('form[data-act="staff-form"]')) { e.preventDefault(); agOnStaffSubmit(f); return; }
     if (f.matches && f.matches('form[data-act="pro-pay-form"]')) { e.preventDefault(); agOnProPaySubmit(f); return; }
+    if (f.matches && f.matches('form[data-act="new-form"]')) { e.preventDefault(); agOnNewSubmit(f); return; }
     if (!f.matches || !f.matches('form[data-act="block-form"]')) return;
     e.preventDefault();
     const day = f.day.value; if (!day) return;
