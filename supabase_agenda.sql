@@ -44,6 +44,10 @@ create table if not exists public.bookings (
   check (ends_at > starts_at)
 );
 
+-- Preço do serviço no momento do pedido (null = sem preço). Fica guardado para o
+-- relatório não mudar se o dono trocar o preço depois.
+alter table public.bookings add column if not exists price numeric(10,2);
+
 create index if not exists idx_bookings_store_start on public.bookings (store_id, starts_at);
 create index if not exists idx_bookings_store_phone on public.bookings (store_id, customer_phone);
 
@@ -161,6 +165,7 @@ declare
   v_iv      jsonb;
   v_code    text;
   v_prev    text;
+  v_price   numeric(10,2);
   v_row     public.bookings%rowtype;
 begin
   select s.config -> 'booking' into v_cfg from public.stores s where s.id = p_store_id;
@@ -172,6 +177,9 @@ begin
    where e ->> 'id' = p_service_id limit 1;
   if v_svc is null then raise exception 'servico_invalido'; end if;
   v_minutes := greatest(5, coalesce((v_svc ->> 'minutes')::int, 30));
+  if coalesce(v_svc ->> 'price', '') ~ '^\d+(\.\d+)?$' then
+    v_price := nullif(round((v_svc ->> 'price')::numeric, 2), 0);
+  end if;
 
   select e into v_pro from jsonb_array_elements(coalesce(v_cfg -> 'pros', '[]'::jsonb)) e
    where e ->> 'id' = p_pro_id
@@ -237,9 +245,9 @@ begin
 
   begin
     insert into public.bookings (store_id, pro_id, pro_name, service_id, service_name,
-                                 starts_at, ends_at, customer_name, customer_phone, code)
+                                 starts_at, ends_at, customer_name, customer_phone, code, price)
     values (p_store_id, p_pro_id, coalesce(v_pro ->> 'name', p_pro_id), p_service_id,
-            coalesce(v_svc ->> 'name', p_service_id), p_starts_at, v_end, v_name, v_phone, v_code)
+            coalesce(v_svc ->> 'name', p_service_id), p_starts_at, v_end, v_name, v_phone, v_code, v_price)
     returning * into v_row;
   exception when exclusion_violation then
     raise exception 'horario_ocupado';
@@ -747,6 +755,8 @@ grant execute on function public.booking_staff_set_status(text, text, uuid, text
 grant execute on function public.booking_staff_blocks(text, text, timestamptz, timestamptz) to anon, authenticated;
 grant execute on function public.booking_staff_add_block(text, text, timestamptz, timestamptz, text) to anon, authenticated;
 grant execute on function public.booking_staff_remove_block(text, text, uuid) to anon, authenticated;
+
+-- Recebimentos, chave PIX e comissão de cada profissional: ver supabase_agenda_pagamentos.sql
 
 -- Pede ao PostgREST para recarregar o esquema (as funções novas aparecem na hora)
 notify pgrst, 'reload schema';
