@@ -104,6 +104,9 @@
   .clp .cl .btn-ico { grid-column: 2; grid-row: 1 / span 2; flex: none; width: 40px; height: 38px; padding: 0; }
   .clp .cl-n { color: var(--muted); font-size: 12.5px; margin: 8px 0 4px; }
   .clp .cl-list { margin-top: 6px; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0 8px; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
+  .pager .btn { flex: 0 0 auto; padding: 8px 14px; font-size: 13.5px; }
+  .pager .btn[disabled] { opacity: .35; }
   .tools .btn { flex: 0 0 auto; padding: 9px 14px; font-size: 13.5px; }
   .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #ece8e1; border-radius: 14px; padding: 4px; gap: 2px; margin: 12px 0 2px; }
   .chip { border: 0; background: transparent; border-radius: 10px; padding: 7px 2px 6px; font-size: 12.5px; font-weight: 650; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; white-space: nowrap; }
@@ -460,7 +463,7 @@
   }
 
   // ---- dados ----
-  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], pays: [], loaded: false, loading: false, acted: {}, blockForm: false, clOpen: false, open: null,
+  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], pays: [], loaded: false, loading: false, acted: {}, clOpen: false, open: null,
             pix: null, pct: 0, payOff: false };
   function sessionLost() { saveSession(null); me = null; showLogin('Sua sessão terminou. Entre de novo.'); }
   function load(quiet) {
@@ -519,7 +522,7 @@
   function render(soft) {
     // Atualização automática não apaga o que a pessoa está digitando na tela
     var ae = document.activeElement;
-    if (soft && S.loaded && (S.blockForm || (ae && $('view').contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))) return;
+    if (soft && S.loaded && ((ae && $('view').contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))) return;
     var pend = S.bookings.filter(function (b) { return b.status === 'pendente' && Date.parse(b.starts_at) > Date.now(); }).length;
     $('req-count').hidden = !pend; $('req-count').textContent = pend;
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === S.tab); });
@@ -597,6 +600,19 @@
     nformCheck(f);
   }
   $('nsheet').addEventListener('click', function (e) { if (e.target === this) closeNew(); });
+  function openBlock() {
+    var today = todayKey(), box = $('nsheet');
+    box.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bs-t">' +
+      '<button class="sh-x" data-act="nf-close" aria-label="Fechar">&times;</button>' +
+      '<h2 id="bs-t">Bloquear horário</h2><p class="sh-sub">Ninguém consegue marcar com você nesse horário.</p>' +
+      '<form class="bform" id="bform"><label class="wide"><span>Dia</span><input type="date" name="day" value="' + today + '" min="' + today + '" required></label>' +
+      '<label class="check wide"><input type="checkbox" name="allday"> Dia inteiro (folga)</label>' +
+      '<label><span>Das</span><input type="time" name="from" value="12:00" step="900"></label>' +
+      '<label><span>Até</span><input type="time" name="to" value="13:00" step="900"></label>' +
+      '<label class="wide"><span>Motivo (só você e a loja veem)</span><input type="text" name="reason" maxlength="120" placeholder="Ex.: médico, folga"></label>' +
+      '<button class="btn btn-ok wide" type="submit">Bloquear</button></form></div>';
+    box.hidden = false; document.body.style.overflow = 'hidden';
+  }
   function closeNew() { var box = $('nsheet'); box.hidden = true; box.innerHTML = ''; if (!SH) document.body.style.overflow = ''; }
   function nformCheck(f) {
     var hint = $('nform-hint'); if (!hint || !f.day.value || !f.time.value) return;
@@ -637,7 +653,7 @@
         var exact = by === 'phone' && ph.length >= 10 ? list.filter(function (c) { return c.phone === ph || c.phone.slice(-ph.length) === ph || ph.slice(-c.phone.length) === c.phone; })[0] : null;
         if (exact) {
           if (!nm || nm === CL.auto) { f.name.value = exact.name; CL.auto = exact.name; }
-          box.innerHTML = '<div class="known"><b>' + esc(exact.name) + '</b> já é cliente · ' + esc(clientWhen(exact)) + '</div>';
+          box.innerHTML = '<div class="known"><b>Já é cliente</b> · ' + esc(clientWhen(exact)) + (nm && nm !== exact.name ? ' · no cadastro como ' + esc(exact.name) : '') + '</div>';
           box.hidden = false; return;
         }
         if (!list.length) {
@@ -645,32 +661,40 @@
           box.hidden = !box.innerHTML; return;
         }
         box.innerHTML = list.map(function (c) {
-          return '<button type="button" data-act="cl-pick" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '">' + esc(c.name) + '<small>' + esc(maskPhone(c.phone.length > 11 ? c.phone.slice(-11) : c.phone)) + ' · ' + esc(clientWhen(c)) + '</small></button>';
+          return '<button type="button" data-act="cl-pick" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '" data-when="' + esc(clientWhen(c)) + '">' + esc(c.name) + '<small>' + esc(maskPhone(c.phone.length > 11 ? c.phone.slice(-11) : c.phone)) + ' · ' + esc(clientWhen(c)) + '</small></button>';
         }).join('');
         box.hidden = false;
       }).catch(function (e) { if (missingFn(e)) CL.off = true; });
     }, 250);
   }
   // ---- lista de clientes ----
-  var CLL = { q: '', list: null, loading: false, off: false, timer: 0, seq: 0 };
+  var CLL = { q: '', list: null, loading: false, off: false, timer: 0, seq: 0, page: 0 };
+  function clPerPage() { return window.matchMedia('(max-width: 640px)').matches ? 5 : 10; }
   function clientsHtml() {
     var h = '<div class="clp"><input class="input" id="cl-q" type="search" placeholder="Buscar por nome ou telefone" value="' + esc(CLL.q) + '" autocomplete="off">';
     if (CLL.off) return h + '<p class="cl-n">A lista de clientes ainda não foi ativada pela loja (supabase_agenda_clientes.sql).</p></div>';
     if (!CLL.list) return h + '<p class="cl-n">Carregando clientes…</p></div>';
     if (!CLL.list.length) return h + '<p class="cl-n">' + (CLL.q ? 'Nenhum cliente encontrado.' : 'Os clientes aparecem aqui depois do primeiro agendamento.') + '</p></div>';
-    h += '<p class="cl-n">' + (CLL.q ? CLL.list.length + ' encontrado' + (CLL.list.length > 1 ? 's' : '') : CLL.list.length + (CLL.list.length >= 300 ? '+' : '') + ' cliente' + (CLL.list.length > 1 ? 's' : '') + ', os mais recentes primeiro') + '</p><div class="cl-list">';
-    h += CLL.list.map(function (c) {
+    h += '<p class="cl-n">' + (CLL.q ? CLL.list.length + ' encontrado' + (CLL.list.length > 1 ? 's' : '') : CLL.list.length + (CLL.list.length >= 500 ? '+' : '') + ' cliente' + (CLL.list.length > 1 ? 's' : '') + ', os mais recentes primeiro') + '</p><div class="cl-list">';
+    var per = clPerPage(), pages = Math.ceil(CLL.list.length / per);
+    CLL.page = Math.min(CLL.page, pages - 1);
+    h += CLL.list.slice(CLL.page * per, CLL.page * per + per).map(function (c) {
       var d = digits(c.phone), wa = d.length === 10 || d.length === 11 ? '55' + d : d;
       return '<div class="cl"><b>' + esc(c.name) + '</b>' +
         '<a class="btn btn-ico" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener" aria-label="WhatsApp de ' + esc(c.name) + '">' + ICON.wa + '</a>' +
         '<button class="btn btn-ok" data-act="cl-book" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '">Agendar</button>' +
         '<small>' + esc(maskPhone(d.length > 11 ? d.slice(-11) : d)) + ' · ' + esc(clientWhen(c)) + '</small></div>';
     }).join('');
-    return h + '</div></div>';
+    h += '</div>';
+    if (pages > 1) h += '<div class="pager"><button class="btn btn-ghost" data-act="cl-pg" data-d="-1"' + (CLL.page ? '' : ' disabled') + '>‹ Anterior</button>' +
+      '<span>' + (CLL.page + 1) + ' de ' + pages + '</span>' +
+      '<button class="btn btn-ghost" data-act="cl-pg" data-d="1"' + (CLL.page < pages - 1 ? '' : ' disabled') + '>Próxima ›</button></div>';
+    return h + '</div>';
   }
   function loadClients(q) {
+    if (q !== CLL.q) CLL.page = 0;
     CLL.q = q; var seq = ++CLL.seq; CLL.loading = true;
-    rpc('booking_staff_clients', { p_store_id: STORE, p_token: me.token, p_q: q, p_limit: q ? 100 : 300 }).then(function (list) {
+    rpc('booking_staff_clients', { p_store_id: STORE, p_token: me.token, p_q: q, p_limit: 500 }).then(function (list) {
       if (seq !== CLL.seq) return;
       CLL.list = list || [];
     }).catch(function (e) {
@@ -706,14 +730,16 @@
   }
   function renderWeek() {
     var wk = weekStart(S.weekOffset), end = addDays(wk, 6), today = todayKey();
+    var tools = '<div class="tools">' +
+      '<button class="btn btn-ok" data-act="nf">+ Agendar</button>' +
+      '<button class="btn btn-ghost" data-act="bf">Bloquear</button>' +
+      '<button class="btn btn-ghost" data-act="cl" aria-pressed="' + S.clOpen + '">' + (S.clOpen ? 'Ver agenda' : 'Clientes') + '</button></div>';
+    // Clientes abertos: só a lista, sem a agenda da semana
+    if (S.clOpen) return tools + clientsHtml();
     var html = '<div class="week-nav"><button class="round" data-act="wk" data-d="-1" aria-label="Semana anterior">' + ICON.l + '</button>' +
       '<span class="wk-t"><b>' + dayNum(wk) + ' ' + MON[monIdx(wk)] + ' – ' + dayNum(end) + ' ' + MON[monIdx(end)] + (S.loading ? ' …' : '') + '</b>' +
       (S.weekOffset ? '<button class="wk-back" data-act="wk" data-d="0">voltar para esta semana</button>' : '') + '</span>' +
-      '<button class="round" data-act="wk" data-d="1" aria-label="Próxima semana">' + ICON.r + '</button></div>' +
-      '<div class="tools">' +
-      '<button class="btn btn-ok" data-act="nf">+ Agendar</button>' +
-      '<button class="btn btn-ghost" data-act="bf" aria-pressed="' + S.blockForm + '">' + (S.blockForm ? 'Fechar' : 'Bloquear') + '</button>' +
-      '<button class="btn btn-ghost" data-act="cl" aria-pressed="' + S.clOpen + '">' + (S.clOpen ? 'Fechar' : 'Clientes') + '</button></div>';
+      '<button class="round" data-act="wk" data-d="1" aria-label="Próxima semana">' + ICON.r + '</button></div>' + tools;
     var inWeek = S.bookings.filter(function (b) { var k = local(b.starts_at).key; return k >= wk && k <= end; });
     var match = function (f, b) { return !FILTERS[f].st || FILTERS[f].st.indexOf(b.status) >= 0; };
     var shown = inWeek.filter(function (b) { return match(S.filter, b); });
@@ -723,15 +749,6 @@
       return '<button class="chip" data-act="flt" data-f="' + f + '" aria-pressed="' + (S.filter === f) + '">' + FILTERS[f].label + '<i>' + n + '</i>' + '</button>';
     }).join('') + '</div>' +
       '<p class="sum">' + weekSum(shown.length) + '</p>';
-    if (S.clOpen) html += clientsHtml();
-    if (S.blockForm) {
-      html += '<form class="bform" id="bform"><label class="wide"><span>Dia</span><input type="date" name="day" value="' + today + '" min="' + today + '" required></label>' +
-        '<label class="check wide"><input type="checkbox" name="allday"> Dia inteiro (folga)</label>' +
-        '<label><span>Das</span><input type="time" name="from" value="12:00" step="900"></label>' +
-        '<label><span>Até</span><input type="time" name="to" value="13:00" step="900"></label>' +
-        '<label class="wide"><span>Motivo (só você e a loja veem)</span><input type="text" name="reason" maxlength="120" placeholder="Ex.: médico, folga"></label>' +
-        '<button class="btn btn-ok wide" type="submit">Bloquear</button></form>';
-    }
     for (var i = 0; i < 7; i++) {
       var key = addDays(wk, i), past = key < today, ivs = hoursFor(key);
       var dayStart = instant(key, 0), dayEnd = instant(key, 1440);
@@ -1112,17 +1129,20 @@
     } else if (act === 'flt') {
       S.filter = t.getAttribute('data-f'); S.open = null; render();
     } else if (act === 'bf') {
-      S.blockForm = !S.blockForm; S.clOpen = false; render();
+      openBlock();
     } else if (act === 'cl') {
-      S.clOpen = !S.clOpen; S.blockForm = false; render();
+      S.clOpen = !S.clOpen; CLL.page = 0; render(); window.scrollTo({ top: 0 });
       if (S.clOpen) loadClients('');
+    } else if (act === 'cl-pg') {
+      CLL.page += +t.getAttribute('data-d'); render();
+      var cp = document.querySelector('.clp'); if (cp) cp.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } else if (act === 'cl-book') {
       openNew(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
     } else if (act === 'cl-pick') {
       var nf = $('nform'); if (!nf) return;
       var cph = t.getAttribute('data-ph'); nf.phone.value = maskPhone(cph.length > 11 ? cph.slice(-11) : cph);
       nf.name.value = CL.auto = t.getAttribute('data-nm');
-      $('nform-sug').innerHTML = '<div class="known"><b>' + esc(nf.name.value) + '</b> selecionado.</div>';
+      $('nform-sug').innerHTML = '<div class="known"><b>Já é cliente</b> · ' + esc(t.getAttribute('data-when') || '') + '</div>';
       nformCheck(nf);
     } else if (act === 'nf') {
       openNew();
@@ -1181,7 +1201,7 @@
     var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
     rpc('booking_staff_add_block', { p_store_id: STORE, p_token: me.token, p_starts_at: new Date(instant(day, s)).toISOString(), p_ends_at: new Date(instant(day, en)).toISOString(), p_reason: f.reason.value.trim() })
       .then(function () {
-        toast('Horário bloqueado.'); if (window.LinksViSom) LinksViSom.salvo(); S.blockForm = false;
+        toast('Horário bloqueado.'); if (window.LinksViSom) LinksViSom.salvo(); closeNew(); S.clOpen = false;
         S.weekOffset = Math.floor((Date.parse(day + 'T12:00:00Z') - Date.parse(weekStart(0) + 'T12:00:00Z')) / (7 * 864e5));
         load(false);
       }).catch(function (err) { btn.disabled = false; if (err.code === 'sessao_invalida') sessionLost(); else toast('Não foi possível bloquear.'); });

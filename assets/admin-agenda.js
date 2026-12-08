@@ -43,9 +43,8 @@
     staff: null,        // pro_id -> { phone, last_login_at } (acessos à "Minha agenda"); null = não carregado
     staffErr: null,
     staffEdit: null,    // pro_id com o formulário de acesso aberto
-    blockForm: false,
     clOpen: false,
-    cl: { q: '', list: null, off: false, seq: 0, timer: 0 },
+    cl: { q: '', list: null, off: false, seq: 0, timer: 0, page: 0 },
     store: null,
     pollTimer: null,
     pays: [],           // recebimentos dos atendimentos da semana carregada
@@ -273,7 +272,7 @@
     AG.loading = false;
     const panel = document.getElementById('tab-panel-agenda');
     const ae = document.activeElement, root = document.getElementById('agenda-root');
-    const typing = quiet && (AG.blockForm || (ae && root && root.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)));
+    const typing = quiet && ((ae && root && root.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)));
     if (panel && !panel.classList.contains('tab-panel-hidden') && !(quiet && AG.view === 'config') && !typing) agRender();
   }
   async function agSetStatus(id, status) {
@@ -371,6 +370,7 @@
 
   // ---------------------------------------------------------------- render
   const AG_ICON = {
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
     snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     sndOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>',
     wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>',
@@ -559,6 +559,13 @@
     const blocks = AG.statusFilter === 'cancel' ? [] : AG.blocks.filter((k) => byPro(k.pro_id));
     const active = bookings.filter((b) => b.status === 'pendente' || b.status === 'confirmado').length;
 
+    const acts = `<div class="ag-acts">
+          <button type="button" class="ag-btn" data-act="new-open">+ Agendar</button>
+          <button type="button" class="ag-btn ag-btn--ghost" data-act="block-open">Bloquear</button>
+          <button type="button" class="ag-btn ag-btn--ghost${AG.clOpen ? ' is-on' : ''}" data-act="cl-toggle">${AG.clOpen ? 'Ver agenda' : 'Clientes'}</button>
+        </div>`;
+    // Clientes abertos: só a lista, sem a agenda da semana
+    if (AG.clOpen) return acts + agClientsHtml();
     let html = `<div class="ag-week-bar">
         <div class="ag-week-nav">
           <button type="button" class="ag-icon-btn" data-act="week" data-d="-1" aria-label="Semana anterior">${AG_ICON.left}</button>
@@ -570,26 +577,10 @@
           <select class="ag-select" data-act="status-filter" aria-label="Filtrar por situação">${Object.keys(AG_STATUS_FILTER).map((k) => `<option value="${k}"${AG.statusFilter === k ? ' selected' : ''}>${AG_STATUS_FILTER[k].label}</option>`).join('')}</select>
           ${multi ? `<select class="ag-select" data-act="pro-filter" aria-label="Filtrar por profissional"><option value="all">Todos os profissionais</option>${pros.map((p) => `<option value="${agEsc(p.id)}"${AG.proFilter === p.id ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select>` : ''}
         </div>
-        <div class="ag-acts">
-          <button type="button" class="ag-btn" data-act="new-open">+ Agendar</button>
-          <button type="button" class="ag-btn ag-btn--ghost${AG.blockForm ? ' is-on' : ''}" data-act="block-toggle">${AG.blockForm ? 'Fechar' : 'Bloquear'}</button>
-          <button type="button" class="ag-btn ag-btn--ghost${AG.clOpen ? ' is-on' : ''}" data-act="cl-toggle">${AG.clOpen ? 'Fechar' : 'Clientes'}</button>
-        </div>
+        ${acts}
       </div>
       <p class="ag-week-sum">${agWeekSum(bookings.length, active)}${AG.loading ? ' · atualizando…' : ''}</p>`;
 
-    if (AG.clOpen) html += agClientsHtml();
-    if (AG.blockForm) {
-      html += `<form class="ag-block-form" data-act="block-form">
-        <label><span>Profissional</span><select name="pro" class="ag-select"><option value="">Todos (loja fechada)</option>${pros.map((p) => `<option value="${agEsc(p.id)}">${agEsc(p.name)}</option>`).join('')}</select></label>
-        <label><span>Dia</span><input type="date" name="day" class="ag-input" required value="${today}" min="${today}"></label>
-        <label class="ag-check"><input type="checkbox" name="allday"> Dia inteiro</label>
-        <label><span>Das</span><input type="time" name="from" class="ag-input" value="12:00" step="900"></label>
-        <label><span>Até</span><input type="time" name="to" class="ag-input" value="13:00" step="900"></label>
-        <label class="ag-wide"><span>Motivo (só você vê)</span><input name="reason" class="ag-input" maxlength="120" placeholder="Ex.: folga, feriado, consulta médica"></label>
-        <button type="submit" class="ag-btn">Bloquear</button>
-      </form>`;
-    }
 
     for (let i = 0; i < 7; i++) {
       const key = agAddDays(wk, i);
@@ -1204,13 +1195,18 @@
       agReportCsv();
     } else if (act === 'rep-reload') {
       AG.payOff = false; AG.rep.key = ''; AG.proSet = null; agLoadReport(false);
-    } else if (act === 'block-toggle') {
-      AG.blockForm = !AG.blockForm; AG.clOpen = false; agRender();
+    } else if (act === 'block-open') {
+      agOpenBlock();
     } else if (act === 'new-open') {
       agOpenNew();
     } else if (act === 'cl-toggle') {
-      AG.clOpen = !AG.clOpen; AG.blockForm = false; agRender();
+      AG.clOpen = !AG.clOpen; AG.cl.page = 0; agRender();
       if (AG.clOpen) agLoadClients(AG.cl.q);
+    } else if (act === 'cl-pg') {
+      AG.cl.page += +t.getAttribute('data-d'); agRender();
+      const cp = document.querySelector('#agenda-root .ag-clp'); if (cp) cp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (act === 'cl-del') {
+      agDeleteClient(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
     } else if (act === 'cl-book') {
       agOpenNew(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
     } else if (act === 'unblock') {
@@ -1448,6 +1444,43 @@
     } else f.phone.focus();
     agNewCheck(f);
   }
+  function agOpenBlock() {
+    agCloseNew();
+    const pros = agCfg().pros, today = agToday();
+    const el = document.createElement('div');
+    el.className = 'ag-modal'; el.id = 'ag-new-modal';
+    el.innerHTML = `<div class="ag-modal-card" role="dialog" aria-modal="true" aria-labelledby="ag-blk-t">
+      <button type="button" class="ag-icon-btn ag-modal-x" data-new="close" aria-label="Fechar">${AG_ICON.x}</button>
+      <h3 id="ag-blk-t">Bloquear horário</h3>
+      <p class="ag-modal-sub">Ninguém consegue marcar nesse horário.</p>
+      <form class="ag-block-form" data-act="block-form">
+        <label class="ag-wide"><span>Profissional</span><select name="pro" class="ag-select"><option value="">Todos (loja fechada)</option>${pros.map((p) => `<option value="${agEsc(p.id)}"${AG.proFilter === p.id ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select></label>
+        <label class="ag-wide"><span>Dia</span><input type="date" name="day" class="ag-input" required value="${today}" min="${today}"></label>
+        <label class="ag-check ag-wide"><input type="checkbox" name="allday"> Dia inteiro</label>
+        <label><span>Das</span><input type="time" name="from" class="ag-input" value="12:00" step="900"></label>
+        <label><span>Até</span><input type="time" name="to" class="ag-input" value="13:00" step="900"></label>
+        <label class="ag-wide"><span>Motivo (só você vê)</span><input name="reason" class="ag-input" maxlength="120" placeholder="Ex.: folga, feriado, consulta médica"></label>
+        <button type="submit" class="ag-btn">Bloquear</button>
+      </form>
+    </div>`;
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  }
+  async function agDeleteClient(ph, nm) {
+    const yes = await showConfirm('Excluir ' + agEsc(nm) + '?', 'O nome e o telefone saem do cadastro e dos horários antigos. Os recebimentos continuam no relatório como "Cliente removido". Não dá para desfazer.', 'Excluir cliente', 'Voltar', true);
+    if (!yes) return;
+    const pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para excluir o cliente:'); if (!pwd) return;
+    const { error } = await supabaseClient.rpc('booking_admin_delete_client', { p_store_id: activeStore, p_password: pwd, p_phone: ph });
+    if (error) {
+      const msg = error.message || '';
+      showToast(/tem_horario/.test(msg) ? nm.split(' ')[0] + ' tem horário marcado. Cancele o horário antes de excluir.' : agErrText(error) === 'setup' ? 'Rode o supabase_agenda_clientes.sql de novo no Supabase.' : agErrText(error) === 'senha' ? 'Senha incorreta.' : 'Não foi possível excluir.', 'error');
+      return;
+    }
+    showToast(nm.split(' ')[0] + ' excluído do cadastro.');
+    if (window.LinksViSom) LinksViSom.desfeito();
+    AG.cl.list = (AG.cl.list || []).filter((c) => c.phone !== ph);
+    AG.bookings.forEach((b) => { if (b.customer_phone === ph) { b.customer_name = 'Cliente removido'; b.customer_phone = ''; } });
+    agRender();
+  }
   function agCloseNew() {
     const el = document.getElementById('ag-new-modal'); if (!el) return;
     el.remove(); if (!document.getElementById('ag-pay-modal')) document.body.style.overflow = '';
@@ -1460,7 +1493,7 @@
     const f = t.closest('form'); if (!f) return;
     f.phone.value = agFmtPhone(t.getAttribute('data-ph'));
     f.name.value = AG_CL.auto = t.getAttribute('data-nm');
-    f.querySelector('[data-new-sug]').innerHTML = `<div class="ag-known"><b>${agEsc(f.name.value)}</b> selecionado.</div>`;
+    f.querySelector('[data-new-sug]').innerHTML = `<div class="ag-known"><b>Já é cliente</b> · ${agEsc(t.getAttribute('data-when') || '')}</div>`;
     agNewCheck(f);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('ag-new-modal')) agCloseNew(); });
@@ -1472,20 +1505,24 @@
     if (C.off) return h + '<p class="ag-muted">Para ver os clientes, rode o supabase_agenda_clientes.sql no Supabase.</p></div>';
     if (!C.list) return h + '<p class="ag-muted">Carregando clientes…</p></div>';
     if (!C.list.length) return h + `<p class="ag-muted">${C.q ? 'Nenhum cliente encontrado.' : 'Os clientes aparecem aqui depois do primeiro agendamento.'}</p></div>`;
-    h += `<p class="ag-muted">${C.q ? C.list.length + ' encontrado' + (C.list.length > 1 ? 's' : '') : C.list.length + (C.list.length >= 300 ? '+' : '') + ' cliente' + (C.list.length > 1 ? 's' : '') + ', os mais recentes primeiro'}</p>`;
-    h += C.list.map((c) => {
+    h += `<p class="ag-muted">${C.q ? C.list.length + ' encontrado' + (C.list.length > 1 ? 's' : '') : C.list.length + (C.list.length >= 500 ? '+' : '') + ' cliente' + (C.list.length > 1 ? 's' : '') + ', os mais recentes primeiro'}</p>`;
+    const per = window.matchMedia('(max-width: 640px)').matches ? 5 : 10, pages = Math.ceil(C.list.length / per);
+    C.page = Math.min(C.page || 0, pages - 1);
+    h += C.list.slice(C.page * per, C.page * per + per).map((c) => {
       const d = String(c.phone).replace(/\D/g, ''), wa = d.length === 10 || d.length === 11 ? '55' + d : d;
       return `<div class="ag-cl"><div class="ag-cl-main"><b>${agEsc(c.name)}</b><small>${agEsc(agFmtPhone(d))} · ${agEsc(agClientWhen(c))}</small></div>
         <a class="ag-icon-btn ag-wa" href="https://wa.me/${agEsc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp de ${agEsc(c.name)}">${AG_ICON.wa}</a>
-        <button type="button" class="ag-btn ag-btn--sm" data-act="cl-book" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}">Agendar</button></div>`;
+        <button type="button" class="ag-btn ag-btn--sm" data-act="cl-book" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}">Agendar</button>
+        <button type="button" class="ag-icon-btn ag-cl-del" data-act="cl-del" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}" title="Excluir cliente" aria-label="Excluir ${agEsc(c.name)}">${AG_ICON.trash}</button></div>`;
     }).join('');
+    if (pages > 1) h += `<div class="ag-pager"><button type="button" class="ag-btn ag-btn--ghost ag-btn--sm" data-act="cl-pg" data-d="-1"${C.page ? '' : ' disabled'}>‹ Anterior</button><span>${C.page + 1} de ${pages}</span><button type="button" class="ag-btn ag-btn--ghost ag-btn--sm" data-act="cl-pg" data-d="1"${C.page < pages - 1 ? '' : ' disabled'}>Próxima ›</button></div>`;
     return h + '</div>';
   }
   async function agLoadClients(q) {
-    const C = AG.cl; C.q = q; const seq = ++C.seq;
+    const C = AG.cl; if (q !== C.q) C.page = 0; C.q = q; const seq = ++C.seq;
     const pwd = currentUserPasswordCache || await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para ver os clientes:');
     if (!pwd) { AG.clOpen = false; agRender(); return; }
-    const { data, error } = await supabaseClient.rpc('booking_admin_clients', { p_store_id: activeStore, p_password: pwd, p_q: q, p_limit: q ? 100 : 300 });
+    const { data, error } = await supabaseClient.rpc('booking_admin_clients', { p_store_id: activeStore, p_password: pwd, p_q: q, p_limit: 500 });
     if (seq !== C.seq) return;
     if (error) { if (agErrText(error) === 'setup') C.off = true; else C.list = C.list || []; } else C.list = data || [];
     const box = document.querySelector('#agenda-root .ag-clp'); if (!box || !AG.clOpen) return;
@@ -1534,14 +1571,14 @@
       const exact = by === 'phone' && ph.length >= 10 ? list.find((c) => c.phone === ph || c.phone.slice(-ph.length) === ph || ph.slice(-c.phone.length) === c.phone) : null;
       if (exact) {
         if (!nm || nm === AG_CL.auto) { f.name.value = exact.name; AG_CL.auto = exact.name; }
-        box.innerHTML = `<div class="ag-known"><b>${agEsc(exact.name)}</b> já é cliente · ${agEsc(agClientWhen(exact))}</div>`;
+        box.innerHTML = `<div class="ag-known"><b>Já é cliente</b> · ${agEsc(agClientWhen(exact))}${nm && nm !== exact.name ? ' · no cadastro como ' + agEsc(exact.name) : ''}</div>`;
         box.hidden = false; return;
       }
       if (!list.length) {
         box.innerHTML = by === 'phone' && ph.length >= 10 ? '<div class="ag-known">Cliente novo: digite o nome.</div>' : '';
         box.hidden = !box.innerHTML; return;
       }
-      box.innerHTML = list.map((c) => `<button type="button" data-act="cl-pick" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}"><b>${agEsc(c.name)}</b><small>${agEsc(agFmtPhone(c.phone))} · ${agEsc(agClientWhen(c))}</small></button>`).join('');
+      box.innerHTML = list.map((c) => `<button type="button" data-act="cl-pick" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}" data-when="${agEsc(agClientWhen(c))}"><b>${agEsc(c.name)}</b><small>${agEsc(agFmtPhone(c.phone))} · ${agEsc(agClientWhen(c))}</small></button>`).join('');
       box.hidden = false;
     }, 250);
   }
@@ -1616,7 +1653,7 @@
     btn.disabled = false;
     if (error) { const t = agErrText(error); if (t === 'senha') currentUserPasswordCache = null; showToast(t === 'setup' ? 'Rode o supabase_agenda.sql no Supabase primeiro.' : 'Não foi possível bloquear.', 'error'); return; }
     showToast('Horário bloqueado.'); if (window.LinksViSom) LinksViSom.salvo();
-    AG.blockForm = false;
+    agCloseNew(); AG.clOpen = false;
     // pula para a semana do bloqueio
     const wk0 = agWeekStart(0);
     AG.weekOffset = Math.floor((Date.parse(day + 'T12:00:00Z') - Date.parse(wk0 + 'T12:00:00Z')) / (7 * 864e5));
