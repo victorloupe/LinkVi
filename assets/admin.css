@@ -5650,3 +5650,14 @@ details.lk-more[open] > summary { background: rgba(18, 16, 22, .08) !important; 
 .ag-rep-tools .ag-select { flex: 1 1 150px; max-width: 240px; }
 
 .ag-icon-btn.is-muted { color: #b91c1c; }
+.ag-choice { display: grid; gap: 8px; margin: 0 0 16px; }
+.ag-choice button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; border: 1.5px solid var(--ag-hair); border-radius: 14px; padding: 11px 14px 11px 40px; }
+.ag-choice button b { display: block; font-size: 14px; font-weight: 650; color: var(--ag-ink); }
+.ag-choice button small { display: block; font-size: 12.5px; color: var(--ag-ink2); margin-top: 2px; }
+.ag-choice button::before { content: ''; position: absolute; left: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ag-hair); box-sizing: border-box; }
+.ag-choice button[aria-pressed="true"] { border-color: var(--ag-brand); background: #efe9fd; }
+.ag-choice button[aria-pressed="true"]::before { border: 5px solid var(--ag-brand); }
+.ag-choice button:focus-visible { outline: 2px solid var(--ag-brand); outline-offset: 1px; }
+.ag-modal-btns--2 { gap: 10px; }
+.ag-btn--danger { background: #dc2626; }
+.ag-btn--danger:hover { background: #b91c1c; }
