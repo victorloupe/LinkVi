@@ -1452,6 +1452,21 @@
   .pix-copy-btn:active {
     transform: scale(0.98);
   }
+  .pix-copy-btn[hidden], .pix-qr-hint[hidden] { display: none; }
+  .pix-copy-btn--alt {
+    margin-top: 8px;
+    background: transparent;
+    color: #047857;
+    box-shadow: none;
+    border: 1.5px solid rgba(16, 185, 129, 0.45);
+  }
+  .pix-qr-hint {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--navy-soft);
+    text-align: center;
+    margin: -4px 4px 12px;
+  }
 
   /* Real-time Business Hours Status Badge */
   .status-badge {
@@ -2419,6 +2434,7 @@
     <div class="pix-qr-container">
       <img id="pix-modal-qr" class="pix-qr-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="QR Code PIX">
     </div>
+    <p id="pix-qr-hint" class="pix-qr-hint" hidden>No app do banco, escolha <b>Pagar com PIX</b> e aponte a câmera para o QR. Depois é só digitar o valor.</p>
 
     <div class="pix-key-box">
       <span class="pix-key-label" id="pix-modal-key-type">Chave</span>
@@ -2428,6 +2444,9 @@
     <button id="pix-copy-action-btn" class="pix-copy-btn" onclick="copyPixKey()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
       <span>Copiar Chave PIX</span>
+    </button>
+    <button id="pix-copy-code-btn" class="pix-copy-btn pix-copy-btn--alt" onclick="copyPixKey('code')" hidden>
+      <span>Copiar código PIX copia e cola</span>
     </button>
   </div>
 </div>
@@ -2532,18 +2551,25 @@
   const supabaseUrl = "https://lujsstahllhcrkfgjmcw.supabase.co";
   const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1anNzdGFobGxoY3JrZmdqbWN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4OTk2NzMsImV4cCI6MjEwMDQ3NTY3M30.Hz5792fPykt248SHcQBhxKb0yxfZsBLxXUKvXNKuppc";
 
+  // Gerador de QR (qr.js) e do código PIX "copia e cola" (pix.js): só carregam quando alguém abre o PIX
   let pixQrLibPromise = null;
+  function loadPixScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.async = true;
+      el.onload = resolve;
+      el.onerror = () => reject(new Error('Falha ao carregar ' + src));
+      document.head.appendChild(el);
+    });
+  }
   function loadPixQrLib() {
-    if (window.LinksViQR) return Promise.resolve();
+    if (window.LinksViQR && window.LinksViPix) return Promise.resolve();
     if (!pixQrLibPromise) {
-      pixQrLibPromise = new Promise((resolve, reject) => {
-        const el = document.createElement('script');
-        el.src = '/assets/qr.js?v=1';
-        el.async = true;
-        el.onload = resolve;
-        el.onerror = () => { pixQrLibPromise = null; reject(new Error('Falha ao carregar o gerador de QR')); };
-        document.head.appendChild(el);
-      });
+      pixQrLibPromise = Promise.all([
+        window.LinksViQR ? null : loadPixScript('/assets/qr.js?v=1'),
+        window.LinksViPix ? null : loadPixScript('/assets/pix.js?v=20261208a')
+      ]).catch((e) => { pixQrLibPromise = null; throw e; });
     }
     return pixQrLibPromise;
   }
@@ -4560,6 +4586,22 @@
 
   // PIX Modal Controller
   let currentPixKeyToCopy = '';
+  let currentPixCodeToCopy = '';
+  // Tipo salvo pelo painel ("CPF/CNPJ", "Celular", "E-mail", "Chave Aleatória") → tipo do pix.js
+  function pixTypeFor(link, key) {
+    const t = String(link.pixKeyType || '').toLowerCase();
+    if (t.includes('mail') || (!t && key.includes('@'))) return 'email';
+    if (t.includes('celular') || t.includes('telefone')) return 'telefone';
+    if (t.includes('aleat') || /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(key)) return 'aleatoria';
+    return key.replace(/\D/g, '').length === 14 ? 'cnpj' : 'cpf';
+  }
+  function pixCodeFor(link, key) {
+    if (!window.LinksViPix) return '';
+    const type = pixTypeFor(link, key);
+    if (window.LinksViPix.validate(type, key)) return '';
+    const cfg = (typeof currentConfigCache !== 'undefined' && currentConfigCache) || {};
+    return window.LinksViPix.payload({ key, type, name: link.pixBeneficiary || cfg.title || '', city: '' });
+  }
   function openPixModal(link) {
     const backdrop = document.getElementById('pix-modal-backdrop');
     if (!backdrop) return;
@@ -4575,6 +4617,9 @@
     const beneficiary = link.pixBeneficiary || '';
 
     currentPixKeyToCopy = key;
+    currentPixCodeToCopy = '';
+    document.getElementById('pix-copy-code-btn').hidden = true;
+    document.getElementById('pix-qr-hint').hidden = true;
 
     titleEl.textContent = link.label || 'Pagamento via PIX';
     beneficiaryEl.textContent = beneficiary ? `Favorecido: ${beneficiary}` : '';
@@ -4586,7 +4631,14 @@
       // QR gerado no próprio navegador (antes dependia de api.qrserver.com)
       qrImg.removeAttribute('src');
       loadPixQrLib().then(() => {
-        if (currentPixKeyToCopy === key) qrImg.src = window.LinksViQR.toDataURL(key, { size: 500, margin: 2 });
+        if (currentPixKeyToCopy !== key) return;
+        // Código oficial do PIX (o mesmo das maquininhas): o app do banco reconhece como pagamento.
+        // Se a chave não bate com o tipo escolhido, cai no QR antigo, só com a chave.
+        const code = pixCodeFor(link, key);
+        currentPixCodeToCopy = code;
+        document.getElementById('pix-copy-code-btn').hidden = !code;
+        document.getElementById('pix-qr-hint').hidden = !code;
+        qrImg.src = window.LinksViQR.toDataURL(code || key, { size: 500, margin: 2 });
       }).catch((e) => console.error('QR do PIX:', e));
     }
 
@@ -4631,11 +4683,13 @@
     }
   }
 
-  async function copyPixKey() {
+  async function copyPixKey(kind) {
     triggerHaptic();
-    if (!currentPixKeyToCopy) return;
+    const isCode = kind === 'code';
+    const text = isCode ? currentPixCodeToCopy : currentPixKeyToCopy;
+    if (!text) return;
 
-    const btn = document.getElementById('pix-copy-action-btn');
+    const btn = document.getElementById(isCode ? 'pix-copy-code-btn' : 'pix-copy-action-btn');
     const originalContent = btn.innerHTML;
 
     const rect = btn.getBoundingClientRect();
@@ -4647,10 +4701,10 @@
 
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(currentPixKeyToCopy);
+        await navigator.clipboard.writeText(text);
       } else {
         const ta = document.createElement('textarea');
-        ta.value = currentPixKeyToCopy;
+        ta.value = text;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
@@ -4659,13 +4713,13 @@
         document.body.removeChild(ta);
       }
       
-      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <span>Chave Copiada!</span>`;
-      btn.style.backgroundColor = '#059669';
-      showShareToast('Chave PIX copiada com sucesso!');
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <span>${isCode ? 'Código Copiado!' : 'Chave Copiada!'}</span>`;
+      if (!isCode) btn.style.backgroundColor = '#059669';
+      showShareToast(isCode ? 'Código PIX copiado! Cole no app do banco em "PIX copia e cola".' : 'Chave PIX copiada com sucesso!');
 
       setTimeout(() => {
         btn.innerHTML = originalContent;
-        btn.style.backgroundColor = '#10b981';
+        btn.style.backgroundColor = '';
       }, 2200);
     } catch(err) {
       console.error('Falha ao copiar PIX:', err);
