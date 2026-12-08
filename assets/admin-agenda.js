@@ -1201,8 +1201,14 @@
     } else if (act === 'block-toggle') {
       AG.blockForm = !AG.blockForm; AG.newForm = false; agRender();
     } else if (act === 'new-toggle') {
-      AG.newForm = !AG.newForm; AG.blockForm = false; agRender();
-      const nn = document.querySelector('form[data-act="new-form"] [name="name"]'); if (nn) nn.focus();
+      AG.newForm = !AG.newForm; AG.blockForm = false; AG_CL.auto = ''; agRender();
+      const nn = document.querySelector('form[data-act="new-form"] [name="phone"]'); if (nn) nn.focus();
+    } else if (act === 'cl-pick') {
+      const f = t.closest('form'); if (!f) return;
+      f.phone.value = agFmtPhone(t.getAttribute('data-ph'));
+      f.name.value = AG_CL.auto = t.getAttribute('data-nm');
+      f.querySelector('[data-new-sug]').innerHTML = `<div class="ag-known"><b>${agEsc(f.name.value)}</b> selecionado.</div>`;
+      agNewCheck(f);
     } else if (act === 'unblock') {
       const id = t.getAttribute('data-id');
       showConfirm('Remover bloqueio?', 'O horário volta a ficar disponível para os clientes.', 'Remover', 'Voltar').then(async (yes) => {
@@ -1407,8 +1413,9 @@
     const pro0 = AG.proFilter !== 'all' && act.some((p) => p.id === AG.proFilter) ? AG.proFilter : act[0].id;
     const nowM = Math.min(1425, Math.ceil(agLocal(new Date(Date.now() + 15 * 60000).toISOString()).m / 15) * 15);
     return `<form class="ag-block-form" data-act="new-form" autocomplete="off">
-      <label class="ag-wide"><span>Nome do cliente</span><input name="name" class="ag-input" maxlength="80" required placeholder="Ex.: João Silva"></label>
-      <label><span>WhatsApp (opcional)</span><input name="phone" type="tel" inputmode="tel" class="ag-input" placeholder="(00) 00000-0000"></label>
+      <label><span>WhatsApp do cliente</span><input name="phone" type="tel" inputmode="tel" class="ag-input" placeholder="(00) 00000-0000"></label>
+      <label><span>Nome do cliente</span><input name="name" class="ag-input" maxlength="80" required placeholder="Digite o WhatsApp ou o nome"></label>
+      <div class="ag-sug ag-wide" data-new-sug hidden></div>
       ${act.length > 1 ? `<label><span>Profissional</span><select name="pro" class="ag-select">${act.map((p) => `<option value="${agEsc(p.id)}"${p.id === pro0 ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="pro" value="${agEsc(pro0)}">`}
       <label><span>Serviço</span><select name="svc" class="ag-select">${agSvcOptions(pro0)}</select></label>
       <label><span>Dia</span><input type="date" name="day" class="ag-input" required value="${today}" min="${agAddDays(today, -7)}"></label>
@@ -1428,12 +1435,49 @@
     hint.classList.toggle('is-warn', clash || !inside);
     hint.textContent = clash ? 'Já tem cliente nesse horário.' : !inside ? 'Fora do horário de atendimento. Dá para agendar mesmo assim.' : 'Entra já confirmado na agenda.';
   }
+  // Busca de clientes: o cadastro sai dos agendamentos já feitos na loja
+  const AG_CL = { timer: 0, seq: 0, off: false, auto: '' };
+  const agFmtPhone = (v) => { const d = String(v || '').replace(/\D/g, '').slice(-11); return d.length === 11 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6) : d; };
+  function agClientWhen(c) {
+    const parts = [c.visits ? c.visits + (c.visits === 1 ? ' visita' : ' visitas') : 'nenhuma visita ainda'];
+    if (c.last_at) { const l = agLocal(c.last_at); parts.push('última ' + agDay(l.key) + ' ' + AG_MON[agMon(l.key)]); }
+    if (c.next_at) { const n = agLocal(c.next_at); parts.push('próximo ' + agDay(n.key) + ' ' + AG_MON[agMon(n.key)] + ' ' + agHm(n.m)); }
+    return parts.join(' · ');
+  }
+  function agClientSearch(f, by) {
+    clearTimeout(AG_CL.timer);
+    const box = f.querySelector('[data-new-sug]'); if (!box || AG_CL.off || !currentUserPasswordCache) return;
+    const ph = f.phone.value.replace(/\D/g, ''), nm = f.name.value.trim();
+    const q = by === 'phone' ? (ph.length >= 4 ? ph : '') : (!ph && nm.length >= 2 && nm !== AG_CL.auto ? nm : '');
+    if (!q) { if (by === 'phone' || !ph) { box.hidden = true; box.innerHTML = ''; } return; }
+    AG_CL.timer = setTimeout(async () => {
+      const seq = ++AG_CL.seq;
+      const { data, error } = await supabaseClient.rpc('booking_admin_clients', { p_store_id: activeStore, p_password: currentUserPasswordCache, p_q: q });
+      if (seq !== AG_CL.seq || !box.isConnected) return;
+      if (error) { if (agErrText(error) === 'setup') AG_CL.off = true; return; }
+      const list = data || [];
+      const exact = by === 'phone' && ph.length >= 10 ? list.find((c) => c.phone === ph || c.phone.slice(-ph.length) === ph || ph.slice(-c.phone.length) === c.phone) : null;
+      if (exact) {
+        if (!nm || nm === AG_CL.auto) { f.name.value = exact.name; AG_CL.auto = exact.name; }
+        box.innerHTML = `<div class="ag-known"><b>${agEsc(exact.name)}</b> já é cliente · ${agEsc(agClientWhen(exact))}</div>`;
+        box.hidden = false; return;
+      }
+      if (!list.length) {
+        box.innerHTML = by === 'phone' && ph.length >= 10 ? '<div class="ag-known">Cliente novo: digite o nome.</div>' : '';
+        box.hidden = !box.innerHTML; return;
+      }
+      box.innerHTML = list.map((c) => `<button type="button" data-act="cl-pick" data-ph="${agEsc(c.phone)}" data-nm="${agEsc(c.name)}"><b>${agEsc(c.name)}</b><small>${agEsc(agFmtPhone(c.phone))} · ${agEsc(agClientWhen(c))}</small></button>`).join('');
+      box.hidden = false;
+    }, 250);
+  }
   document.addEventListener('input', (e) => {
     const f = e.target.form; if (!f || !f.matches('form[data-act="new-form"]')) return;
+    if (e.target.name === 'name') agClientSearch(f, 'name');
     if (e.target.name === 'phone') {
       const d = e.target.value.replace(/\D/g, '').slice(0, 11);
       e.target.value = d.length <= 2 ? (d ? '(' + d : '') : d.length <= 6 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : d.length <= 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6) : '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
     }
+    if (e.target.name === 'phone') agClientSearch(f, 'phone');
     agNewCheck(f);
   });
   document.addEventListener('change', (e) => {

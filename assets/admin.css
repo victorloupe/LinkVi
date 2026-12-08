@@ -5667,3 +5667,11 @@ details.lk-more[open] > summary { background: rgba(18, 16, 22, .08) !important; 
 .ag-rep-warn { color: #b91c1c; font-weight: 650; }
 .ag-block-form .ag-hint-line { grid-column: 1 / -1; margin: -2px 0 0; font-size: 12.5px; color: var(--ag-ink2); }
 .ag-block-form .ag-hint-line.is-warn { color: #b45309; font-weight: 600; }
+.ag-sug { display: grid; gap: 6px; }
+.ag-sug[hidden] { display: none; }
+.ag-sug button { all: unset; box-sizing: border-box; cursor: pointer; border: 1.5px solid var(--ag-hair); background: #fff; border-radius: 12px; padding: 8px 12px; }
+.ag-sug button:hover, .ag-sug button:focus-visible { border-color: var(--ag-brand); }
+.ag-sug button b { display: block; font-size: 13.5px; color: var(--ag-ink); }
+.ag-sug button small { display: block; font-size: 12px; color: var(--ag-ink2); }
+.ag-known { background: #efe9fd; border: 1px solid #d9ccfb; border-radius: 12px; padding: 8px 12px; font-size: 13px; color: var(--ag-ink2); }
+.ag-known b { color: var(--ag-ink); }

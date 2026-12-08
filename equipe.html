@@ -143,6 +143,12 @@
   .bform input[type="date"], .bform input[type="time"], .bform input[type="text"] { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; width: 100%; color: var(--ink); }
   .bform input:disabled { opacity: .45; }
   .bform select, .bform input[type="tel"] { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; width: 100%; color: var(--ink); }
+  .sug { display: grid; gap: 6px; margin-top: -4px; }
+  .sug[hidden] { display: none; }
+  .sug button { text-align: left; border: 1.5px solid var(--hair); background: var(--paper); color: var(--ink); border-radius: 12px; padding: 9px 12px; font-size: 14.5px; font-weight: 650; }
+  .sug button small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .sug .known { background: var(--acc-soft); border: 1.5px solid color-mix(in srgb, var(--acc) 35%, transparent); border-radius: 12px; padding: 9px 12px; font-size: 13.5px; color: var(--ink-2); }
+  .sug .known b { color: var(--ink); }
   .bform .hint { grid-column: 1 / -1; margin: -2px 0 0; font-size: 12.5px; color: var(--muted); }
   .bform .hint.warn { color: #b45309; font-weight: 600; }
 
@@ -545,8 +551,9 @@
     if (!svcs.length) return '<div class="bform"><p class="hint wide" style="margin:0">Você ainda não tem serviços na agenda. Peça para a loja marcar seus serviços no painel.</p></div>';
     var now = new Date(Date.now() + 15 * 60000), m = Math.ceil((local(now.toISOString()).m) / 15) * 15;
     return '<form class="bform" id="nform" autocomplete="off">' +
-      '<label class="wide"><span>Nome do cliente</span><input type="text" name="name" maxlength="80" required placeholder="Ex.: João Silva"></label>' +
-      '<label class="wide"><span>WhatsApp (opcional)</span><input type="tel" name="phone" inputmode="tel" placeholder="(00) 00000-0000"></label>' +
+      '<label class="wide"><span>WhatsApp do cliente</span><input type="tel" name="phone" inputmode="tel" placeholder="(00) 00000-0000"></label>' +
+      '<label class="wide"><span>Nome do cliente</span><input type="text" name="name" maxlength="80" required placeholder="Digite o WhatsApp ou o nome para buscar"></label>' +
+      '<div class="sug wide" id="nform-sug" hidden></div>' +
       '<label class="wide"><span>Serviço</span><select name="svc">' + svcs.map(function (x) {
         return '<option value="' + esc(x.id) + '">' + esc(x.name) + ' · ' + (+x.minutes || 30) + ' min' + (+x.price ? ' · ' + money(+x.price) : '') + '</option>';
       }).join('') + '</select></label>' +
@@ -572,6 +579,42 @@
     servico_invalido: 'Esse serviço não existe mais. Atualize a página.',
     profissional_invalido: 'Seu cadastro não está mais na agenda da loja.'
   };
+  // Busca de clientes: o cadastro sai dos agendamentos já feitos na loja
+  var CL = { timer: 0, seq: 0, off: false, auto: '' };
+  function clientWhen(c) {
+    var parts = [c.visits ? c.visits + (c.visits === 1 ? ' visita' : ' visitas') : 'nenhuma visita ainda'];
+    if (c.last_at) { var l = local(c.last_at); parts.push('última ' + dayNum(l.key) + ' ' + MON[monIdx(l.key)]); }
+    if (c.next_at) { var n = local(c.next_at); parts.push('próximo ' + dayNum(n.key) + ' ' + MON[monIdx(n.key)] + ' ' + hm(n.m)); }
+    return parts.join(' · ');
+  }
+  function clientSearch(f, by) {
+    clearTimeout(CL.timer);
+    var box = $('nform-sug'); if (!box || CL.off) return;
+    var ph = digits(f.phone.value), nm = f.name.value.trim();
+    var q = by === 'phone' ? (ph.length >= 4 ? ph : '') : (!ph && nm.length >= 2 && nm !== CL.auto ? nm : '');
+    if (!q) { if (by === 'phone' || !ph) { box.hidden = true; box.innerHTML = ''; } return; }
+    CL.timer = setTimeout(function () {
+      var seq = ++CL.seq;
+      rpc('booking_staff_clients', { p_store_id: STORE, p_token: me.token, p_q: q }).then(function (list) {
+        if (seq !== CL.seq || !$('nform-sug')) return;
+        list = list || [];
+        var exact = by === 'phone' && ph.length >= 10 ? list.filter(function (c) { return c.phone === ph || c.phone.slice(-ph.length) === ph || ph.slice(-c.phone.length) === c.phone; })[0] : null;
+        if (exact) {
+          if (!nm || nm === CL.auto) { f.name.value = exact.name; CL.auto = exact.name; }
+          box.innerHTML = '<div class="known"><b>' + esc(exact.name) + '</b> já é cliente · ' + esc(clientWhen(exact)) + '</div>';
+          box.hidden = false; return;
+        }
+        if (!list.length) {
+          box.innerHTML = by === 'phone' && ph.length >= 10 ? '<div class="known">Cliente novo: digite o nome.</div>' : '';
+          box.hidden = !box.innerHTML; return;
+        }
+        box.innerHTML = list.map(function (c) {
+          return '<button type="button" data-act="cl-pick" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '">' + esc(c.name) + '<small>' + esc(maskPhone(c.phone.length > 11 ? c.phone.slice(-11) : c.phone)) + ' · ' + esc(clientWhen(c)) + '</small></button>';
+        }).join('');
+        box.hidden = false;
+      }).catch(function (e) { if (missingFn(e)) CL.off = true; });
+    }, 250);
+  }
   function submitNew(f) {
     var name = f.name.value.trim(), ph = digits(f.phone.value);
     if (name.length < 2) { toast('Digite o nome do cliente.'); f.name.focus(); return; }
@@ -999,9 +1042,16 @@
       S.filter = t.getAttribute('data-f'); S.open = null; render();
     } else if (act === 'bf') {
       S.blockForm = !S.blockForm; S.newForm = false; render();
+    } else if (act === 'cl-pick') {
+      var nf = $('nform'); if (!nf) return;
+      var cph = t.getAttribute('data-ph'); nf.phone.value = maskPhone(cph.length > 11 ? cph.slice(-11) : cph);
+      nf.name.value = CL.auto = t.getAttribute('data-nm');
+      $('nform-sug').innerHTML = '<div class="known"><b>' + esc(nf.name.value) + '</b> selecionado.</div>';
+      nformCheck(nf);
     } else if (act === 'nf') {
       S.newForm = !S.newForm; S.blockForm = false; render();
-      if (S.newForm) { var nn = document.querySelector('#nform [name="name"]'); if (nn) nn.focus(); }
+      CL.auto = '';
+      if (S.newForm) { var nn = document.querySelector('#nform [name="phone"]'); if (nn) nn.focus(); }
     } else if (act === 'unblock') {
       var bid = t.getAttribute('data-id');
       ask('Remover bloqueio?', 'O horário volta a ficar disponível para os clientes.', 'Remover').then(function (yes) {
@@ -1028,7 +1078,8 @@
   document.addEventListener('input', function (e) {
     var f = e.target.form;
     if (f && f.id === 'nform') {
-      if (e.target.name === 'phone') e.target.value = maskPhone(e.target.value);
+      if (e.target.name === 'phone') { e.target.value = maskPhone(e.target.value); clientSearch(f, 'phone'); }
+      if (e.target.name === 'name') clientSearch(f, 'name');
       nformCheck(f);
     }
   });
