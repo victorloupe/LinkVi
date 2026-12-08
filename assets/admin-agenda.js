@@ -647,8 +647,7 @@
   const agDueOf = (b) => Math.max(0, Math.round((agPriceOf(b) - agPaidOf(b)) * 100) / 100);
   function agCanReceive(b) {
     if (AG.payOff) return false;
-    if (b.status === 'concluido' || b.status === 'faltou') return true;
-    return b.status === 'confirmado' && agLocal(b.starts_at).key <= agToday();
+    return b.status === 'concluido' || b.status === 'faltou' || b.status === 'confirmado';
   }
   function agPayTag(b) {
     if (AG.payOff || (b.status !== 'concluido' && b.status !== 'faltou' && !agPaidOf(b))) return '';
@@ -733,7 +732,7 @@
       ${pix}
       <label class="ag-pay-field"><span>Observação (opcional)</span><input class="ag-input" id="ag-pay-note" maxlength="120" placeholder="Ex.: gorjeta, desconto" value="${agEsc(M.note)}"></label>
       <div class="ag-modal-btns"><button type="button" class="ag-btn" data-pay="confirm"${M.busy ? ' disabled' : ''}>${M.amount > 0 ? 'Confirmar ' + agMoney(M.amount) + ' recebido' : 'Confirmar recebimento'}</button></div>
-      <p class="ag-hint">Fica no relatório e conta para a comissão de ${agEsc(b.pro_name)}.${b.status === 'confirmado' ? ' O horário passa para "Concluído".' : ''}</p>
+      <p class="ag-hint">Fica no relatório e conta para a comissão de ${agEsc(b.pro_name)}.${b.status === 'confirmado' ? (Date.parse(b.starts_at) <= Date.now() ? ' O horário passa para "Concluído".' : ' Pago antes do horário: o atendimento continua marcado.') : ''}</p>
     </div>`;
     if (M.method === 'pix') agDrawQr();
   }

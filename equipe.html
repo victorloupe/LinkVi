@@ -560,8 +560,7 @@
   function dueOf(b) { return Math.max(0, Math.round((priceOf(b) - paidOf(b)) * 100) / 100); }
   function canReceive(b) {
     if (S.payOff) return false;
-    if (b.status === 'concluido' || b.status === 'faltou') return true;
-    return b.status === 'confirmado' && local(b.starts_at).key <= todayKey();
+    return b.status === 'concluido' || b.status === 'faltou' || b.status === 'confirmado';
   }
   function payTag(b) {
     if (S.payOff || (b.status !== 'concluido' && b.status !== 'faltou' && !paidOf(b))) return '';
@@ -636,7 +635,7 @@
     }
     html += '<label class="field"><span>Observação (opcional)</span><input class="input" id="sh-note" maxlength="120" placeholder="Ex.: gorjeta, desconto, pagou metade" value="' + esc(SH.note) + '"></label>' +
       '<button class="cta" data-act="sh-pay"' + (SH.busy ? ' disabled' : '') + '>' + (SH.amount > 0 ? 'Confirmar ' + money(SH.amount) + ' recebido' : 'Confirmar recebimento') + '</button>' +
-      '<p class="note">Confirme depois de ver o dinheiro na mão ou o PIX na sua conta.' + (b.status === 'confirmado' ? ' O horário passa para "Atendido".' : '') + '</p></div>';
+      '<p class="note">Confirme depois de ver o dinheiro na mão ou o PIX na sua conta.' + (b.status === 'confirmado' ? (Date.parse(b.starts_at) <= Date.now() ? ' O horário passa para "Atendido".' : ' Pago antes do horário: o atendimento continua marcado.') : '') + '</p></div>';
     $('sheet').innerHTML = html; $('sheet').hidden = false;
     if (SH.method === 'pix' && S.pix) drawQr();
   }
