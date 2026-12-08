@@ -269,6 +269,7 @@
 <div class="sheet-bg" id="sheet" hidden></div>
 
 <script src="/assets/pix.js?v=20261208a"></script>
+<script src="/assets/sons.js?v=20261208a"></script>
 <script>
 (function () {
   'use strict';
@@ -649,6 +650,7 @@
         S.pays.push({ id: pid, booking_id: b.id, pro_id: b.pro_id, amount: SH.amount, method: SH.method, note: SH.note, commission_pct: S.pct, created_by: 'pro', paid_at: new Date().toISOString() });
         if (complete && b.status === 'confirmado') b.status = 'concluido';
         toast(money(SH.amount) + ' recebido. Anotado!');
+        if (window.LinksViSom) LinksViSom.pagamento();
         closeSheet(); S.open = null; render();
         load(true); if (R.loaded) loadReport(true);
       })
@@ -931,12 +933,18 @@
       ? list.slice(0, 3).map(function (x) { var lw = local(x.starts_at); return String(x.customer_name || '').split(' ')[0] + ' · ' + WD[dow(lw.key)] + ' ' + dayNum(lw.key) + ' às ' + hm(lw.m); }).join('\n')
       : first + ' quer ' + b.service_name + ' — ' + niceDate(w.key) + ' às ' + hm(w.m) + '. Toque para aprovar.';
     toast(list.length > 1 ? title + '!' : 'Novo pedido de ' + first + '!');
-    try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
+    if (window.LinksViSom) LinksViSom.novoPedido();
+    else try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
     if (!canNotify || Notification.permission !== 'granted') return;
+    var onScreen = document.visibilityState === 'visible';
     navigator.serviceWorker.ready.then(function (reg) {
       return reg.showNotification(title, {
         body: body, tag: 'lv-booking-' + STORE, renotify: true,
         icon: '/assets/pwa/agenda-192.png',
+        // Com a agenda aberta na tela, o som próprio já tocou: o aviso entra sem o som do celular.
+        // Fora da tela, usa o som do celular com a vibração própria do pedido.
+        silent: onScreen,
+        vibrate: onScreen ? undefined : (window.LinksViSom ? LinksViSom.VIB_PEDIDO : [180, 90, 180]),
         data: { url: location.pathname + location.search }
       });
     }).catch(function () {});
@@ -957,6 +965,7 @@
       btn.disabled = false; $('ntf').hidden = true;
       if (p === 'granted') {
         toast('Pronto! Você vai ser avisado de novos pedidos.');
+        if (window.LinksViSom) LinksViSom.novoPedido();
         navigator.serviceWorker.ready.then(function (reg) {
           reg.showNotification('Avisos ativados', { body: 'É assim que os novos pedidos vão aparecer.', tag: 'lv-booking-' + STORE, icon: '/assets/pwa/agenda-192.png' });
         }).catch(function () {});
