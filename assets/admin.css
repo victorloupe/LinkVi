@@ -5464,6 +5464,7 @@ details.lk-more[open] > summary { background: rgba(18, 16, 22, .08) !important; 
   .ag-req-act .ag-btn { flex: 1; }
   .ag-row { grid-template-columns: 50px minmax(0, 1fr) auto auto auto; gap: 8px; }
   .ag-row .ag-pill { display: none; }
+  .ag-row-main b, .ag-row-main small { white-space: normal; overflow-wrap: anywhere; }
   .ag-row.is-block { grid-template-columns: 50px minmax(0, 1fr) auto; }
   .ag-row.is-block > span:empty { display: none; }
   .ag-svc { grid-template-columns: minmax(0, 1fr) 96px 34px; }

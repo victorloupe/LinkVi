@@ -589,7 +589,7 @@
     const off = st.cls === 'off';
     return `<div class="ag-row${off ? ' is-off' : ''}">
       <span class="ag-row-time">${agHm(s.m)}<small>${agHm(e.m)}</small></span>
-      <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)}${multi ? ' · ' + agEsc(b.pro_name) : ''} · ${agEsc(agPhoneFmt(b.customer_phone))}</small></div>
+      <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)}${multi ? ' · ' + agEsc(b.pro_name) : ''}</small><small>${agEsc(agPhoneFmt(b.customer_phone))}</small></div>
       <span class="ag-row-st"><span class="ag-pill is-${st.cls}">${st.txt}</span>${agPayTag(b)}</span>
       <a class="ag-icon-btn ag-wa" href="${agEsc(agWaToCustomer(b, AG.acted[b.id] || 'duvida'))}" target="_blank" rel="noopener" title="WhatsApp do cliente" aria-label="WhatsApp do cliente">${AG_ICON.wa}</a>
       ${menu ? `<details class="lk-more ag-more"><summary class="ag-icon-btn" aria-label="Mais ações">${AG_ICON.more}</summary><div class="lk-menu">${menu}</div></details>` : '<span></span>'}
