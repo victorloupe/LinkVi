@@ -3,7 +3,8 @@
 // ----------------------------------------------------------------------------
 // Aparece no menu quando a loja tem um link "Agendar Horário".
 //   • Pedidos   → aprovar ou recusar pedidos novos (a loja aprova cada um).
-//   • Semana    → todos os horários da semana, bloqueios e ações rápidas.
+//   • Semana    → todos os horários da semana, bloqueios e ações rápidas (inclui "Receber").
+//   • Relatório → recebido, comissões, o que fica para a loja e o que falta receber.
 //   • Configurar→ profissionais, serviços, horário de funcionamento e regras.
 // A configuração fica em storeConfig.booking (salva junto com a loja).
 // Os agendamentos ficam nas tabelas do Supabase (ver supabase_agenda.sql) e só
@@ -44,7 +45,12 @@
     staffEdit: null,    // pro_id com o formulário de acesso aberto
     blockForm: false,
     store: null,
-    pollTimer: null
+    pollTimer: null,
+    pays: [],           // recebimentos dos atendimentos da semana carregada
+    payOff: false,      // true = supabase_agenda_pagamentos.sql ainda não rodou
+    proSet: null,       // pro_id -> { pix_key, pix_key_type, pix_name, pix_city, commission_pct }
+    payModal: null,     // janela "Receber" aberta
+    rep: { period: 'month', pro: 'all', bookings: [], pays: [], loaded: false, loading: false, key: '' }
   };
 
   // ---------------------------------------------------------------- datas (fuso da loja)
@@ -158,6 +164,8 @@
     if (!btn) return;
     if (AG.store !== activeStore) {
       AG.store = activeStore; AG.bookings = []; AG.blocks = []; AG.loadedKey = ''; AG.pendingCount = 0; AG.acted = {}; AG.error = null; AG.staff = null; AG.staffErr = null; AG.staffEdit = null;
+      AG.pays = []; AG.payOff = false; AG.proSet = null; AG.rep = { period: 'month', pro: 'all', bookings: [], pays: [], loaded: false, loading: false, key: '' };
+      if (AG.payModal) agClosePay();
       agBadge();
       if (activeStore && agHasAgendaLink() && currentUserPasswordCache) agLoad(true);
     }
@@ -186,12 +194,14 @@
   function agendaOnShow() {
     agCfg();
     agRender();
-    if (AG.view !== 'config') agLoad(false);
+    if (AG.view === 'relatorio') agLoadReport(false);
+    else if (AG.view !== 'config') agLoad(false);
     clearInterval(AG.pollTimer);
     AG.pollTimer = setInterval(() => {
       const panel = document.getElementById('tab-panel-agenda');
       if (!panel || panel.classList.contains('tab-panel-hidden')) { clearInterval(AG.pollTimer); return; }
-      if (document.visibilityState === 'visible' && currentUserPasswordCache && AG.view !== 'config') agLoad(true);
+      if (document.visibilityState !== 'visible' || !currentUserPasswordCache || AG.payModal) return;
+      if (AG.view === 'relatorio') agLoadReport(true); else if (AG.view !== 'config') agLoad(true);
     }, 60000);
   }
 
@@ -216,9 +226,10 @@
     const key = activeStore + '|' + wk;
     if (!quiet) { AG.loading = true; if (AG.loadedKey !== key) agRender(); }
     try {
-      const [b, k] = await Promise.all([
+      const [b, k, pays] = await Promise.all([
         supabaseClient.rpc('booking_admin_list', { p_store_id: activeStore, p_password: pwd, p_from: from, p_to: to }),
-        supabaseClient.rpc('booking_admin_blocks', { p_store_id: activeStore, p_password: pwd, p_from: from, p_to: to })
+        supabaseClient.rpc('booking_admin_blocks', { p_store_id: activeStore, p_password: pwd, p_from: from, p_to: to }),
+        agLoadPays(pwd, from, to).catch(() => null)
       ]);
       const err = b.error || k.error;
       if (err) {
@@ -228,6 +239,7 @@
         AG.error = null;
         AG.bookings = b.data || [];
         AG.blocks = k.data || [];
+        if (pays) AG.pays = pays;
         AG.loadedKey = key;
         AG.pendingCount = AG.bookings.filter((x) => x.status === 'pendente' && Date.parse(x.starts_at) > Date.now()).length;
         agBadge();
@@ -403,6 +415,11 @@
           <div class="ag-pro-lbl">Agenda no celular</div>
           <div class="ag-pro-val">${agStaffBlock(p)}</div>
         </div>
+
+        <div class="ag-pro-sec">
+          <div class="ag-pro-lbl">Recebimentos</div>
+          <div class="ag-pro-val">${agProPayBlock(p)}</div>
+        </div>
       </div>`;
   }
 
@@ -429,6 +446,7 @@
         <div class="ag-seg" role="tablist" aria-label="Seções da agenda">
           <button type="button" role="tab" data-view="pedidos" aria-selected="${AG.view === 'pedidos'}">Pedidos${pend ? `<b>${pend}</b>` : ''}</button>
           <button type="button" role="tab" data-view="semana" aria-selected="${AG.view === 'semana'}">Semana</button>
+          <button type="button" role="tab" data-view="relatorio" aria-selected="${AG.view === 'relatorio'}">Relatório</button>
           <button type="button" role="tab" data-view="config" aria-selected="${AG.view === 'config'}">Configurar${issues.length ? '<i class="ag-warn-dot" aria-label="pendências"></i>' : ''}</button>
         </div>
       </section>
@@ -445,6 +463,7 @@
     if (AG.error) {
       return `<div class="ag-empty">${AG_ICON.inbox}<b>Não foi possível carregar</b><p>${agEsc(AG.error)}</p><button type="button" class="ag-btn" data-act="reload">Tentar de novo</button></div>`;
     }
+    if (AG.view === 'relatorio') return agRenderReport();
     if (AG.loading && !AG.loadedKey) return `<div class="ag-empty"><span class="ag-spin"></span><p>Carregando agenda…</p></div>`;
     return AG.view === 'pedidos' ? agRenderRequests() : agRenderWeek();
   }
@@ -566,11 +585,12 @@
     else if (b.status === 'confirmado') menu = (future ? '' : item('concluido', 'Marcar como atendido')) + item('faltou', 'Cliente faltou') + item('cancelado', 'Cancelar horário', true);
     else if (b.status === 'faltou' || b.status === 'concluido') menu = item('confirmado', 'Voltar para confirmado');
     else if (future) menu = item('confirmado', 'Reativar e confirmar');
+    if (agCanReceive(b)) menu = `<button type="button" data-act="pay" data-id="${id}">${agDueOf(b) > 0 || !agPriceOf(b) ? 'Receber pagamento' : 'Ver recebimentos'}</button>` + menu;
     const off = st.cls === 'off';
     return `<div class="ag-row${off ? ' is-off' : ''}">
       <span class="ag-row-time">${agHm(s.m)}<small>${agHm(e.m)}</small></span>
       <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)}${multi ? ' · ' + agEsc(b.pro_name) : ''} · ${agEsc(agPhoneFmt(b.customer_phone))}</small></div>
-      <span class="ag-pill is-${st.cls}">${st.txt}</span>
+      <span class="ag-row-st"><span class="ag-pill is-${st.cls}">${st.txt}</span>${agPayTag(b)}</span>
       <a class="ag-icon-btn ag-wa" href="${agEsc(agWaToCustomer(b, AG.acted[b.id] || 'duvida'))}" target="_blank" rel="noopener" title="WhatsApp do cliente" aria-label="WhatsApp do cliente">${AG_ICON.wa}</a>
       ${menu ? `<details class="lk-more ag-more"><summary class="ag-icon-btn" aria-label="Mais ações">${AG_ICON.more}</summary><div class="lk-menu">${menu}</div></details>` : '<span></span>'}
     </div>`;
@@ -584,6 +604,362 @@
       <span></span><span></span>
       <button type="button" class="ag-icon-btn" data-act="unblock" data-id="${agEsc(k.id)}" title="Remover bloqueio" aria-label="Remover bloqueio">${AG_ICON.x}</button>
     </div>`;
+  }
+
+  // ---------------------------------------------------------------- recebimentos (ver supabase_agenda_pagamentos.sql)
+  const AG_METHODS = { pix: 'PIX', dinheiro: 'Dinheiro', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
+  const AG_PERIODS = { today: 'Hoje', week: 'Esta semana', month: 'Este mês', last: 'Mês passado' };
+  const AG_PAY_ERR = {
+    status_invalido: 'Só dá para receber de horário confirmado, atendido ou com falta.',
+    valor_invalido: 'Confira o valor.',
+    forma_invalida: 'Escolha a forma de pagamento.',
+    nao_encontrado: 'Esse agendamento não existe mais.',
+    comissao_invalida: 'A comissão precisa ficar entre 0 e 100%.',
+    dados_invalidos: 'Confira a chave PIX.'
+  };
+  const agMoney = (v) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const agMoneyIn = (n) => (n > 0 ? n.toFixed(2).replace('.', ',') : '');
+  function agParseMoney(t) {
+    t = String(t || '').replace(/[^\d,.]/g, '');
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    const n = Math.round(parseFloat(t) * 100) / 100;
+    return isFinite(n) ? n : 0;
+  }
+  function agPayErr(error) {
+    const msg = (error && error.message) || '';
+    const code = Object.keys(AG_PAY_ERR).find((k) => msg.includes(k));
+    const t = agErrText(error);
+    if (t === 'senha') currentUserPasswordCache = null;
+    return code ? AG_PAY_ERR[code] : t === 'senha' ? 'Senha incorreta.' : t === 'setup' ? 'Rode o supabase_agenda_pagamentos.sql no Supabase primeiro.' : 'Não foi possível salvar agora.';
+  }
+  function agPriceOf(b) {
+    if (b.price != null && b.price !== '') return +b.price || 0;
+    const s = agCfg().services.find((x) => x.id === b.service_id);
+    return s && +s.price > 0 ? +s.price : 0;
+  }
+  function agAllPays() {
+    const seen = {}, out = [];
+    AG.pays.concat(AG.rep.pays).forEach((p) => { if (!seen[p.id]) { seen[p.id] = 1; out.push(p); } });
+    return out;
+  }
+  const agPaysFor = (bid) => agAllPays().filter((p) => p.booking_id === bid);
+  const agPaidOf = (b) => agPaysFor(b.id).reduce((t, p) => t + (+p.amount || 0), 0);
+  const agDueOf = (b) => Math.max(0, Math.round((agPriceOf(b) - agPaidOf(b)) * 100) / 100);
+  function agCanReceive(b) {
+    if (AG.payOff) return false;
+    if (b.status === 'concluido' || b.status === 'faltou') return true;
+    return b.status === 'confirmado' && agLocal(b.starts_at).key <= agToday();
+  }
+  function agPayTag(b) {
+    if (AG.payOff || (b.status !== 'concluido' && b.status !== 'faltou' && !agPaidOf(b))) return '';
+    const paid = agPaidOf(b), price = agPriceOf(b);
+    if (paid && (!price || paid >= price)) return `<small class="ag-paytag is-paid">Pago ${agMoney(paid)}</small>`;
+    if (b.status === 'faltou' && !paid) return '';
+    return `<small class="ag-paytag is-due">${price ? 'A receber ' + agMoney(price - paid) : 'Sem recebimento'}</small>`;
+  }
+  const agFindBooking = (id) => AG.bookings.find((x) => x.id === id) || AG.rep.bookings.find((x) => x.id === id) || null;
+  function agMissing(error) { return agErrText(error) === 'setup'; }
+  async function agLoadPays(pwd, from, to) {
+    const { data, error } = await supabaseClient.rpc('booking_admin_payments', { p_store_id: activeStore, p_password: pwd, p_from: from, p_to: to });
+    if (error) { if (agMissing(error)) { AG.payOff = true; return []; } throw error; }
+    AG.payOff = false;
+    return data || [];
+  }
+  async function agLoadProSet(force) {
+    if (!activeStore || AG.proSetLoading || (AG.proSet && !force)) return;
+    const pwd = currentUserPasswordCache; if (!pwd) return;
+    AG.proSetLoading = true;
+    const { data, error } = await supabaseClient.rpc('booking_admin_pro_settings', { p_store_id: activeStore, p_password: pwd });
+    AG.proSetLoading = false;
+    AG.proSet = {};
+    if (error) { if (agMissing(error)) AG.payOff = true; }
+    else (data || []).forEach((r) => { AG.proSet[r.pro_id] = r; });
+    if (AG.view === 'config') agRenderKeepScroll();
+    if (AG.payModal) agRenderPayModal();
+  }
+
+  // ---- janela "Receber" do dono
+  function agPixCode(b, amount) {
+    const ps = AG.proSet && AG.proSet[b.pro_id];
+    if (!ps || !ps.pix_key || !window.LinksViPix) return '';
+    return LinksViPix.payload({ key: ps.pix_key, type: ps.pix_key_type, name: ps.pix_name || b.pro_name, city: ps.pix_city, amount,
+      txid: 'LV' + String(b.id).replace(/-/g, '').slice(0, 20).toUpperCase() });
+  }
+  let agQrLib = null;
+  function agLoadQr() {
+    if (window.LinksViQR) return Promise.resolve();
+    if (!agQrLib) agQrLib = new Promise((ok, no) => { const el = document.createElement('script'); el.src = '/assets/qr.js'; el.onload = ok; el.onerror = () => { agQrLib = null; no(); }; document.head.appendChild(el); });
+    return agQrLib;
+  }
+  function agDrawQr() {
+    const M = AG.payModal, img = document.getElementById('ag-pay-qr');
+    if (!M || !img) return;
+    const code = agPixCode(agFindBooking(M.id), M.amount);
+    agLoadQr().then(() => { if (document.getElementById('ag-pay-qr') === img && code) img.src = window.LinksViQR.toDataURL(code, { size: 420, margin: 2 }); }).catch(() => {});
+  }
+  function agOpenPay(id) {
+    const b = agFindBooking(id); if (!b) return;
+    AG.payModal = { id, method: 'pix', amount: agDueOf(b) || (agPaidOf(b) ? 0 : agPriceOf(b)), note: '', busy: false };
+    agRenderPayModal();
+    if (!AG.proSet) agLoadProSet();
+  }
+  function agClosePay() {
+    AG.payModal = null;
+    const el = document.getElementById('ag-pay-modal'); if (el) el.remove();
+    document.body.style.overflow = '';
+  }
+  function agRenderPayModal() {
+    const M = AG.payModal; const b = M && agFindBooking(M.id);
+    if (!b) return agClosePay();
+    let el = document.getElementById('ag-pay-modal');
+    if (!el) { el = document.createElement('div'); el.id = 'ag-pay-modal'; el.className = 'ag-modal'; document.body.appendChild(el); document.body.style.overflow = 'hidden'; }
+    const w = agLocal(b.starts_at), price = agPriceOf(b), paid = agPaidOf(b), list = agPaysFor(b.id);
+    const ps = AG.proSet && AG.proSet[b.pro_id];
+    let pix = '';
+    if (M.method === 'pix') {
+      pix = ps && ps.pix_key
+        ? `<div class="ag-pixbox"><img id="ag-pay-qr" alt="QR do PIX" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><p>PIX de <b>${agEsc(b.pro_name)}</b> com o valor preenchido. O cliente aponta a câmera do app do banco.</p>
+           <button type="button" class="ag-btn ag-btn--ghost ag-btn--sm" data-pay="copy">${AG_ICON.copy}Copiar código PIX</button><small>${agEsc((LinksViPix.TYPES[ps.pix_key_type] || 'Chave') + ': ' + ps.pix_key)}</small></div></div>`
+        : `<p class="ag-pixbox is-empty">${AG.proSet ? `${agEsc(b.pro_name)} ainda não tem chave PIX cadastrada. Dá para cadastrar em Configurar → Profissionais → Recebimentos, ou o próprio profissional cadastra na "Minha agenda".` : 'Carregando chave PIX…'}</p>`;
+    }
+    el.innerHTML = `<div class="ag-modal-card" role="dialog" aria-modal="true" aria-labelledby="ag-pay-t">
+      <button type="button" class="ag-icon-btn ag-modal-x" data-pay="close" aria-label="Fechar">${AG_ICON.x}</button>
+      <h3 id="ag-pay-t">Receber</h3>
+      <p class="ag-modal-sub"><b>${agEsc(b.customer_name)}</b> · ${agEsc(b.service_name)} com ${agEsc(b.pro_name)}<br>${agNiceDate(w.key)} às ${agHm(w.m)}</p>
+      ${price || paid ? `<div class="ag-pay-due"><span>Serviço <b>${price ? agMoney(price) : 'sem preço'}</b></span><span>Já recebido <b>${agMoney(paid)}</b></span></div>` : ''}
+      ${list.length ? `<ul class="ag-pay-list">${list.map((p) => `<li><span><b>${agMoney(p.amount)}</b> · ${AG_METHODS[p.method] || agEsc(p.method)}${p.note ? ' · ' + agEsc(p.note) : ''} · ${p.created_by === 'dono' ? 'você' : agEsc(b.pro_name)}</span><button type="button" class="ag-link-btn is-danger" data-pay="undo" data-pid="${agEsc(p.id)}">Desfazer</button></li>`).join('')}</ul>` : ''}
+      <label class="ag-pay-field"><span>Valor recebido agora</span><input class="ag-input" id="ag-pay-amount" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${agMoneyIn(M.amount)}"></label>
+      <div class="ag-pay-methods" role="group" aria-label="Forma de pagamento">${Object.keys(AG_METHODS).map((m) => `<button type="button" data-pay="method" data-m="${m}" aria-pressed="${M.method === m}">${AG_METHODS[m]}</button>`).join('')}</div>
+      ${pix}
+      <label class="ag-pay-field"><span>Observação (opcional)</span><input class="ag-input" id="ag-pay-note" maxlength="120" placeholder="Ex.: gorjeta, desconto" value="${agEsc(M.note)}"></label>
+      <div class="ag-modal-btns"><button type="button" class="ag-btn" data-pay="confirm"${M.busy ? ' disabled' : ''}>${M.amount > 0 ? 'Confirmar ' + agMoney(M.amount) + ' recebido' : 'Confirmar recebimento'}</button></div>
+      <p class="ag-hint">Fica no relatório e conta para a comissão de ${agEsc(b.pro_name)}.${b.status === 'confirmado' ? ' O horário passa para "Concluído".' : ''}</p>
+    </div>`;
+    if (M.method === 'pix') agDrawQr();
+  }
+  async function agConfirmPay() {
+    const M = AG.payModal, b = agFindBooking(M.id);
+    if (!(M.amount > 0)) { showToast('Digite o valor recebido.', 'error'); return; }
+    const pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para registrar o recebimento:'); if (!pwd) return;
+    M.busy = true; agRenderPayModal();
+    const complete = Date.parse(b.starts_at) <= Date.now();
+    const { data, error } = await supabaseClient.rpc('booking_admin_pay', { p_store_id: activeStore, p_password: pwd, p_booking_id: b.id, p_amount: M.amount, p_method: M.method, p_note: M.note, p_complete: complete });
+    if (error) { M.busy = false; agRenderPayModal(); showToast(agPayErr(error), 'error'); return; }
+    const pct = (AG.proSet && AG.proSet[b.pro_id] && +AG.proSet[b.pro_id].commission_pct) || 0;
+    AG.pays.push({ id: data, booking_id: b.id, pro_id: b.pro_id, amount: M.amount, method: M.method, note: M.note, commission_pct: pct, created_by: 'dono', paid_at: new Date().toISOString() });
+    if (complete && b.status === 'confirmado') b.status = 'concluido';
+    showToast(agMoney(M.amount) + ' recebido.');
+    agClosePay(); agRender();
+    agLoad(true); if (AG.rep.loaded) agLoadReport(true);
+  }
+  async function agUndoPay(pid) {
+    const yes = await showConfirm('Desfazer recebimento?', 'Ele sai do relatório e da comissão.', 'Desfazer', 'Voltar', true); if (!yes) return;
+    const pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha:'); if (!pwd) return;
+    const { error } = await supabaseClient.rpc('booking_admin_unpay', { p_store_id: activeStore, p_password: pwd, p_id: pid });
+    if (error) { showToast(agPayErr(error), 'error'); return; }
+    AG.pays = AG.pays.filter((p) => p.id !== pid); AG.rep.pays = AG.rep.pays.filter((p) => p.id !== pid);
+    showToast('Recebimento desfeito.');
+    if (AG.payModal) agRenderPayModal();
+    agRender();
+  }
+  document.addEventListener('click', (e) => {
+    const modal = document.getElementById('ag-pay-modal');
+    if (!modal || !modal.contains(e.target)) return;
+    if (e.target === modal) { agClosePay(); return; }
+    const t = e.target.closest('[data-pay]'); if (!t) return;
+    const a = t.getAttribute('data-pay');
+    if (a === 'close') agClosePay();
+    else if (a === 'method') { AG.payModal.method = t.getAttribute('data-m'); agRenderPayModal(); }
+    else if (a === 'confirm') agConfirmPay();
+    else if (a === 'undo') agUndoPay(t.getAttribute('data-pid'));
+    else if (a === 'copy') {
+      const code = agPixCode(agFindBooking(AG.payModal.id), AG.payModal.amount);
+      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => showToast('Código PIX copiado.'), () => window.prompt('Copie o código PIX:', code));
+    }
+  });
+  document.addEventListener('input', (e) => {
+    if (!AG.payModal) return;
+    if (e.target.id === 'ag-pay-amount') {
+      AG.payModal.amount = agParseMoney(e.target.value);
+      const btn = document.querySelector('#ag-pay-modal [data-pay="confirm"]');
+      if (btn) btn.textContent = AG.payModal.amount > 0 ? 'Confirmar ' + agMoney(AG.payModal.amount) + ' recebido' : 'Confirmar recebimento';
+      clearTimeout(agDrawQr._t); agDrawQr._t = setTimeout(agDrawQr, 250);
+    } else if (e.target.id === 'ag-pay-note') AG.payModal.note = e.target.value;
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && AG.payModal) agClosePay(); });
+
+  // ---- PIX e comissão no cartão do profissional (Configurar)
+  function agProPayBlock(p) {
+    if (AG.payOff) return '<p class="ag-muted">Para usar recebimentos e comissão, rode o <code>supabase_agenda_pagamentos.sql</code> no Supabase.</p>';
+    if (!AG.proSet) return '<p class="ag-muted">Carregando…</p>';
+    const ps = AG.proSet[p.id] || {};
+    const type = ps.pix_key_type || 'telefone';
+    return `<form class="ag-paycfg" data-act="pro-pay-form" data-pro-id="${agEsc(p.id)}">
+      <label><span>Comissão</span><span class="ag-pct"><input class="ag-input" name="pct" type="number" min="0" max="100" step="0.5" value="${ps.commission_pct != null ? agEsc(+ps.commission_pct) : ''}" placeholder="0"><i>%</i></span></label>
+      <label><span>Tipo de chave PIX</span><select class="ag-select" name="type">${Object.keys(LinksViPix.TYPES).map((k) => `<option value="${k}"${k === type ? ' selected' : ''}>${LinksViPix.TYPES[k]}</option>`).join('')}</select></label>
+      <label class="ag-wide2"><span>Chave PIX de ${agEsc(p.name || 'profissional')}</span><input class="ag-input" name="key" autocomplete="off" maxlength="77" value="${agEsc(ps.pix_key || '')}" placeholder="Vazio = sem PIX"></label>
+      <label><span>Nome no banco</span><input class="ag-input" name="name" maxlength="25" value="${agEsc(ps.pix_name || '')}" placeholder="${agEsc(p.name || '')}"></label>
+      <label><span>Cidade</span><input class="ag-input" name="city" maxlength="15" value="${agEsc(ps.pix_city || '')}" placeholder="Ex.: São Paulo"></label>
+      <div class="ag-acc-btns"><button type="submit" class="ag-btn ag-btn--sm">Salvar</button></div>
+      <p class="ag-hint">A comissão é a % do que ${agEsc(String(p.name || 'o profissional').split(' ')[0])} recebe; vale para os próximos recebimentos. Com a chave PIX, a tela de receber mostra um QR com o valor, e o dinheiro cai direto na conta do profissional.</p>
+    </form>`;
+  }
+  async function agOnProPaySubmit(f) {
+    const proId = f.getAttribute('data-pro-id');
+    const type = f.type.value, key = f.key.value.trim();
+    const pct = f.pct.value === '' ? 0 : parseFloat(String(f.pct.value).replace(',', '.'));
+    if (!(pct >= 0 && pct <= 100)) { showToast(AG_PAY_ERR.comissao_invalida, 'error'); f.pct.focus(); return; }
+    if (key) { const err = LinksViPix.validate(type, key); if (err) { showToast(err, 'error'); f.key.focus(); return; } }
+    const pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para salvar:'); if (!pwd) return;
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    const norm = key ? LinksViPix.normalizeKey(type, key) : '';
+    const { error } = await supabaseClient.rpc('booking_admin_set_pro_settings', { p_store_id: activeStore, p_password: pwd, p_pro_id: proId,
+      p_key: norm, p_key_type: type, p_name: f.name.value.trim(), p_city: f.city.value.trim(), p_commission_pct: pct });
+    btn.disabled = false;
+    if (error) { showToast(agPayErr(error), 'error'); return; }
+    AG.proSet[proId] = { pro_id: proId, pix_key: norm || null, pix_key_type: norm ? type : null, pix_name: f.name.value.trim(), pix_city: f.city.value.trim(), commission_pct: pct };
+    showToast('Recebimentos de ' + ((agCfg().pros.find((x) => x.id === proId) || {}).name || 'profissional') + ' salvos.');
+    agRenderKeepScroll();
+  }
+
+  // ---- relatório
+  function agMonthStart(k, off) { return agYmdUTC(new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1 + off, 1, 12))); }
+  function agPeriodRange(p) {
+    const t = agToday();
+    if (p === 'today') return [t, agAddDays(t, 1)];
+    if (p === 'week') return [agWeekStart(0), agAddDays(agWeekStart(0), 7)];
+    if (p === 'last') return [agMonthStart(t, -1), agMonthStart(t, 0)];
+    return [agMonthStart(t, 0), agMonthStart(t, 1)];
+  }
+  async function agLoadReport(quiet) {
+    if (!activeStore || !supabaseClient) return;
+    let pwd = currentUserPasswordCache;
+    if (!pwd) {
+      if (quiet) return;
+      pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para ver o relatório:');
+      if (!pwd) { AG.error = 'senha'; agRender(); return; }
+    }
+    const R = AG.rep, rg = agPeriodRange(R.period), key = activeStore + '|' + R.period + '|' + rg[0];
+    const from = new Date(agInstant(rg[0], 0)).toISOString(), to = new Date(agInstant(rg[1], 0)).toISOString();
+    R.loading = true;
+    if (!quiet && R.key !== key) { R.loaded = false; agRender(); }
+    try {
+      const [b, pays] = await Promise.all([
+        supabaseClient.rpc('booking_admin_list', { p_store_id: activeStore, p_password: pwd, p_from: from, p_to: to }),
+        agLoadPays(pwd, from, to)
+      ]);
+      if (b.error) throw b.error;
+      if (activeStore + '|' + R.period + '|' + agPeriodRange(R.period)[0] === key) {
+        R.bookings = b.data || []; R.pays = pays; R.loaded = true; R.key = key; AG.error = null;
+      }
+    } catch (e) {
+      AG.error = agErrText(e); if (AG.error === 'senha') currentUserPasswordCache = null;
+    }
+    R.loading = false;
+    if (!AG.proSet) agLoadProSet();
+    const panel = document.getElementById('tab-panel-agenda');
+    if (panel && !panel.classList.contains('tab-panel-hidden') && AG.view === 'relatorio') agRender();
+  }
+  // Números do período (filtrados pelo profissional escolhido)
+  function agReportData() {
+    const R = AG.rep, rg = agPeriodRange(R.period);
+    const byPro = (pid) => R.pro === 'all' || pid === R.pro;
+    const inP = R.bookings.filter((b) => { const k = agLocal(b.starts_at).key; return k >= rg[0] && k < rg[1] && byPro(b.pro_id); });
+    const byId = {}; inP.forEach((b) => { byId[b.id] = b; });
+    const pays = R.pays.filter((p) => byId[p.booking_id]);
+    const sum = (arr, f) => arr.reduce((t, x) => t + f(x), 0);
+    const comm = (p) => (+p.amount || 0) * (+p.commission_pct || 0) / 100;
+    const open = inP.filter((b) => b.status === 'concluido' && (agDueOf(b) > 0 || (!agPriceOf(b) && !agPaidOf(b))))
+      .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+    const pros = {};
+    inP.forEach((b) => {
+      const r = pros[b.pro_id] = pros[b.pro_id] || { id: b.pro_id, name: b.pro_name, done: 0, miss: 0, got: 0, comm: 0, due: 0 };
+      if (b.status === 'concluido') r.done++;
+      if (b.status === 'faltou') r.miss++;
+    });
+    pays.forEach((p) => { const r = pros[byId[p.booking_id].pro_id]; r.got += +p.amount || 0; r.comm += comm(p); });
+    open.forEach((b) => { pros[b.pro_id].due += agDueOf(b); });
+    return {
+      inP, byId, pays, open,
+      got: sum(pays, (p) => +p.amount || 0), comm: sum(pays, comm), due: sum(open, agDueOf),
+      done: inP.filter((b) => b.status === 'concluido').length, miss: inP.filter((b) => b.status === 'faltou').length,
+      pros: Object.values(pros).sort((a, b) => b.got - a.got)
+    };
+  }
+  function agRenderReport() {
+    const R = AG.rep, pros = agActivePros();
+    const allPros = agCfg().pros.filter((p) => p.name);
+    let html = `<div class="ag-rep-tools">
+          <select class="ag-select" data-act="rep-period" aria-label="Período">${Object.keys(AG_PERIODS).map((k) => `<option value="${k}"${R.period === k ? ' selected' : ''}>${AG_PERIODS[k]}</option>`).join('')}</select>
+          ${allPros.length > 1 ? `<select class="ag-select" data-act="rep-pro" aria-label="Profissional"><option value="all">Todos os profissionais</option>${allPros.map((p) => `<option value="${agEsc(p.id)}"${R.pro === p.id ? ' selected' : ''}>${agEsc(p.name)}</option>`).join('')}</select>` : ''}
+          <button type="button" class="ag-btn ag-btn--ghost" data-act="rep-csv"${R.loaded ? '' : ' disabled'}>Baixar planilha</button>
+          ${R.loading && R.loaded ? '<small class="ag-muted">atualizando…</small>' : ''}
+      </div>`;
+    if (AG.payOff) return html + `<div class="ag-empty">${AG_ICON.lock}<b>Falta ativar os recebimentos no banco de dados</b><p>Abra o Supabase → SQL Editor, cole o conteúdo do arquivo <code>supabase_agenda_pagamentos.sql</code> e clique em Run. Depois volte aqui e atualize.</p><button type="button" class="ag-btn" data-act="rep-reload">Já rodei, atualizar</button></div>`;
+    if (!R.loaded) return html + '<div class="ag-empty"><span class="ag-spin"></span><p>Montando o relatório…</p></div>';
+    const d = agReportData();
+    const store = d.got - d.comm;
+    html += `<div class="ag-kpis">
+        <div class="ag-kpi is-main"><small>Recebido</small><b>${agMoney(d.got)}</b><i>${d.done} atendimento(s)${d.miss ? ' · ' + d.miss + ' falta(s)' : ''}</i></div>
+        <div class="ag-kpi"><small>Comissões</small><b>${agMoney(d.comm)}</b><i>para os profissionais</i></div>
+        <div class="ag-kpi"><small>Fica para a loja</small><b>${agMoney(store)}</b><i>recebido − comissões</i></div>
+        <div class="ag-kpi${d.due > 0 ? ' is-warn' : ''}"><small>A receber</small><b>${agMoney(d.due)}</b><i>${d.open.length ? d.open.length + ' atendimento(s)' + (d.due ? '' : ' sem preço') : 'nada pendente'}</i></div>
+      </div>`;
+    if (d.pros.length) {
+      html += `<h4 class="ag-rep-h">Por profissional</h4><div class="ag-table-wrap"><table class="ag-table">
+        <thead><tr><th>Profissional</th><th>Atendidos</th><th>Recebido</th><th>Comissão</th><th>Loja</th><th>A receber</th></tr></thead>
+        <tbody>${d.pros.map((r) => {
+          const pct = AG.proSet && AG.proSet[r.id] ? +AG.proSet[r.id].commission_pct : null;
+          return `<tr><td><b>${agEsc(r.name)}</b>${pct ? `<small>${pct.toLocaleString('pt-BR')}%</small>` : ''}</td><td>${r.done}${r.miss ? `<small>${r.miss} falta${r.miss > 1 ? 's' : ''}</small>` : ''}</td><td>${agMoney(r.got)}</td><td>${agMoney(r.comm)}</td><td>${agMoney(r.got - r.comm)}</td><td>${r.due ? agMoney(r.due) : '—'}</td></tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
+    if (d.open.length) {
+      html += `<h4 class="ag-rep-h">Falta receber <span>${d.open.length}</span></h4><div class="ag-rep-list">${d.open.map((b) => {
+        const w = agLocal(b.starts_at), due = agDueOf(b);
+        return `<div class="ag-row"><span class="ag-row-time">${agDay(w.key)} ${AG_MON[agMon(w.key)]}<small>${agHm(w.m)}</small></span>
+          <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)} · ${agEsc(b.pro_name)}</small></div>
+          <span class="ag-rep-val">${due ? agMoney(due) : 'sem preço'}</span><span></span>
+          <button type="button" class="ag-btn ag-btn--sm" data-act="pay" data-id="${agEsc(b.id)}">Receber</button></div>`;
+      }).join('')}</div>`;
+    }
+    if (d.pays.length) {
+      const by = {}; d.pays.forEach((p) => { by[p.method] = (by[p.method] || 0) + (+p.amount || 0); });
+      html += `<h4 class="ag-rep-h">Por forma de pagamento</h4><div class="ag-bars">${Object.keys(AG_METHODS).filter((m) => by[m]).sort((a, b) => by[b] - by[a]).map((m) =>
+        `<div class="ag-bar"><span>${AG_METHODS[m]}</span><b>${agMoney(by[m])}</b><i style="--w:${Math.max(2, Math.round(by[m] / d.got * 100))}%"></i></div>`).join('')}</div>`;
+      html += `<h4 class="ag-rep-h">Recebimentos <span>${d.pays.length}</span></h4><div class="ag-rep-list">${d.pays.slice().sort((a, b) => Date.parse(d.byId[b.booking_id].starts_at) - Date.parse(d.byId[a.booking_id].starts_at)).map((p) => {
+        const b = d.byId[p.booking_id], w = agLocal(b.starts_at);
+        return `<div class="ag-row"><span class="ag-row-time">${agDay(w.key)} ${AG_MON[agMon(w.key)]}<small>${agHm(w.m)}</small></span>
+          <div class="ag-row-main"><b>${agEsc(b.customer_name)}</b><small>${agEsc(b.service_name)} · ${agEsc(b.pro_name)} · ${AG_METHODS[p.method] || agEsc(p.method)}${p.note ? ' · ' + agEsc(p.note) : ''}${p.created_by === 'pro' ? ' · lançado por ' + agEsc(String(b.pro_name).split(' ')[0]) : ''}</small></div>
+          <span class="ag-rep-val">${agMoney(p.amount)}</span><span></span>
+          <button type="button" class="ag-icon-btn" data-act="rep-undo" data-pid="${agEsc(p.id)}" title="Desfazer recebimento" aria-label="Desfazer recebimento">${AG_ICON.x}</button></div>`;
+      }).join('')}</div>`;
+    } else if (!d.open.length) {
+      html += `<div class="ag-empty">${AG_ICON.inbox}<b>Nenhum recebimento neste período</b><p>Na Semana, abra as ações de um atendimento e toque em "Receber pagamento". Os profissionais também lançam pela "Minha agenda".</p></div>`;
+    }
+    if (pros.length && AG.proSet && !pros.some((p) => AG.proSet[p.id] && +AG.proSet[p.id].commission_pct > 0)) {
+      html += '<p class="ag-hint">Para calcular comissões, defina a % de cada profissional em Configurar → Profissionais → Recebimentos.</p>';
+    }
+    return html;
+  }
+  function agReportCsv() {
+    const d = agReportData(), R = AG.rep, rg = agPeriodRange(R.period);
+    const num = (v) => (+v || 0).toFixed(2).replace('.', ',');
+    const cell = (v) => { const s = String(v == null ? '' : v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = [['Data', 'Hora', 'Profissional', 'Cliente', 'Serviço', 'Situação', 'Preço', 'Recebido', 'Forma', 'Comissão %', 'Comissão R$', 'Observação', 'Lançado por']];
+    d.inP.slice().sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)).forEach((b) => {
+      if (b.status === 'pendente' || b.status === 'recusado') return;
+      const w = agLocal(b.starts_at), date = w.key.split('-').reverse().join('/');
+      const base = [date, agHm(w.m), b.pro_name, b.customer_name, b.service_name, (AG_STATUS[b.status] || {}).txt || b.status, agPriceOf(b) ? num(agPriceOf(b)) : ''];
+      const ps = d.pays.filter((p) => p.booking_id === b.id);
+      if (!ps.length) rows.push(base.concat(['', '', '', '', '', '']));
+      ps.forEach((p) => rows.push(base.concat([num(p.amount), AG_METHODS[p.method] || p.method, num(p.commission_pct), num((+p.amount || 0) * (+p.commission_pct || 0) / 100), p.note || '', p.created_by === 'dono' ? 'Loja' : 'Profissional'])));
+    });
+    const csv = '﻿' + rows.map((r) => r.map(cell).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `recebimentos-${activeStore}-${rg[0]}${R.pro !== 'all' ? '-' + R.pro : ''}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
   // ---------------------------------------------------------------- configurar
@@ -621,6 +997,8 @@
   function agRenderConfig() {
     const c = agCfg();
     if (AG.staff === null && !AG.staffLoading) setTimeout(agLoadStaff, 0);
+    // A senha é pedida pelos acessos da equipe (logo acima); quando chega, esta tela é redesenhada e carrega aqui.
+    if (AG.proSet === null && !AG.proSetLoading && currentUserPasswordCache) setTimeout(() => agLoadProSet(), 0);
     const issues = agReadiness();
     const svcs = c.services;
     const minOpts = [15, 20, 30, 40, 45, 60, 75, 90, 120, 150, 180, 240];
@@ -690,7 +1068,8 @@
     if (t.hasAttribute('data-view')) {
       AG.view = t.getAttribute('data-view');
       agRender();
-      if (AG.view !== 'config' && !AG.loadedKey) agLoad(false);
+      if (AG.view === 'relatorio') agLoadReport(AG.rep.loaded);
+      else if (AG.view !== 'config' && !AG.loadedKey) agLoad(false);
       return;
     }
     const act = t.getAttribute('data-act');
@@ -710,6 +1089,15 @@
         showConfirm(status === 'recusado' ? 'Recusar pedido?' : 'Cancelar horário?', 'O horário fica livre de novo. Depois você pode avisar o cliente pelo WhatsApp.', status === 'recusado' ? 'Recusar' : 'Cancelar horário', 'Voltar', true)
           .then((yes) => { if (yes) run(); });
       } else run();
+    } else if (act === 'pay') {
+      const det = t.closest('details'); if (det) det.open = false;
+      agOpenPay(t.getAttribute('data-id'));
+    } else if (act === 'rep-undo') {
+      agUndoPay(t.getAttribute('data-pid'));
+    } else if (act === 'rep-csv') {
+      agReportCsv();
+    } else if (act === 'rep-reload') {
+      AG.payOff = false; AG.rep.key = ''; AG.proSet = null; agLoadReport(false);
     } else if (act === 'block-toggle') {
       AG.blockForm = !AG.blockForm; agRender();
     } else if (act === 'unblock') {
@@ -851,6 +1239,10 @@
       AG.proFilter = t.value; agRender();
     } else if (t.getAttribute('data-act') === 'status-filter') {
       AG.statusFilter = t.value; agRender();
+    } else if (t.getAttribute('data-act') === 'rep-period') {
+      AG.rep.period = t.value; agLoadReport(false);
+    } else if (t.getAttribute('data-act') === 'rep-pro') {
+      AG.rep.pro = t.value; agRender();
     }
   }
 
@@ -899,6 +1291,7 @@
   async function agOnSubmit(e) {
     const f = e.target;
     if (f.matches && f.matches('form[data-act="staff-form"]')) { e.preventDefault(); agOnStaffSubmit(f); return; }
+    if (f.matches && f.matches('form[data-act="pro-pay-form"]')) { e.preventDefault(); agOnProPaySubmit(f); return; }
     if (!f.matches || !f.matches('form[data-act="block-form"]')) return;
     e.preventDefault();
     const day = f.day.value; if (!day) return;

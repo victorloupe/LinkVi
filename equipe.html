@@ -51,7 +51,7 @@
   .err.on { display: block; }
   .note { font-size: 13px; color: var(--muted); text-align: center; margin-top: 18px; line-height: 1.45; }
 
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #ece8e1; border-radius: 999px; padding: 4px; margin: 4px 0 18px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #ece8e1; border-radius: 999px; padding: 4px; margin: 4px 0 18px; }
   .tabs button { border: 0; background: transparent; padding: 10px; border-radius: 999px; font-weight: 600; font-size: 14.5px; color: var(--ink-2); display: inline-flex; justify-content: center; align-items: center; gap: 7px; }
   .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .tabs b[hidden] { display: none; }
@@ -157,6 +157,65 @@
   .inst-acts { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 8px; }
   .inst-acts .btn { padding: 10px 14px; font-size: 14px; }
   .inst-acts .btn-ghost { flex: 0 0 auto; }
+
+  /* Recebimentos */
+  .filters.per { grid-template-columns: .8fr 1fr 1.05fr 1.3fr; }
+  .filters.per .chip { padding: 8px 2px; }
+  .row-pay { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .row-pay.is-paid { color: #15803d; }
+  .row-pay.is-due { color: #b45309; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(23, 19, 15, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+  .sheet-bg[hidden] { display: none; }
+  .sheet { background: var(--paper); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom)); position: relative; }
+  .sheet h2 { margin: 0 40px 2px 0; font-size: 22px; letter-spacing: -.02em; }
+  .sh-sub { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+  .sh-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hair); background: var(--card); font-size: 20px; line-height: 1; }
+  .sh-due { display: flex; justify-content: space-between; gap: 10px; background: var(--card); border: 1px solid var(--hair); border-radius: 14px; padding: 11px 14px; font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
+  .sh-due b { color: var(--ink); }
+  .sh-paid { margin: 0 0 14px; padding: 0; list-style: none; }
+  .sh-paid li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--hair); font-size: 14px; }
+  .sh-paid li span { flex: 1; min-width: 0; color: var(--ink-2); }
+  .sh-paid li b { color: var(--ink); }
+  .linkbtn { border: 0; background: none; color: #b91c1c; font-weight: 650; font-size: 13px; padding: 4px; }
+  .methods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
+  .methods button { border: 1.5px solid var(--hair); background: var(--card); border-radius: 12px; padding: 10px 2px; font-size: 13px; font-weight: 650; color: var(--ink-2); }
+  .methods button[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-soft); color: var(--ink); }
+  .pixbox { background: var(--card); border: 1px solid var(--hair); border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 14px; }
+  .pixbox img { width: 210px; height: 210px; max-width: 100%; display: block; margin: 0 auto 8px; image-rendering: pixelated; }
+  .pixbox p { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+  .pixbox small { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .pixbox .btn { width: 100%; }
+  .pixbox.is-empty { text-align: left; }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+  .kpi { background: var(--card); border: 1px solid var(--hair); border-radius: 16px; padding: 13px 14px; min-width: 0; }
+  .kpi small { display: block; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+  .kpi b { display: block; font-size: 21px; letter-spacing: -.02em; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .kpi i { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi.main { grid-column: 1 / -1; background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+  .kpi.main small, .kpi.main i { color: inherit; opacity: .85; }
+  .kpi.main b { font-size: 30px; }
+  .sec { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 14px; margin-bottom: 10px; }
+  .sec h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .sec h3 small { font-weight: 600; font-size: 12.5px; color: var(--muted); }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 14px; margin-bottom: 10px; }
+  .bar:last-child { margin-bottom: 0; }
+  .bar span { color: var(--ink-2); }
+  .bar b { font-variant-numeric: tabular-nums; }
+  .bar i { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: #ece8e1; overflow: hidden; }
+  .bar i::before { content: ''; display: block; height: 100%; width: var(--w); background: var(--acc); border-radius: inherit; }
+  .li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hair); font-size: 14px; }
+  .li:first-of-type { border-top: 0; padding-top: 2px; }
+  .li b { font-variant-numeric: tabular-nums; }
+  .li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .li small { grid-column: 1; color: var(--muted); font-size: 12.5px; }
+  .li .btn { grid-row: 1 / span 2; grid-column: 2; padding: 8px 14px; font-size: 13.5px; flex: none; }
+  .pixform { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pixform label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); min-width: 0; }
+  .pixform .wide { grid-column: 1 / -1; }
+  .pixform input, .pixform select { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; width: 100%; color: var(--ink); }
+  .pixform .acts { margin-top: 2px; }
+  .muted { color: var(--muted); font-size: 13.5px; margin: 0; line-height: 1.45; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .spin { animation-duration: 2s; } }
 </style>
 </head>
@@ -201,12 +260,15 @@
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="req" aria-selected="true">Pedidos<b id="req-count" hidden></b></button>
       <button role="tab" data-tab="week" aria-selected="false">Agenda</button>
+      <button role="tab" data-tab="rep" aria-selected="false">Relatório</button>
     </div>
     <div id="view"></div>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="sheet-bg" id="sheet" hidden></div>
 
+<script src="/assets/pix.js?v=20261208a"></script>
 <script>
 (function () {
   'use strict';
@@ -295,7 +357,8 @@
   }
 
   // ---- dados ----
-  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], loaded: false, loading: false, acted: {}, blockForm: false, open: null };
+  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], pays: [], loaded: false, loading: false, acted: {}, blockForm: false, open: null,
+            pix: null, pct: 0, payOff: false };
   function sessionLost() { saveSession(null); me = null; showLogin('Sua sessão terminou. Entre de novo.'); }
   function load(quiet) {
     if (!me) return;
@@ -304,9 +367,10 @@
     if (!quiet) { S.loading = true; render(); }
     return Promise.all([
       rpc('booking_staff_list', { p_store_id: STORE, p_token: me.token, p_from: from, p_to: to }),
-      rpc('booking_staff_blocks', { p_store_id: STORE, p_token: me.token, p_from: from, p_to: to })
+      rpc('booking_staff_blocks', { p_store_id: STORE, p_token: me.token, p_from: from, p_to: to }),
+      loadPays(from, to)
     ]).then(function (r) {
-      S.bookings = r[0] || []; S.blocks = r[1] || []; S.loaded = true;
+      S.bookings = r[0] || []; S.blocks = r[1] || []; S.pays = r[2] || []; S.loaded = true;
       checkNew();
     }).catch(function (e) {
       if (e.code === 'sessao_invalida') return sessionLost();
@@ -347,6 +411,7 @@
     $('req-count').hidden = !pend; $('req-count').textContent = pend;
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === S.tab); });
     if (!S.loaded) { $('view').innerHTML = '<div class="empty"><div class="spin"></div>Carregando sua agenda…</div>'; return; }
+    if (S.tab === 'rep') { $('view').innerHTML = renderReport(); drawPixForm(); return; }
     $('view').innerHTML = S.tab === 'req' ? renderReq() : renderWeek();
   }
   function renderReq() {
@@ -430,12 +495,13 @@
     else if (b.status === 'confirmado') acts = (future ? '' : btn('concluido', 'Atendido')) + btn('faltou', 'Faltou') + btn('cancelado', 'Cancelar', 'danger');
     else if (b.status === 'faltou' || b.status === 'concluido') acts = btn('confirmado', 'Voltar para confirmado');
     else if (future) acts = btn('confirmado', 'Reativar e confirmar');
+    if (canReceive(b)) acts = '<button class="btn btn-ok" data-act="pay" data-id="' + id + '">' + (dueOf(b) > 0 || !priceOf(b) ? 'Receber' : 'Recebimentos') + '</button>' + acts;
     acts += '<a class="btn btn-wa" href="' + esc(waLink(b, S.acted[b.id] || 'duvida')) + '" target="_blank" rel="noopener">' + ICON.wa + 'WhatsApp</a>';
     var open = S.open === b.id;
     return '<div class="row st-' + esc(b.status) + (off ? ' off' : '') + (open ? ' open' : '') + '" data-act="toggle" data-id="' + id + '" role="button" tabindex="0" aria-expanded="' + open + '">' +
       '<span class="row-t">' + hm(s.m) + '<small>até ' + hm(e.m) + '</small></span>' +
       '<span class="row-m"><b>' + esc(b.customer_name) + '</b><small>' + esc(b.service_name) + '</small><small>' + esc(maskPhone(b.customer_phone)) + '</small></span>' +
-      '<span class="row-side"><span class="pill ' + esc(b.status) + '">' + (STATUS[b.status] || esc(b.status)) + '</span><span class="more">' + (open ? 'Fechar' : 'Ações') + ICON.r + '</span></span>' +
+      '<span class="row-side"><span class="pill ' + esc(b.status) + '">' + (STATUS[b.status] || esc(b.status)) + '</span>' + payTag(b) + '<span class="more">' + (open ? 'Fechar' : 'Ações') + ICON.r + '</span></span>' +
       '<div class="row-acts">' + acts + '</div></div>';
   }
   function rowBlock(k, s, e) {
@@ -445,11 +511,307 @@
       (mine ? '<button class="btn btn-ghost" style="flex:none;padding:7px 12px;font-size:13px" data-act="unblock" data-id="' + esc(k.id) + '">Remover</button>' : '<span></span>') + '</div>';
   }
 
+  // ---- recebimentos ----
+  var METHODS = { pix: 'PIX', dinheiro: 'Dinheiro', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
+  var PAY_ERR = {
+    status_invalido: 'Só dá para receber de horário confirmado ou atendido.',
+    valor_invalido: 'Confira o valor.',
+    forma_invalida: 'Escolha a forma de pagamento.',
+    nao_encontrado: 'Esse horário não está mais na sua agenda.',
+    nao_permitido: 'Só dá para desfazer o que você lançou nas últimas 24 horas. Para corrigir, fale com a loja.'
+  };
+  function missingFn(e) { return /Could not find|does not exist|PGRST202/i.test((e && e.message) || ''); }
+  function loadPays(from, to) {
+    return rpc('booking_staff_payments', { p_store_id: STORE, p_token: me.token, p_from: from, p_to: to })
+      .then(function (r) { S.payOff = false; return r || []; })
+      .catch(function (e) { if (missingFn(e)) { S.payOff = true; return []; } throw e; });
+  }
+  function loadSettings() {
+    if (!me) return;
+    rpc('booking_staff_settings', { p_store_id: STORE, p_token: me.token }).then(function (r) {
+      var row = r && r[0];
+      S.pix = row && row.pix_key ? row : null; S.pct = row ? +row.commission_pct || 0 : 0;
+      if (row && !S.pix) S.pixMeta = row;
+      if (S.tab === 'rep') render();
+      if (SH) renderSheet();
+    }).catch(function (e) { if (e.code === 'sessao_invalida') sessionLost(); });
+  }
+  function money(v) { return (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function parseMoney(t) {
+    t = String(t || '').replace(/[^\d,.]/g, '');
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    var n = Math.round(parseFloat(t) * 100) / 100;
+    return isFinite(n) ? n : 0;
+  }
+  function moneyIn(n) { return n > 0 ? n.toFixed(2).replace('.', ',') : ''; }
+  function priceOf(b) {
+    if (b.price != null && b.price !== '') return +b.price || 0;
+    var sv = (cfg.services || []).filter(function (x) { return x.id === b.service_id; })[0];
+    return sv && +sv.price > 0 ? +sv.price : 0;
+  }
+  // Todos os recebimentos já carregados (semana + relatório), sem repetir
+  function allPays() {
+    var seen = {}, out = [];
+    S.pays.concat(R.pays).forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; out.push(p); } });
+    return out;
+  }
+  function paysFor(bid) { return allPays().filter(function (p) { return p.booking_id === bid; }); }
+  function paidOf(b) { return paysFor(b.id).reduce(function (t, p) { return t + (+p.amount || 0); }, 0); }
+  function dueOf(b) { return Math.max(0, Math.round((priceOf(b) - paidOf(b)) * 100) / 100); }
+  function canReceive(b) {
+    if (S.payOff) return false;
+    if (b.status === 'concluido' || b.status === 'faltou') return true;
+    return b.status === 'confirmado' && local(b.starts_at).key <= todayKey();
+  }
+  function payTag(b) {
+    if (S.payOff || (b.status !== 'concluido' && b.status !== 'faltou' && !paidOf(b))) return '';
+    var paid = paidOf(b), price = priceOf(b);
+    if (paid && (!price || paid >= price)) return '<span class="row-pay is-paid">Pago ' + money(paid) + '</span>';
+    if (b.status === 'faltou' && !paid) return '';
+    return '<span class="row-pay is-due">' + (price ? 'A receber ' + money(price - paid) : 'Sem recebimento') + '</span>';
+  }
+  function findBooking(id) { return S.bookings.concat(R.bookings).filter(function (x) { return x.id === id; })[0] || null; }
+  function canUndo(p) { return p.created_by === 'pro' && Date.now() - Date.parse(p.paid_at) < 24 * 3600e3; }
+
+  // Janela "Receber"
+  var SH = null; // { id, method, amount, note, busy }
+  var qrLib = null;
+  function loadQr() {
+    if (window.LinksViQR) return Promise.resolve();
+    if (!qrLib) qrLib = new Promise(function (ok, no) {
+      var el = document.createElement('script'); el.src = '/assets/qr.js'; el.onload = ok; el.onerror = function () { qrLib = null; no(); };
+      document.head.appendChild(el);
+    });
+    return qrLib;
+  }
+  function pixCode() {
+    var b = SH && findBooking(SH.id);
+    if (!b || !S.pix || !window.LinksViPix) return '';
+    return LinksViPix.payload({ key: S.pix.pix_key, type: S.pix.pix_key_type, name: S.pix.pix_name || me.name, city: S.pix.pix_city,
+      amount: SH.amount, txid: 'LV' + String(b.id).replace(/-/g, '').slice(0, 20).toUpperCase() });
+  }
+  function drawQr() {
+    var img = $('sh-qr'); if (!img) return;
+    var code = pixCode();
+    loadQr().then(function () { if ($('sh-qr') === img && code) img.src = LinksViQR.toDataURL(code, { size: 420, margin: 2 }); })
+      .catch(function () { img.alt = 'Não foi possível gerar o QR. Use "Copiar código PIX".'; });
+  }
+  function openPay(id) {
+    var b = findBooking(id); if (!b) return;
+    var due = dueOf(b);
+    SH = { id: id, method: 'pix', amount: due || (paidOf(b) ? 0 : priceOf(b)), note: '', busy: false };
+    renderSheet();
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { var a = $('sh-amount'); if (a && !a.value) a.focus(); }, 60);
+  }
+  function closeSheet() { SH = null; $('sheet').hidden = true; $('sheet').innerHTML = ''; document.body.style.overflow = ''; }
+  function renderSheet() {
+    var b = SH && findBooking(SH.id); if (!b) return closeSheet();
+    var w = local(b.starts_at), price = priceOf(b), paid = paidOf(b), list = paysFor(b.id);
+    var html = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">' +
+      '<button class="sh-x" data-act="sh-close" aria-label="Fechar">&times;</button>' +
+      '<h2 id="sh-t">Receber</h2>' +
+      '<p class="sh-sub"><b>' + esc(b.customer_name) + '</b> · ' + esc(b.service_name) + '<br>' + niceDate(w.key) + ' às ' + hm(w.m) + '</p>';
+    if (price || paid) html += '<div class="sh-due"><span>Serviço <b>' + (price ? money(price) : 'sem preço') + '</b></span><span>Já recebido <b>' + money(paid) + '</b></span></div>';
+    if (list.length) {
+      html += '<ul class="sh-paid">' + list.map(function (p) {
+        return '<li><span><b>' + money(p.amount) + '</b> · ' + (METHODS[p.method] || esc(p.method)) + (p.note ? ' · ' + esc(p.note) : '') + (p.created_by === 'dono' ? ' · lançado pela loja' : '') + '</span>' +
+          (canUndo(p) ? '<button class="linkbtn" data-act="unpay" data-pid="' + esc(p.id) + '">Desfazer</button>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    html += '<label class="field"><span>Valor recebido agora</span><input class="input" id="sh-amount" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + moneyIn(SH.amount) + '"></label>' +
+      '<div class="methods" role="group" aria-label="Forma de pagamento">' + Object.keys(METHODS).map(function (m) {
+        return '<button type="button" data-act="sh-m" data-m="' + m + '" aria-pressed="' + (SH.method === m) + '">' + METHODS[m] + '</button>';
+      }).join('') + '</div>';
+    if (SH.method === 'pix') {
+      if (S.pix) {
+        html += '<div class="pixbox"><img id="sh-qr" alt="QR do PIX" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">' +
+          '<p>O cliente abre o app do banco, escolhe <b>Pagar com PIX</b> e aponta para o QR. O valor já vai preenchido.</p>' +
+          '<button class="btn btn-ghost" type="button" data-act="sh-copy">Copiar código PIX (copia e cola)</button>' +
+          '<small>' + esc((LinksViPix.TYPES[S.pix.pix_key_type] || 'Chave') + ': ' + S.pix.pix_key) + '</small></div>';
+      } else {
+        html += '<div class="pixbox is-empty"><p><b>Você ainda não cadastrou sua chave PIX.</b> Com ela, o app mostra um QR com o valor certo para o cliente pagar na hora.</p>' +
+          '<button class="btn btn-ghost" type="button" data-act="go-pix">Cadastrar minha chave PIX</button></div>';
+      }
+    }
+    html += '<label class="field"><span>Observação (opcional)</span><input class="input" id="sh-note" maxlength="120" placeholder="Ex.: gorjeta, desconto, pagou metade" value="' + esc(SH.note) + '"></label>' +
+      '<button class="cta" data-act="sh-pay"' + (SH.busy ? ' disabled' : '') + '>' + (SH.amount > 0 ? 'Confirmar ' + money(SH.amount) + ' recebido' : 'Confirmar recebimento') + '</button>' +
+      '<p class="note">Confirme depois de ver o dinheiro na mão ou o PIX na sua conta.' + (b.status === 'confirmado' ? ' O horário passa para "Atendido".' : '') + '</p></div>';
+    $('sheet').innerHTML = html; $('sheet').hidden = false;
+    if (SH.method === 'pix' && S.pix) drawQr();
+  }
+  function confirmPay() {
+    var b = findBooking(SH.id);
+    if (!(SH.amount > 0)) { toast('Digite o valor recebido.'); $('sh-amount').focus(); return; }
+    SH.busy = true; renderSheet();
+    var complete = Date.parse(b.starts_at) <= Date.now();
+    rpc('booking_staff_pay', { p_store_id: STORE, p_token: me.token, p_booking_id: b.id, p_amount: SH.amount, p_method: SH.method, p_note: SH.note, p_complete: complete })
+      .then(function (pid) {
+        S.pays.push({ id: pid, booking_id: b.id, pro_id: b.pro_id, amount: SH.amount, method: SH.method, note: SH.note, commission_pct: S.pct, created_by: 'pro', paid_at: new Date().toISOString() });
+        if (complete && b.status === 'confirmado') b.status = 'concluido';
+        toast(money(SH.amount) + ' recebido. Anotado!');
+        closeSheet(); S.open = null; render();
+        load(true); if (R.loaded) loadReport(true);
+      })
+      .catch(function (e) {
+        if (e.code === 'sessao_invalida') { closeSheet(); return sessionLost(); }
+        SH.busy = false; renderSheet();
+        toast(missingFn(e) ? 'A loja ainda não ativou os recebimentos.' : PAY_ERR[e.code] || 'Não foi possível registrar. Tente de novo.');
+      });
+  }
+  function undoPay(pid) {
+    if (!confirm('Desfazer este recebimento? Ele sai do relatório.')) return;
+    rpc('booking_staff_unpay', { p_store_id: STORE, p_token: me.token, p_id: pid }).then(function () {
+      var keep = function (p) { return p.id !== pid; };
+      S.pays = S.pays.filter(keep); R.pays = R.pays.filter(keep);
+      toast('Recebimento desfeito.');
+      if (SH) renderSheet(); render();
+    }).catch(function (e) {
+      if (e.code === 'sessao_invalida') { closeSheet(); return sessionLost(); }
+      toast(PAY_ERR[e.code] || 'Não foi possível desfazer.');
+    });
+  }
+
+  // ---- relatório ----
+  var R = { period: 'month', bookings: [], pays: [], loaded: false, loading: false, key: '', pixForm: false, pixBusy: false };
+  var PERIODS = { today: 'Hoje', week: 'Semana', month: 'Este mês', last: 'Mês passado' };
+  function monthStart(k, off) { var d = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1 + off, 1, 12)); return ymdUTC(d); }
+  function periodRange(p) {
+    var t = todayKey();
+    if (p === 'today') return [t, addDays(t, 1)];
+    if (p === 'week') return [weekStart(0), addDays(weekStart(0), 7)];
+    if (p === 'last') return [monthStart(t, -1), monthStart(t, 0)];
+    return [monthStart(t, 0), monthStart(t, 1)];
+  }
+  function loadReport(quiet) {
+    if (!me) return;
+    var rg = periodRange(R.period), key = R.period + '|' + rg[0];
+    var from = new Date(instant(rg[0], 0)).toISOString(), to = new Date(instant(rg[1], 0)).toISOString();
+    R.loading = true; if (!quiet && R.key !== key) { R.loaded = false; render(); }
+    return Promise.all([
+      rpc('booking_staff_list', { p_store_id: STORE, p_token: me.token, p_from: from, p_to: to }),
+      loadPays(from, to)
+    ]).then(function (r) {
+      if (R.period + '|' + periodRange(R.period)[0] !== key) return;
+      R.bookings = r[0] || []; R.pays = r[1] || []; R.loaded = true; R.key = key;
+    }).catch(function (e) {
+      if (e.code === 'sessao_invalida') return sessionLost();
+      if (!quiet) toast('Sem conexão. Tente de novo.');
+    }).then(function () { R.loading = false; if (me && S.tab === 'rep') render(); });
+  }
+  function renderReport() {
+    var html = '<div class="filters per" role="group" aria-label="Período">' + Object.keys(PERIODS).map(function (k) {
+      return '<button class="chip" data-act="per" data-p="' + k + '" aria-pressed="' + (R.period === k) + '">' + PERIODS[k] + '</button>';
+    }).join('') + '</div>';
+    if (S.payOff) return html + '<div class="empty" style="margin-top:14px"><b>Recebimentos ainda não ativados</b>Peça para a loja ativar os recebimentos no painel. Depois disso, o relatório aparece aqui.</div>';
+    if (!R.loaded) return html + '<div class="empty" style="margin-top:14px"><div class="spin"></div>Montando seu relatório…</div>';
+    var rg = periodRange(R.period);
+    var inP = R.bookings.filter(function (b) { var k = local(b.starts_at).key; return k >= rg[0] && k < rg[1]; });
+    var byId = {}; inP.forEach(function (b) { byId[b.id] = b; });
+    var pays = R.pays.filter(function (p) { return byId[p.booking_id]; });
+    var got = pays.reduce(function (t, p) { return t + (+p.amount || 0); }, 0);
+    var comm = pays.reduce(function (t, p) { return t + (+p.amount || 0) * (+p.commission_pct || 0) / 100; }, 0);
+    var showComm = S.pct > 0 || comm > 0;
+    var done = inP.filter(function (b) { return b.status === 'concluido'; });
+    var miss = inP.filter(function (b) { return b.status === 'faltou'; }).length;
+    var paidN = inP.filter(function (b) { return paidOf(b) > 0; }).length;
+    var open = done.filter(function (b) { return dueOf(b) > 0 || (!priceOf(b) && !paidOf(b)); })
+      .sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); });
+    var openSum = open.reduce(function (t, b) { return t + dueOf(b); }, 0);
+    var sub = R.loading ? 'atualizando…' : (done.length + (done.length === 1 ? ' atendimento' : ' atendimentos') + (miss ? ' · ' + miss + (miss === 1 ? ' falta' : ' faltas') : ''));
+    html += '<div class="kpis">' +
+      '<div class="kpi main"><small>Recebido · ' + PERIODS[R.period].toLowerCase() + '</small><b>' + money(got) + '</b><i>' + sub + '</i></div>' +
+      (showComm ? '<div class="kpi"><small>Sua comissão</small><b>' + money(comm) + '</b><i>' + (S.pct ? S.pct.toLocaleString('pt-BR') + '% do recebido' : 'pelo % de cada lançamento') + '</i></div>' : '') +
+      '<div class="kpi"><small>A receber</small><b>' + money(openSum) + '</b><i>' + (open.length ? open.length + (open.length === 1 ? ' atendimento' : ' atendimentos') : 'nada pendente') + '</i></div>' +
+      (showComm ? '' : '<div class="kpi"><small>Média por cliente</small><b>' + money(paidN ? got / paidN : 0) + '</b><i>' + paidN + ' pagaram</i></div>') +
+      '</div>';
+    if (open.length) {
+      html += '<div class="sec"><h3>Falta receber<small>' + open.length + '</small></h3>' + open.map(function (b) {
+        var w = local(b.starts_at), d = dueOf(b);
+        return '<div class="li"><span><b>' + esc(b.customer_name) + '</b> · ' + esc(b.service_name) + '</span>' +
+          '<button class="btn btn-ok" data-act="pay" data-id="' + esc(b.id) + '">Receber</button>' +
+          '<small>' + WD[dow(w.key)] + ' ' + dayNum(w.key) + ' ' + MON[monIdx(w.key)] + ' · ' + hm(w.m) + ' · ' + (d ? money(d) : 'sem preço') + '</small></div>';
+      }).join('') + '</div>';
+    }
+    if (pays.length) {
+      var by = {}; pays.forEach(function (p) { by[p.method] = (by[p.method] || 0) + (+p.amount || 0); });
+      html += '<div class="sec"><h3>Por forma de pagamento</h3>' + Object.keys(METHODS).filter(function (m) { return by[m]; }).sort(function (a, b) { return by[b] - by[a]; }).map(function (m) {
+        return '<div class="bar"><span>' + METHODS[m] + '</span><b>' + money(by[m]) + '</b><i style="--w:' + Math.max(2, Math.round(by[m] / got * 100)) + '%"></i></div>';
+      }).join('') + '</div>';
+      var sv = {};
+      pays.forEach(function (p) { var n = byId[p.booking_id].service_name; sv[n] = sv[n] || { v: 0, ids: {} }; sv[n].v += +p.amount || 0; sv[n].ids[p.booking_id] = 1; });
+      html += '<div class="sec"><h3>Por serviço</h3>' + Object.keys(sv).sort(function (a, b) { return sv[b].v - sv[a].v; }).map(function (n) {
+        var c = Object.keys(sv[n].ids).length;
+        return '<div class="bar"><span>' + esc(n) + ' · ' + c + 'x</span><b>' + money(sv[n].v) + '</b><i style="--w:' + Math.max(2, Math.round(sv[n].v / got * 100)) + '%"></i></div>';
+      }).join('') + '</div>';
+      html += '<div class="sec"><h3>Recebimentos<small>' + pays.length + '</small></h3>' + pays.slice().sort(function (a, b) { return Date.parse(byId[b.booking_id].starts_at) - Date.parse(byId[a.booking_id].starts_at); }).map(function (p) {
+        var b = byId[p.booking_id], w = local(b.starts_at);
+        return '<div class="li"><span>' + esc(b.customer_name) + ' · ' + (METHODS[p.method] || esc(p.method)) + '</span><b>' + money(p.amount) + '</b>' +
+          '<small>' + WD[dow(w.key)] + ' ' + dayNum(w.key) + ' ' + MON[monIdx(w.key)] + ' · ' + esc(b.service_name) + (p.note ? ' · ' + esc(p.note) : '') + (p.created_by === 'dono' ? ' · pela loja' : '') + '</small></div>';
+      }).join('') + '</div>';
+    } else if (!open.length) {
+      html += '<div class="empty"><b>Nada recebido ' + (R.period === 'today' ? 'hoje' : R.period === 'week' ? 'nesta semana' : R.period === 'last' ? 'no mês passado' : 'neste mês') + '</b>Na aba Agenda, toque num atendimento e em <b style="display:inline;font-size:inherit">Receber</b> para anotar o pagamento.</div>';
+    }
+    html += '<div class="sec" id="pix-sec"></div>';
+    return html;
+  }
+  // "Minha chave PIX" (no fim do relatório)
+  function drawPixForm() {
+    var box = $('pix-sec'); if (!box) return;
+    var P = S.pix || S.pixMeta || {};
+    if (!R.pixForm && S.pix) {
+      box.innerHTML = '<h3>Minha chave PIX</h3><p class="muted">' + esc((LinksViPix.TYPES[S.pix.pix_key_type] || 'Chave') + ': ' + S.pix.pix_key) +
+        (S.pix.pix_name ? ' · ' + esc(S.pix.pix_name) : '') + '</p><div class="acts"><button class="btn btn-ghost" data-act="pix-edit">Trocar chave</button></div>';
+      return;
+    }
+    if (!R.pixForm) {
+      box.innerHTML = '<h3>Minha chave PIX</h3><p class="muted">Cadastre sua chave para mostrar ao cliente um QR com o valor certo na hora de receber.</p><div class="acts"><button class="btn btn-ok" data-act="pix-edit">Cadastrar chave PIX</button></div>';
+      return;
+    }
+    var type = P.pix_key_type || 'telefone';
+    box.innerHTML = '<h3>Minha chave PIX</h3><form class="pixform" id="pixform" novalidate>' +
+      '<label><span>Tipo</span><select name="type">' + Object.keys(LinksViPix.TYPES).map(function (k) { return '<option value="' + k + '"' + (k === type ? ' selected' : '') + '>' + LinksViPix.TYPES[k] + '</option>'; }).join('') + '</select></label>' +
+      '<label><span>Chave</span><input name="key" autocomplete="off" value="' + esc(P.pix_key || '') + '" maxlength="77"></label>' +
+      '<label><span>Nome no banco</span><input name="name" maxlength="25" value="' + esc(P.pix_name || me.name || '') + '" placeholder="Como aparece no PIX"></label>' +
+      '<label><span>Cidade</span><input name="city" maxlength="15" value="' + esc(P.pix_city || '') + '" placeholder="Ex.: São Paulo"></label>' +
+      '<p class="muted wide">Só você e a loja veem. O dinheiro cai direto na sua conta; a loja não recebe por você.</p>' +
+      '<div class="acts wide"><button class="btn btn-ok" type="submit"' + (R.pixBusy ? ' disabled' : '') + '>Salvar chave</button>' + (S.pix ? '<button class="btn btn-ghost" type="button" data-act="pix-cancel">Cancelar</button>' : '') + '</div></form>';
+  }
+  function savePix(f) {
+    var type = f.type.value, key = f.key.value.trim();
+    var err = LinksViPix.validate(type, key);
+    if (err) { toast(err); f.key.focus(); return; }
+    var norm = LinksViPix.normalizeKey(type, key);
+    R.pixBusy = true; f.querySelector('[type="submit"]').disabled = true;
+    rpc('booking_staff_set_pix', { p_store_id: STORE, p_token: me.token, p_key: norm, p_key_type: type, p_name: f.name.value.trim(), p_city: f.city.value.trim() })
+      .then(function () {
+        S.pix = { pix_key: norm, pix_key_type: type, pix_name: f.name.value.trim(), pix_city: f.city.value.trim() };
+        R.pixForm = false; toast('Chave PIX salva.'); render();
+      })
+      .catch(function (e) { if (e.code === 'sessao_invalida') return sessionLost(); toast(missingFn(e) ? 'A loja ainda não ativou os recebimentos.' : 'Não foi possível salvar.'); })
+      .then(function () { R.pixBusy = false; var b = f.querySelector('[type="submit"]'); if (b) b.disabled = false; });
+  }
+
   // ---- eventos ----
   document.addEventListener('click', function (e) {
+    if (e.target === $('sheet')) { closeSheet(); return; }
     var t = e.target.closest('[data-act],[data-tab]'); if (!t || $('app').hidden) return;
-    if (t.hasAttribute('data-tab')) { S.tab = t.getAttribute('data-tab'); render(); return; }
+    if (t.hasAttribute('data-tab')) { S.tab = t.getAttribute('data-tab'); render(); if (S.tab === 'rep') loadReport(R.loaded); return; }
     var act = t.getAttribute('data-act');
+    if (act === 'pay') { e.stopPropagation(); openPay(t.getAttribute('data-id')); return; }
+    if (act === 'sh-close') { closeSheet(); return; }
+    if (act === 'sh-m') { SH.method = t.getAttribute('data-m'); renderSheet(); return; }
+    if (act === 'sh-pay') { confirmPay(); return; }
+    if (act === 'unpay') { undoPay(t.getAttribute('data-pid')); return; }
+    if (act === 'sh-copy') {
+      var code = pixCode();
+      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { toast('Código PIX copiado. Mande para o cliente.'); }, function () { window.prompt('Copie o código PIX:', code); });
+      return;
+    }
+    if (act === 'go-pix') { closeSheet(); S.tab = 'rep'; R.pixForm = true; render(); loadReport(R.loaded); setTimeout(function () { var x = $('pix-sec'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); return; }
+    if (act === 'per') { R.period = t.getAttribute('data-p'); loadReport(false); render(); return; }
+    if (act === 'pix-edit') { R.pixForm = true; render(); var k = document.querySelector('#pixform [name="key"]'); if (k) k.focus(); return; }
+    if (act === 'pix-cancel') { R.pixForm = false; render(); return; }
     if (act === 'st') {
       e.stopPropagation();
       var st = t.getAttribute('data-st');
@@ -471,13 +833,24 @@
         .catch(function (err) { if (err.code === 'sessao_invalida') sessionLost(); else toast('Não foi possível remover.'); });
     }
   });
+  document.addEventListener('input', function (e) {
+    if (!SH) return;
+    if (e.target.id === 'sh-amount') {
+      SH.amount = parseMoney(e.target.value);
+      var btn = document.querySelector('[data-act="sh-pay"]');
+      if (btn) btn.textContent = SH.amount > 0 ? 'Confirmar ' + money(SH.amount) + ' recebido' : 'Confirmar recebimento';
+      clearTimeout(drawQr._t); drawQr._t = setTimeout(drawQr, 250);
+    } else if (e.target.id === 'sh-note') SH.note = e.target.value;
+  });
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && SH) { closeSheet(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.row[data-act="toggle"]')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('change', function (e) {
     if (e.target.name === 'allday' && e.target.form) { e.target.form.from.disabled = e.target.form.to.disabled = e.target.checked; }
   });
   document.addEventListener('submit', function (e) {
+    if (e.target.id === 'pixform') { e.preventDefault(); savePix(e.target); return; }
     if (e.target.id !== 'bform') return;
     e.preventDefault();
     var f = e.target, day = f.day.value, all = f.allday.checked;
@@ -524,7 +897,8 @@
   $('logout').addEventListener('click', function () {
     if (!confirm('Sair da sua agenda neste aparelho?')) return;
     var tok = me && me.token;
-    saveSession(null); me = null; S.loaded = false; S.bookings = []; S.blocks = []; updateBadge(0); $('ntf').hidden = true;
+    saveSession(null); me = null; S.loaded = false; S.bookings = []; S.blocks = []; S.pays = []; S.pix = null; S.pixMeta = null; S.pct = 0; updateBadge(0); $('ntf').hidden = true;
+    closeSheet(); R.loaded = false; R.key = ''; R.bookings = []; R.pays = []; R.pixForm = false;
     if (tok) rpc('booking_staff_logout', { p_store_id: STORE, p_token: tok }).catch(function () {});
     showLogin();
   });
@@ -604,7 +978,7 @@
   function startApp() {
     showOnly('app');
     $('who').textContent = 'Agenda de ' + me.name;
-    S.loaded = false; render(); load(false);
+    S.loaded = false; render(); load(false); loadSettings();
     showInstall(); showNtf();
     clearInterval(poll);
     poll = setInterval(function () { if (me && !S.loading) load(true); }, 45000);
