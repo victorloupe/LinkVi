@@ -275,6 +275,7 @@
     const row = AG.bookings.find((x) => x.id === id);
     if (row) row.status = status;
     AG.acted[id] = status;
+    if (window.LinksViSom) LinksViSom.status(status);
     AG.pendingCount = AG.bookings.filter((x) => x.status === 'pendente' && Date.parse(x.starts_at) > Date.now()).length;
     agBadge();
     return true;

@@ -2,6 +2,10 @@
 // Gerados na hora (Web Audio), sem arquivo para baixar.
 //   LinksViSom.novoPedido()  → "plim-plim-plom" subindo: chegou pedido de horário
 //   LinksViSom.pagamento()   → "tlin-tlin" de moeda: recebimento anotado
+//   LinksViSom.aprovado()    → "ti-ding" curto subindo: horário aprovado
+//   LinksViSom.atendido()    → "toc" macio: marcado como atendido
+//   LinksViSom.cancelado()   → duas notas descendo, baixinho: recusado/cancelado/faltou
+//   LinksViSom.status(s)     → escolhe o som certo pela nova situação do horário
 // O navegador só deixa tocar depois do primeiro toque na página: o som é
 // destravado sozinho no primeiro toque/tecla.
 (function () {
@@ -68,6 +72,30 @@
         [2093, 0.08, 0.55, 0.26, 'sine'],      // C7 brilhando
         [2637, 0.16, 0.45, 0.12, 'sine']       // E7
       ]);
+    },
+    aprovado: function () {
+      buzz([30, 40, 70]);
+      return play([
+        [1047, 0.00, 0.22, 0.28, 'triangle'],  // C6
+        [1568, 0.09, 0.55, 0.32, 'triangle']   // G6
+      ]);
+    },
+    atendido: function () {
+      buzz(25);
+      return play([[880, 0.00, 0.28, 0.24, 'sine']]);   // A5
+    },
+    cancelado: function () {
+      buzz(60);
+      return play([
+        [523, 0.00, 0.22, 0.20, 'sine'],        // C5
+        [392, 0.12, 0.40, 0.20, 'sine']         // G4
+      ]);
+    },
+    status: function (st) {
+      if (st === 'confirmado') return this.aprovado();
+      if (st === 'concluido') return this.atendido();
+      if (st === 'recusado' || st === 'cancelado' || st === 'faltou') return this.cancelado();
+      return false;
     },
     ligado: function () { return !off(); },
     ligar: function (on) { try { if (on) localStorage.removeItem(OFF_KEY); else localStorage.setItem(OFF_KEY, '1'); } catch (e) {} },
