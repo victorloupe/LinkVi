@@ -34,7 +34,7 @@ as $$
     select b.customer_phone as phone,
            (array_agg(b.customer_name order by b.created_at desc))[1] as name,
            count(*) filter (where b.status = 'concluido')::int as visits,
-           max(b.starts_at) filter (where b.starts_at <= now() and b.status in ('concluido','confirmado')) as last_at,
+           max(b.starts_at) filter (where b.status = 'concluido') as last_at,
            min(b.starts_at) filter (where b.starts_at > now() and b.status in ('pendente','confirmado')) as next_at,
            max(b.created_at) as recent
       from public.bookings b
@@ -81,5 +81,37 @@ revoke all on function public.booking_staff_clients(text, text, text, int) from 
 revoke all on function public.booking_admin_clients(text, text, text, int) from public;
 grant execute on function public.booking_staff_clients(text, text, text, int) to anon, authenticated;
 grant execute on function public.booking_admin_clients(text, text, text, int) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Excluir cliente (só o dono): apaga nome e telefone dos agendamentos dele.
+-- Os horários e recebimentos continuam no relatório como "Cliente removido".
+-- Não exclui quem tem horário marcado para a frente (erro tem_horario).
+-- ---------------------------------------------------------------------------
+create or replace function public.booking_admin_delete_client(p_store_id text, p_password text, p_phone text)
+returns int
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_phone text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+  v_n int;
+begin
+  if not public._booking_auth(p_store_id, p_password) then raise exception 'nao_autorizado'; end if;
+  if length(v_phone) < 8 then raise exception 'dados_invalidos'; end if;
+  if exists (select 1 from public.bookings b
+              where b.store_id = p_store_id and b.customer_phone = v_phone
+                and b.status in ('pendente','confirmado') and b.starts_at > now()) then
+    raise exception 'tem_horario';
+  end if;
+  update public.bookings b
+     set customer_name = 'Cliente removido', customer_phone = '', updated_at = now()
+   where b.store_id = p_store_id and b.customer_phone = v_phone;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+revoke all on function public.booking_admin_delete_client(text, text, text) from public;
+grant execute on function public.booking_admin_delete_client(text, text, text) to anon, authenticated;
 
 notify pgrst, 'reload schema';

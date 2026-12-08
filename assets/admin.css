@@ -5689,3 +5689,8 @@ details.lk-more[open] > summary { background: rgba(18, 16, 22, .08) !important; 
 .ag-modal .ag-block-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ag-modal .ag-block-form .ag-input, .ag-modal .ag-block-form .ag-select { width: 100%; min-width: 0; box-sizing: border-box; }
 .ag-modal .ag-block-form button[type="submit"] { grid-column: 1 / -1; justify-self: stretch; justify-content: center; padding-top: 12px; padding-bottom: 12px; }
+.ag-cl { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+.ag-cl-del { color: #b91c1c; }
+.ag-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid var(--ag-hair); font-size: 13px; font-weight: 600; color: var(--ag-ink2); }
+.ag-pager .ag-btn[disabled] { opacity: .35; }
+.ag-modal .ag-block-form .ag-check { flex-direction: row; align-items: center; gap: 8px; font-size: 13.5px; padding: 0; margin: 0; }
