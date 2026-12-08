@@ -89,7 +89,21 @@
   .week-nav b { font-size: 15.5px; }
   .round { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--hair); background: var(--card); display: grid; place-items: center; flex: none; }
   .round svg { width: 16px; height: 16px; }
-  .tools { display: flex; gap: 8px; margin: 10px 0 4px; }
+  .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+  .tools .btn { padding: 10px 6px; font-size: 14px; white-space: nowrap; min-width: 0; }
+  .tools .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .week-nav .wk-t { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .week-nav .wk-back { border: 0; background: none; color: var(--acc); font-weight: 650; font-size: 12.5px; padding: 0; }
+  .clp { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 12px 14px 6px; margin: 10px 0; }
+  .clp .input { font-size: 15px; padding: 11px 14px; }
+  .clp .cl { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hair); }
+  .clp .cl:first-of-type { border-top: 0; }
+  .clp .cl b { grid-column: 1; grid-row: 1; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clp .cl small { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 12.5px; }
+  .clp .cl .btn { grid-column: 3; grid-row: 1 / span 2; padding: 8px 12px; font-size: 13px; flex: none; }
+  .clp .cl .btn-ico { grid-column: 2; grid-row: 1 / span 2; flex: none; width: 40px; height: 38px; padding: 0; }
+  .clp .cl-n { color: var(--muted); font-size: 12.5px; margin: 8px 0 4px; }
+  .clp .cl-list { margin-top: 6px; }
   .tools .btn { flex: 0 0 auto; padding: 9px 14px; font-size: 13.5px; }
   .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #ece8e1; border-radius: 14px; padding: 4px; gap: 2px; margin: 12px 0 2px; }
   .chip { border: 0; background: transparent; border-radius: 10px; padding: 7px 2px 6px; font-size: 12.5px; font-weight: 650; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; white-space: nowrap; }
@@ -143,6 +157,12 @@
   .bform input[type="date"], .bform input[type="time"], .bform input[type="text"] { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; width: 100%; color: var(--ink); }
   .bform input:disabled { opacity: .45; }
   .bform select, .bform input[type="tel"] { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; width: 100%; color: var(--ink); }
+  .sug { display: grid; gap: 6px; margin-top: -4px; }
+  .sug[hidden] { display: none; }
+  .sug button { text-align: left; border: 1.5px solid var(--hair); background: var(--paper); color: var(--ink); border-radius: 12px; padding: 9px 12px; font-size: 14.5px; font-weight: 650; }
+  .sug button small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .sug .known { background: var(--acc-soft); border: 1.5px solid color-mix(in srgb, var(--acc) 35%, transparent); border-radius: 12px; padding: 9px 12px; font-size: 13.5px; color: var(--ink-2); }
+  .sug .known b { color: var(--ink); }
   .bform .hint { grid-column: 1 / -1; margin: -2px 0 0; font-size: 12.5px; color: var(--muted); }
   .bform .hint.warn { color: #b45309; font-weight: 600; }
 
@@ -196,6 +216,7 @@
   @keyframes dlgFade { from { opacity: 0; } }
   @keyframes dlgIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
   .sheet { background: var(--paper); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom)); position: relative; }
+  .sheet .bform { background: transparent; border: 0; padding: 0; margin: 14px 0 0; }
   .sheet h2 { margin: 0 40px 2px 0; font-size: 22px; letter-spacing: -.02em; }
   .sh-sub { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
   .sh-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hair); background: var(--card); font-size: 20px; line-height: 1; }
@@ -299,6 +320,7 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet-bg" id="sheet" hidden></div>
+<div class="sheet-bg" id="nsheet" hidden></div>
 <div class="dlg-bg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t">
   <div class="dlg"><h3 id="dlg-t"></h3><p id="dlg-m"></p><div class="dlg-ch" id="dlg-ch" hidden></div><label class="dlg-x" id="dlg-xl" hidden><input type="checkbox" id="dlg-x"><span id="dlg-xt"></span></label>
     <div class="dlg-btns"><button type="button" class="dlg-no" id="dlg-no"></button><button type="button" class="dlg-ok" id="dlg-ok"></button></div></div>
@@ -438,7 +460,7 @@
   }
 
   // ---- dados ----
-  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], pays: [], loaded: false, loading: false, acted: {}, blockForm: false, newForm: false, open: null,
+  var S = { tab: 'req', filter: 'ok', weekOffset: 0, bookings: [], blocks: [], pays: [], loaded: false, loading: false, acted: {}, blockForm: false, clOpen: false, open: null,
             pix: null, pct: 0, payOff: false };
   function sessionLost() { saveSession(null); me = null; showLogin('Sua sessão terminou. Entre de novo.'); }
   function load(quiet) {
@@ -456,7 +478,7 @@
     }).catch(function (e) {
       if (e.code === 'sessao_invalida') return sessionLost();
       if (!quiet) toast('Sem conexão. Tente de novo.');
-    }).then(function () { S.loading = false; if (me) render(); });
+    }).then(function () { S.loading = false; if (me) render(quiet); });
   }
   function setStatus(id, status, btn, blockOf) {
     if (btn) btn.disabled = true;
@@ -494,7 +516,10 @@
   function dateBlock(k) { return '<div class="date"><small>' + WD[dow(k)] + '</small><b>' + dayNum(k) + '</b><small>' + MON[monIdx(k)] + '</small></div>'; }
 
   // ---- render ----
-  function render() {
+  function render(soft) {
+    // Atualização automática não apaga o que a pessoa está digitando na tela
+    var ae = document.activeElement;
+    if (soft && S.loaded && (S.blockForm || (ae && $('view').contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))) return;
     var pend = S.bookings.filter(function (b) { return b.status === 'pendente' && Date.parse(b.starts_at) > Date.now(); }).length;
     $('req-count').hidden = !pend; $('req-count').textContent = pend;
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === S.tab); });
@@ -545,8 +570,9 @@
     if (!svcs.length) return '<div class="bform"><p class="hint wide" style="margin:0">Você ainda não tem serviços na agenda. Peça para a loja marcar seus serviços no painel.</p></div>';
     var now = new Date(Date.now() + 15 * 60000), m = Math.ceil((local(now.toISOString()).m) / 15) * 15;
     return '<form class="bform" id="nform" autocomplete="off">' +
-      '<label class="wide"><span>Nome do cliente</span><input type="text" name="name" maxlength="80" required placeholder="Ex.: João Silva"></label>' +
-      '<label class="wide"><span>WhatsApp (opcional)</span><input type="tel" name="phone" inputmode="tel" placeholder="(00) 00000-0000"></label>' +
+      '<label class="wide"><span>WhatsApp do cliente</span><input type="tel" name="phone" inputmode="tel" placeholder="(00) 00000-0000"></label>' +
+      '<label class="wide"><span>Nome do cliente</span><input type="text" name="name" maxlength="80" required placeholder="Digite o WhatsApp ou o nome para buscar"></label>' +
+      '<div class="sug wide" id="nform-sug" hidden></div>' +
       '<label class="wide"><span>Serviço</span><select name="svc">' + svcs.map(function (x) {
         return '<option value="' + esc(x.id) + '">' + esc(x.name) + ' · ' + (+x.minutes || 30) + ' min' + (+x.price ? ' · ' + money(+x.price) : '') + '</option>';
       }).join('') + '</select></label>' +
@@ -555,6 +581,23 @@
       '<p class="hint" id="nform-hint">Entra já confirmado na sua agenda.</p>' +
       '<button class="btn btn-ok wide" type="submit">Agendar</button></form>';
   }
+  function openNew(ph, nm) {
+    CL.auto = '';
+    var box = $('nsheet');
+    box.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ns-t">' +
+      '<button class="sh-x" data-act="nf-close" aria-label="Fechar">&times;</button>' +
+      '<h2 id="ns-t">Agendar cliente</h2><p class="sh-sub">Cliente pediu pelo WhatsApp, ligou ou chegou na hora.</p>' +
+      newFormHtml(todayKey()) + '</div>';
+    box.hidden = false; document.body.style.overflow = 'hidden';
+    var f = $('nform'); if (!f) return;
+    if (ph) {
+      f.phone.value = maskPhone(ph.length > 11 ? ph.slice(-11) : ph); f.name.value = CL.auto = nm || '';
+      clientSearch(f, 'phone'); f.svc.focus();
+    } else f.phone.focus();
+    nformCheck(f);
+  }
+  $('nsheet').addEventListener('click', function (e) { if (e.target === this) closeNew(); });
+  function closeNew() { var box = $('nsheet'); box.hidden = true; box.innerHTML = ''; if (!SH) document.body.style.overflow = ''; }
   function nformCheck(f) {
     var hint = $('nform-hint'); if (!hint || !f.day.value || !f.time.value) return;
     var sv = myServices().filter(function (x) { return x.id === f.svc.value; })[0] || {};
@@ -572,6 +615,75 @@
     servico_invalido: 'Esse serviço não existe mais. Atualize a página.',
     profissional_invalido: 'Seu cadastro não está mais na agenda da loja.'
   };
+  // Busca de clientes: o cadastro sai dos agendamentos já feitos na loja
+  var CL = { timer: 0, seq: 0, off: false, auto: '' };
+  function clientWhen(c) {
+    var parts = [c.visits ? c.visits + (c.visits === 1 ? ' visita' : ' visitas') : 'nenhuma visita ainda'];
+    if (c.last_at) { var l = local(c.last_at); parts.push('última ' + dayNum(l.key) + ' ' + MON[monIdx(l.key)]); }
+    if (c.next_at) { var n = local(c.next_at); parts.push('próximo ' + dayNum(n.key) + ' ' + MON[monIdx(n.key)] + ' ' + hm(n.m)); }
+    return parts.join(' · ');
+  }
+  function clientSearch(f, by) {
+    clearTimeout(CL.timer);
+    var box = $('nform-sug'); if (!box || CL.off) return;
+    var ph = digits(f.phone.value), nm = f.name.value.trim();
+    var q = by === 'phone' ? (ph.length >= 4 ? ph : '') : (!ph && nm.length >= 2 && nm !== CL.auto ? nm : '');
+    if (!q) { if (by === 'phone' || !ph) { box.hidden = true; box.innerHTML = ''; } return; }
+    CL.timer = setTimeout(function () {
+      var seq = ++CL.seq;
+      rpc('booking_staff_clients', { p_store_id: STORE, p_token: me.token, p_q: q }).then(function (list) {
+        if (seq !== CL.seq || !$('nform-sug')) return;
+        list = list || [];
+        var exact = by === 'phone' && ph.length >= 10 ? list.filter(function (c) { return c.phone === ph || c.phone.slice(-ph.length) === ph || ph.slice(-c.phone.length) === c.phone; })[0] : null;
+        if (exact) {
+          if (!nm || nm === CL.auto) { f.name.value = exact.name; CL.auto = exact.name; }
+          box.innerHTML = '<div class="known"><b>' + esc(exact.name) + '</b> já é cliente · ' + esc(clientWhen(exact)) + '</div>';
+          box.hidden = false; return;
+        }
+        if (!list.length) {
+          box.innerHTML = by === 'phone' && ph.length >= 10 ? '<div class="known">Cliente novo: digite o nome.</div>' : '';
+          box.hidden = !box.innerHTML; return;
+        }
+        box.innerHTML = list.map(function (c) {
+          return '<button type="button" data-act="cl-pick" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '">' + esc(c.name) + '<small>' + esc(maskPhone(c.phone.length > 11 ? c.phone.slice(-11) : c.phone)) + ' · ' + esc(clientWhen(c)) + '</small></button>';
+        }).join('');
+        box.hidden = false;
+      }).catch(function (e) { if (missingFn(e)) CL.off = true; });
+    }, 250);
+  }
+  // ---- lista de clientes ----
+  var CLL = { q: '', list: null, loading: false, off: false, timer: 0, seq: 0 };
+  function clientsHtml() {
+    var h = '<div class="clp"><input class="input" id="cl-q" type="search" placeholder="Buscar por nome ou telefone" value="' + esc(CLL.q) + '" autocomplete="off">';
+    if (CLL.off) return h + '<p class="cl-n">A lista de clientes ainda não foi ativada pela loja (supabase_agenda_clientes.sql).</p></div>';
+    if (!CLL.list) return h + '<p class="cl-n">Carregando clientes…</p></div>';
+    if (!CLL.list.length) return h + '<p class="cl-n">' + (CLL.q ? 'Nenhum cliente encontrado.' : 'Os clientes aparecem aqui depois do primeiro agendamento.') + '</p></div>';
+    h += '<p class="cl-n">' + (CLL.q ? CLL.list.length + ' encontrado' + (CLL.list.length > 1 ? 's' : '') : CLL.list.length + (CLL.list.length >= 300 ? '+' : '') + ' cliente' + (CLL.list.length > 1 ? 's' : '') + ', os mais recentes primeiro') + '</p><div class="cl-list">';
+    h += CLL.list.map(function (c) {
+      var d = digits(c.phone), wa = d.length === 10 || d.length === 11 ? '55' + d : d;
+      return '<div class="cl"><b>' + esc(c.name) + '</b>' +
+        '<a class="btn btn-ico" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener" aria-label="WhatsApp de ' + esc(c.name) + '">' + ICON.wa + '</a>' +
+        '<button class="btn btn-ok" data-act="cl-book" data-ph="' + esc(c.phone) + '" data-nm="' + esc(c.name) + '">Agendar</button>' +
+        '<small>' + esc(maskPhone(d.length > 11 ? d.slice(-11) : d)) + ' · ' + esc(clientWhen(c)) + '</small></div>';
+    }).join('');
+    return h + '</div></div>';
+  }
+  function loadClients(q) {
+    CLL.q = q; var seq = ++CLL.seq; CLL.loading = true;
+    rpc('booking_staff_clients', { p_store_id: STORE, p_token: me.token, p_q: q, p_limit: q ? 100 : 300 }).then(function (list) {
+      if (seq !== CLL.seq) return;
+      CLL.list = list || [];
+    }).catch(function (e) {
+      if (e.code === 'sessao_invalida') return sessionLost();
+      if (missingFn(e)) CLL.off = true; else CLL.list = CLL.list || [];
+    }).then(function () {
+      if (seq !== CLL.seq || !S.clOpen || S.tab !== 'week') return;
+      var box = document.querySelector('.clp'); if (!box) return;
+      var inp = $('cl-q'), focused = document.activeElement === inp, pos = inp ? inp.selectionStart : 0;
+      var tmp = document.createElement('div'); tmp.innerHTML = clientsHtml(); box.replaceWith(tmp.firstChild);
+      if (focused) { var ni = $('cl-q'); ni.focus(); try { ni.setSelectionRange(pos, pos); } catch (er) {} }
+    });
+  }
   function submitNew(f) {
     var name = f.name.value.trim(), ph = digits(f.phone.value);
     if (name.length < 2) { toast('Digite o nome do cliente.'); f.name.focus(); return; }
@@ -583,7 +695,7 @@
       .then(function () {
         toast(name.split(' ')[0] + ' agendado ' + niceDate(day) + ' às ' + hm(s) + '.');
         if (window.LinksViSom) LinksViSom.aprovado();
-        S.newForm = false; S.filter = 'ok';
+        closeNew(); S.filter = 'ok';
         S.weekOffset = Math.floor((Date.parse(day + 'T12:00:00Z') - Date.parse(weekStart(0) + 'T12:00:00Z')) / (7 * 864e5));
         load(false);
       }).catch(function (err) {
@@ -595,11 +707,13 @@
   function renderWeek() {
     var wk = weekStart(S.weekOffset), end = addDays(wk, 6), today = todayKey();
     var html = '<div class="week-nav"><button class="round" data-act="wk" data-d="-1" aria-label="Semana anterior">' + ICON.l + '</button>' +
-      '<b>' + dayNum(wk) + ' ' + MON[monIdx(wk)] + ' – ' + dayNum(end) + ' ' + MON[monIdx(end)] + (S.loading ? ' …' : '') + '</b>' +
+      '<span class="wk-t"><b>' + dayNum(wk) + ' ' + MON[monIdx(wk)] + ' – ' + dayNum(end) + ' ' + MON[monIdx(end)] + (S.loading ? ' …' : '') + '</b>' +
+      (S.weekOffset ? '<button class="wk-back" data-act="wk" data-d="0">voltar para esta semana</button>' : '') + '</span>' +
       '<button class="round" data-act="wk" data-d="1" aria-label="Próxima semana">' + ICON.r + '</button></div>' +
-      '<div class="tools">' + (S.weekOffset ? '<button class="btn btn-ghost" data-act="wk" data-d="0">Esta semana</button>' : '') +
-      '<button class="btn btn-ok" data-act="nf">' + (S.newForm ? 'Fechar' : '+ Agendar cliente') + '</button>' +
-      '<button class="btn btn-ghost" data-act="bf">' + (S.blockForm ? 'Fechar' : 'Bloquear horário') + '</button></div>';
+      '<div class="tools">' +
+      '<button class="btn btn-ok" data-act="nf">+ Agendar</button>' +
+      '<button class="btn btn-ghost" data-act="bf" aria-pressed="' + S.blockForm + '">' + (S.blockForm ? 'Fechar' : 'Bloquear') + '</button>' +
+      '<button class="btn btn-ghost" data-act="cl" aria-pressed="' + S.clOpen + '">' + (S.clOpen ? 'Fechar' : 'Clientes') + '</button></div>';
     var inWeek = S.bookings.filter(function (b) { var k = local(b.starts_at).key; return k >= wk && k <= end; });
     var match = function (f, b) { return !FILTERS[f].st || FILTERS[f].st.indexOf(b.status) >= 0; };
     var shown = inWeek.filter(function (b) { return match(S.filter, b); });
@@ -609,7 +723,7 @@
       return '<button class="chip" data-act="flt" data-f="' + f + '" aria-pressed="' + (S.filter === f) + '">' + FILTERS[f].label + '<i>' + n + '</i>' + '</button>';
     }).join('') + '</div>' +
       '<p class="sum">' + weekSum(shown.length) + '</p>';
-    if (S.newForm) html += newFormHtml(today);
+    if (S.clOpen) html += clientsHtml();
     if (S.blockForm) {
       html += '<form class="bform" id="bform"><label class="wide"><span>Dia</span><input type="date" name="day" value="' + today + '" min="' + today + '" required></label>' +
         '<label class="check wide"><input type="checkbox" name="allday"> Dia inteiro (folga)</label>' +
@@ -998,10 +1112,22 @@
     } else if (act === 'flt') {
       S.filter = t.getAttribute('data-f'); S.open = null; render();
     } else if (act === 'bf') {
-      S.blockForm = !S.blockForm; S.newForm = false; render();
+      S.blockForm = !S.blockForm; S.clOpen = false; render();
+    } else if (act === 'cl') {
+      S.clOpen = !S.clOpen; S.blockForm = false; render();
+      if (S.clOpen) loadClients('');
+    } else if (act === 'cl-book') {
+      openNew(t.getAttribute('data-ph'), t.getAttribute('data-nm'));
+    } else if (act === 'cl-pick') {
+      var nf = $('nform'); if (!nf) return;
+      var cph = t.getAttribute('data-ph'); nf.phone.value = maskPhone(cph.length > 11 ? cph.slice(-11) : cph);
+      nf.name.value = CL.auto = t.getAttribute('data-nm');
+      $('nform-sug').innerHTML = '<div class="known"><b>' + esc(nf.name.value) + '</b> selecionado.</div>';
+      nformCheck(nf);
     } else if (act === 'nf') {
-      S.newForm = !S.newForm; S.blockForm = false; render();
-      if (S.newForm) { var nn = document.querySelector('#nform [name="name"]'); if (nn) nn.focus(); }
+      openNew();
+    } else if (act === 'nf-close') {
+      closeNew();
     } else if (act === 'unblock') {
       var bid = t.getAttribute('data-id');
       ask('Remover bloqueio?', 'O horário volta a ficar disponível para os clientes.', 'Remover').then(function (yes) {
@@ -1022,13 +1148,20 @@
     } else if (e.target.id === 'sh-note') SH.note = e.target.value;
   });
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('nsheet').hidden && !dlgDone) { closeNew(); return; }
     if (e.key === 'Escape' && SH) { closeSheet(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.row[data-act="toggle"]')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('input', function (e) {
+    if (e.target.id === 'cl-q') {
+      clearTimeout(CLL.timer); var v = e.target.value.trim();
+      CLL.timer = setTimeout(function () { loadClients(v); }, 250);
+      return;
+    }
     var f = e.target.form;
     if (f && f.id === 'nform') {
-      if (e.target.name === 'phone') e.target.value = maskPhone(e.target.value);
+      if (e.target.name === 'phone') { e.target.value = maskPhone(e.target.value); clientSearch(f, 'phone'); }
+      if (e.target.name === 'name') clientSearch(f, 'name');
       nformCheck(f);
     }
   });
