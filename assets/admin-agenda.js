@@ -723,6 +723,55 @@
     const code = agPixCode(agFindBooking(M.id), M.amount);
     agLoadQr().then(() => { if (document.getElementById('ag-pay-qr') === img && code) img.src = window.LinksViQR.toDataURL(code, { size: 420, margin: 2 }); }).catch(() => {});
   }
+  // Cancelar: pergunta se o horário fica livre ou continua bloqueado
+  function agAskCancel(id) {
+    const b = agFindBooking(id); if (!b) return;
+    const w = agLocal(b.starts_at), first = String(b.customer_name || 'Cliente').trim().split(' ')[0];
+    let pick = 'livre';
+    const el = document.createElement('div');
+    el.className = 'ag-modal'; el.id = 'ag-cancel-modal';
+    el.innerHTML = `<div class="ag-modal-card" role="dialog" aria-modal="true" aria-labelledby="ag-cancel-t">
+      <h3 id="ag-cancel-t">Cancelar horário?</h3>
+      <p class="ag-modal-sub">${agEsc(first)} · ${AG_WD_LONG[agDow(w.key)]}, ${agDay(w.key)} ${AG_MON[agMon(w.key)]} às ${agHm(w.m)}${agCfg().pros.length > 1 ? ' · ' + agEsc(b.pro_name) : ''}. Depois você pode avisar o cliente pelo WhatsApp.</p>
+      <div class="ag-choice">
+        <button type="button" data-v="livre" aria-pressed="true"><b>Deixar o horário livre</b><small>Outro cliente pode marcar nele.</small></button>
+        <button type="button" data-v="bloquear" aria-pressed="false"><b>Manter o horário bloqueado</b><small>Ninguém marca nesse horário.</small></button>
+      </div>
+      <div class="ag-modal-btns ag-modal-btns--2"><button type="button" class="ag-btn ag-btn--ghost" data-v="voltar">Voltar</button><button type="button" class="ag-btn ag-btn--danger" data-v="ok">Sim, cancelar</button></div>
+    </div>`;
+    document.body.appendChild(el);
+    const close = () => { el.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    el.querySelector('[data-v="voltar"]').focus();
+    el.addEventListener('click', async (e) => {
+      if (e.target === el) return close();
+      const btn = e.target.closest('button'); if (!btn) return;
+      const v = btn.getAttribute('data-v');
+      if (v === 'livre' || v === 'bloquear') {
+        pick = v;
+        el.querySelectorAll('.ag-choice button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        return;
+      }
+      if (v === 'voltar') return close();
+      if (v !== 'ok') return;
+      close();
+      const ok = await agSetStatus(id, 'cancelado');
+      if (!ok) { agRender(); return; }
+      if (pick === 'bloquear') {
+        const pwd = currentUserPasswordCache || await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para bloquear o horário:');
+        const { error } = pwd ? await supabaseClient.rpc('booking_admin_add_block', {
+          p_store_id: activeStore, p_password: pwd, p_pro_id: b.pro_id,
+          p_starts_at: b.starts_at, p_ends_at: b.ends_at, p_reason: 'Cancelado (' + first + ')'
+        }) : { error: true };
+        showToast(error ? 'Cancelado, mas não deu para bloquear. Use "Bloquear horário".' : 'Horário cancelado e mantido bloqueado.', error ? 'error' : undefined);
+        AG.loadedKey = ''; agLoad(true);
+      } else {
+        showToast('Horário cancelado. Ficou livre.');
+      }
+      agRender();
+    });
+  }
   function agOpenPay(id) {
     const b = agFindBooking(id); if (!b) return;
     AG.payModal = { id, method: 'pix', amount: agDueOf(b) || (agPaidOf(b) ? 0 : agPriceOf(b)), note: '', busy: false };
@@ -1118,8 +1167,10 @@
       const det = t.closest('details'); if (det) det.open = false;
       const id = t.getAttribute('data-id'), status = t.getAttribute('data-status');
       const run = () => { t.disabled = true; agSetStatus(id, status).then((ok) => { if (ok) { showToast(status === 'confirmado' ? 'Horário aprovado.' : 'Atualizado.'); } agRender(); }); };
-      if (status === 'recusado' || status === 'cancelado') {
-        showConfirm(status === 'recusado' ? 'Recusar pedido?' : 'Cancelar horário?', 'O horário fica livre de novo. Depois você pode avisar o cliente pelo WhatsApp.', status === 'recusado' ? 'Recusar' : 'Cancelar horário', 'Voltar', true)
+      if (status === 'cancelado') {
+        agAskCancel(id);
+      } else if (status === 'recusado') {
+        showConfirm('Recusar pedido?', 'O horário fica livre de novo. Depois você pode avisar o cliente pelo WhatsApp.', 'Recusar', 'Voltar', true)
           .then((yes) => { if (yes) run(); });
       } else run();
     } else if (act === 'pay') {
