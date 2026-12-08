@@ -181,6 +181,10 @@
   .dlg-ch button::before { content: ''; position: absolute; left: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--hair); box-sizing: border-box; }
   .dlg-ch button[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-soft); }
   .dlg-ch button[aria-pressed="true"]::before { border: 5px solid var(--acc); }
+  .dlg-x { display: flex; gap: 10px; align-items: flex-start; margin: -6px 0 16px; font-size: 14px; color: var(--ink); line-height: 1.4; }
+  .dlg-x[hidden] { display: none; }
+  .dlg-x input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--acc); flex: none; }
+  .dlg-x small { display: block; color: var(--muted); font-size: 12.5px; }
   .dlg-btns { display: flex; gap: 10px; }
   .dlg-btns button { flex: 1; border: 0; border-radius: 999px; padding: 13px 14px; font-weight: 700; font-size: 15px; }
   .dlg-no { background: var(--paper); color: var(--ink); border: 1px solid var(--hair) !important; }
@@ -291,12 +295,12 @@
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet-bg" id="sheet" hidden></div>
 <div class="dlg-bg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t">
-  <div class="dlg"><h3 id="dlg-t"></h3><p id="dlg-m"></p><div class="dlg-ch" id="dlg-ch" hidden></div>
+  <div class="dlg"><h3 id="dlg-t"></h3><p id="dlg-m"></p><div class="dlg-ch" id="dlg-ch" hidden></div><label class="dlg-x" id="dlg-xl" hidden><input type="checkbox" id="dlg-x"><span id="dlg-xt"></span></label>
     <div class="dlg-btns"><button type="button" class="dlg-no" id="dlg-no"></button><button type="button" class="dlg-ok" id="dlg-ok"></button></div></div>
 </div>
 
 <script src="/assets/pix.js?v=20261208a"></script>
-<script src="/assets/sons.js?v=20261208c"></script>
+<script src="/assets/sons.js?v=20261208d"></script>
 <script>
 (function () {
   'use strict';
@@ -379,8 +383,12 @@
   // Janela de confirmação do LinksVi (no lugar do confirm() do navegador)
   var dlgDone = null;
   // choices: [{ v, label, sub }] → devolve o v escolhido (ou false se voltou)
-  function ask(title, msg, okText, danger, noText, choices) {
+  // extra: { label, sub, checked } → caixinha; o valor fica em dlgExtra depois de responder
+  var dlgExtra = false;
+  function ask(title, msg, okText, danger, noText, choices, extra) {
     if (dlgDone) dlgDone(false);
+    $('dlg-xl').hidden = !extra; $('dlg-x').checked = !!(extra && extra.checked);
+    $('dlg-xt').innerHTML = extra ? esc(extra.label) + (extra.sub ? '<small>' + esc(extra.sub) + '</small>' : '') : '';
     var pick = choices && choices.length ? choices[0].v : true, ch = $('dlg-ch');
     ch.hidden = !(choices && choices.length);
     ch.innerHTML = (choices || []).map(function (c, i) {
@@ -399,7 +407,7 @@
     setTimeout(function () { $('dlg-no').focus(); }, 30);
     dlgPick = function () { return pick; };
     return new Promise(function (res) {
-      dlgDone = function (v) { dlgDone = null; $('dlg').hidden = true; res(v); };
+      dlgDone = function (v) { dlgDone = null; dlgExtra = $('dlg-x').checked; $('dlg').hidden = true; res(v); };
     });
   }
   var dlgPick = function () { return true; };
@@ -741,7 +749,7 @@
     rpc('booking_staff_unpay', { p_store_id: STORE, p_token: me.token, p_id: pid }).then(function () {
       var keep = function (p) { return p.id !== pid; };
       S.pays = S.pays.filter(keep); R.pays = R.pays.filter(keep);
-      toast('Recebimento desfeito.');
+      toast('Recebimento desfeito.'); if (window.LinksViSom) LinksViSom.desfeito();
       if (SH) renderSheet(); render();
     }).catch(function (e) {
       if (e.code === 'sessao_invalida') { closeSheet(); return sessionLost(); }
@@ -863,7 +871,7 @@
     rpc('booking_staff_set_pix', { p_store_id: STORE, p_token: me.token, p_key: norm, p_key_type: type, p_name: f.name.value.trim(), p_city: f.city.value.trim() })
       .then(function () {
         S.pix = { pix_key: norm, pix_key_type: type, pix_name: f.name.value.trim(), pix_city: f.city.value.trim() };
-        R.pixForm = false; toast('Chave PIX salva.'); render();
+        R.pixForm = false; toast('Chave PIX salva.'); if (window.LinksViSom) LinksViSom.salvo(); render();
       })
       .catch(function (e) { if (e.code === 'sessao_invalida') return sessionLost(); toast(missingFn(e) ? 'A loja ainda não ativou os recebimentos.' : 'Não foi possível salvar.'); })
       .then(function () { R.pixBusy = false; var b = f.querySelector('[type="submit"]'); if (b) b.disabled = false; });
@@ -882,7 +890,7 @@
     if (act === 'unpay') { undoPay(t.getAttribute('data-pid')); return; }
     if (act === 'sh-copy') {
       var code = pixCode();
-      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { toast('Código PIX copiado. Mande para o cliente.'); }, function () { window.prompt('Copie o código PIX:', code); });
+      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { toast('Código PIX copiado. Mande para o cliente.'); if (window.LinksViSom) LinksViSom.copiado(); }, function () { window.prompt('Copie o código PIX:', code); });
       return;
     }
     if (act === 'go-pix') { closeSheet(); S.tab = 'rep'; R.pixForm = true; render(); loadReport(R.loaded); setTimeout(function () { var x = $('pix-sec'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); return; }
@@ -895,12 +903,16 @@
       var stId = t.getAttribute('data-id');
       if (st === 'cancelado') {
         var cb = findBooking(stId), cw = cb && local(cb.starts_at);
+        var cPays = S.pays.filter(function (p) { return p.booking_id === stId; });
+        var cPaid = cPays.reduce(function (a, p) { return a + (+p.amount || 0); }, 0);
         ask('Cancelar horário?', cb ? String(cb.customer_name || '').trim().split(' ')[0] + ' · ' + niceDate(cw.key) + ' às ' + hm(cw.m) + '. Depois você pode avisar o cliente pelo WhatsApp.' : '', 'Sim, cancelar', true, 'Voltar', [
           { v: 'livre', label: 'Deixar o horário livre', sub: 'Outro cliente pode marcar nele.' },
           { v: 'bloquear', label: 'Manter o horário bloqueado', sub: 'Ninguém marca nesse horário.' }
-        ]).then(function (v) {
+        ], cPaid > 0 ? { label: 'Desfazer também o recebimento de ' + money(cPaid), sub: 'Marque se devolveu o dinheiro ao cliente.', checked: true } : null).then(function (v) {
           if (!v) return;
+          var undo = cPaid > 0 && dlgExtra;
           setStatus(stId, st, t, v === 'bloquear' ? cb : null);
+          if (undo) cPays.forEach(function (p) { undoPayNow(p.id); });
         });
         return;
       }
@@ -924,7 +936,7 @@
       ask('Remover bloqueio?', 'O horário volta a ficar disponível para os clientes.', 'Remover').then(function (yes) {
         if (!yes) return;
         rpc('booking_staff_remove_block', { p_store_id: STORE, p_token: me.token, p_id: bid })
-          .then(function () { toast('Bloqueio removido.'); load(true); })
+          .then(function () { toast('Bloqueio removido.'); if (window.LinksViSom) LinksViSom.desfeito(); load(true); })
           .catch(function (err) { if (err.code === 'sessao_invalida') sessionLost(); else toast('Não foi possível remover.'); });
       });
     }
@@ -956,7 +968,7 @@
     var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
     rpc('booking_staff_add_block', { p_store_id: STORE, p_token: me.token, p_starts_at: new Date(instant(day, s)).toISOString(), p_ends_at: new Date(instant(day, en)).toISOString(), p_reason: f.reason.value.trim() })
       .then(function () {
-        toast('Horário bloqueado.'); S.blockForm = false;
+        toast('Horário bloqueado.'); if (window.LinksViSom) LinksViSom.salvo(); S.blockForm = false;
         S.weekOffset = Math.floor((Date.parse(day + 'T12:00:00Z') - Date.parse(weekStart(0) + 'T12:00:00Z')) / (7 * 864e5));
         load(false);
       }).catch(function (err) { btn.disabled = false; if (err.code === 'sessao_invalida') sessionLost(); else toast('Não foi possível bloquear.'); });

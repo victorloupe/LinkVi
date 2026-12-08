@@ -728,6 +728,8 @@
     const b = agFindBooking(id); if (!b) return;
     const w = agLocal(b.starts_at), first = String(b.customer_name || 'Cliente').trim().split(' ')[0];
     let pick = 'livre';
+    const cPays = AG.pays.filter((p) => p.booking_id === id);
+    const cPaid = cPays.reduce((a, p) => a + (+p.amount || 0), 0);
     const el = document.createElement('div');
     el.className = 'ag-modal'; el.id = 'ag-cancel-modal';
     el.innerHTML = `<div class="ag-modal-card" role="dialog" aria-modal="true" aria-labelledby="ag-cancel-t">
@@ -737,6 +739,7 @@
         <button type="button" data-v="livre" aria-pressed="true"><b>Deixar o horário livre</b><small>Outro cliente pode marcar nele.</small></button>
         <button type="button" data-v="bloquear" aria-pressed="false"><b>Manter o horário bloqueado</b><small>Ninguém marca nesse horário.</small></button>
       </div>
+      ${cPaid > 0 ? `<label class="ag-check"><input type="checkbox" data-x="unpay" checked><span>Desfazer também o recebimento de ${agMoney(cPaid)}<small>Marque se devolveu o dinheiro ao cliente.</small></span></label>` : ''}
       <div class="ag-modal-btns ag-modal-btns--2"><button type="button" class="ag-btn ag-btn--ghost" data-v="voltar">Voltar</button><button type="button" class="ag-btn ag-btn--danger" data-v="ok">Sim, cancelar</button></div>
     </div>`;
     document.body.appendChild(el);
@@ -755,9 +758,19 @@
       }
       if (v === 'voltar') return close();
       if (v !== 'ok') return;
+      const xb = el.querySelector('[data-x="unpay"]'), undo = !!(xb && xb.checked);
       close();
       const ok = await agSetStatus(id, 'cancelado');
       if (!ok) { agRender(); return; }
+      if (undo) {
+        const pwd = currentUserPasswordCache || await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha:');
+        let fail = !pwd;
+        for (const p of (pwd ? cPays : [])) {
+          const { error } = await supabaseClient.rpc('booking_admin_unpay', { p_store_id: activeStore, p_password: pwd, p_id: p.id });
+          if (error) fail = true; else { AG.pays = AG.pays.filter((x) => x.id !== p.id); AG.rep.pays = AG.rep.pays.filter((x) => x.id !== p.id); }
+        }
+        if (fail) showToast('Cancelado, mas não deu para desfazer o recebimento. Desfaça pelo Relatório.', 'error');
+      }
       if (pick === 'bloquear') {
         const pwd = currentUserPasswordCache || await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha para bloquear o horário:');
         const { error } = pwd ? await supabaseClient.rpc('booking_admin_add_block', {
@@ -834,7 +847,7 @@
     const { error } = await supabaseClient.rpc('booking_admin_unpay', { p_store_id: activeStore, p_password: pwd, p_id: pid });
     if (error) { showToast(agPayErr(error), 'error'); return; }
     AG.pays = AG.pays.filter((p) => p.id !== pid); AG.rep.pays = AG.rep.pays.filter((p) => p.id !== pid);
-    showToast('Recebimento desfeito.');
+    showToast('Recebimento desfeito.'); if (window.LinksViSom) LinksViSom.desfeito();
     if (AG.payModal) agRenderPayModal();
     agRender();
   }
@@ -850,7 +863,7 @@
     else if (a === 'undo') agUndoPay(t.getAttribute('data-pid'));
     else if (a === 'copy') {
       const code = agPixCode(agFindBooking(AG.payModal.id), AG.payModal.amount);
-      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => showToast('Código PIX copiado.'), () => window.prompt('Copie o código PIX:', code));
+      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { showToast('Código PIX copiado.'); if (window.LinksViSom) LinksViSom.copiado(); }, () => window.prompt('Copie o código PIX:', code));
     }
   });
   document.addEventListener('input', (e) => {
@@ -894,7 +907,7 @@
     btn.disabled = false;
     if (error) { showToast(agPayErr(error), 'error'); return; }
     AG.proSet[proId] = { pro_id: proId, pix_key: norm || null, pix_key_type: norm ? type : null, pix_name: f.name.value.trim(), pix_city: f.city.value.trim(), commission_pct: pct };
-    showToast('Recebimentos de ' + ((agCfg().pros.find((x) => x.id === proId) || {}).name || 'profissional') + ' salvos.');
+    showToast('Recebimentos de ' + ((agCfg().pros.find((x) => x.id === proId) || {}).name || 'profissional') + ' salvos.'); if (window.LinksViSom) LinksViSom.salvo();
     agRenderKeepScroll();
   }
 
@@ -1150,7 +1163,7 @@
     }
     const act = t.getAttribute('data-act');
     if (act === 'copy-url') {
-      navigator.clipboard.writeText(getBookingPublicUrl()).then(() => showToast('Link da agenda copiado!')).catch(() => showToast('Não foi possível copiar.', 'error'));
+      navigator.clipboard.writeText(getBookingPublicUrl()).then(() => { showToast('Link da agenda copiado!'); if (window.LinksViSom) LinksViSom.copiado(); }).catch(() => showToast('Não foi possível copiar.', 'error'));
     } else if (act === 'sound') {
       const on = !LinksViSom.ligado();
       LinksViSom.ligar(on);
@@ -1191,7 +1204,7 @@
         const pwd = await ensureCurrentPassword('Confirmar Identidade', 'Digite sua senha:'); if (!pwd) return;
         const { error } = await supabaseClient.rpc('booking_admin_remove_block', { p_store_id: activeStore, p_password: pwd, p_id: id });
         if (error) { showToast('Não foi possível remover.', 'error'); return; }
-        AG.blocks = AG.blocks.filter((k) => k.id !== id); agRender();
+        AG.blocks = AG.blocks.filter((k) => k.id !== id); if (window.LinksViSom) LinksViSom.desfeito(); agRender();
       });
     } else if (act === 'add-svc') {
       c.services.push({ id: agUid('svc'), name: '', minutes: 30, price: 0 });
@@ -1390,7 +1403,7 @@
     });
     btn.disabled = false;
     if (error) { const t = agErrText(error); if (t === 'senha') currentUserPasswordCache = null; showToast(t === 'setup' ? 'Rode o supabase_agenda.sql no Supabase primeiro.' : 'Não foi possível bloquear.', 'error'); return; }
-    showToast('Horário bloqueado.');
+    showToast('Horário bloqueado.'); if (window.LinksViSom) LinksViSom.salvo();
     AG.blockForm = false;
     // pula para a semana do bloqueio
     const wk0 = agWeekStart(0);
